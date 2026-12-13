@@ -1,6 +1,6 @@
 /* Semantic search in the browser: a trimmed, int8 multilingual-e5-small stored in this repo (docs/models),
    run with transformers.js and onnxruntime-web (WASM), both served from this site (docs/vendor). No server, no API key. */
-const REL = "v=3";   // bump on each release (also in index.html and the import URLs)
+const REL = "v=4";   // bump on each release (also in index.html and the import URLs)
 const LIB = new URL("../vendor/transformers/", import.meta.url).href;
 const MODEL = "e5-small-he", DIM = 384;
 
@@ -25,6 +25,7 @@ export class Semantic {
     return this._all = (async () => {
       const [ext, ok] = await Promise.all([this.loadModel(onProgress), this.loadVectors().then(() => true, () => false)]);
       this.state = ext && ok ? "ready" : "failed";
+      if (this.state === "failed") this._all = null;
       return this.state === "ready" ? ext : null;
     })();
   }
@@ -33,8 +34,9 @@ export class Semantic {
   async loadModel(onProgress = () => {}) {
     (this._listeners ??= []).push(onProgress);
     return this._loading ??= (async () => {
-      try {
-        const T = await import(LIB + "transformers.min.js");
+      for (let n = 0; n < 3; n++) try {                               // the host sometimes answers 503 for a moment; a browser may remember a failed import, hence the query
+        if (n) await new Promise(r => setTimeout(r, 1200 * n));
+        const T = await import(LIB + "transformers.min.js" + (n ? "?retry=" + n : ""));
         T.env.allowRemoteModels = false;
         T.env.allowLocalModels = true;
         T.env.localModelPath = new URL("models/", document.baseURI).href;
@@ -54,8 +56,9 @@ export class Semantic {
         return this.ext = ext;
       } catch (err) {
         console.warn("semantic model unavailable", err);
-        return null;
       }
+      this._loading = null;                                           // the next question may try again
+      return null;
     })();
   }
 

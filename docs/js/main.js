@@ -1,12 +1,12 @@
 /* שאלו את הטאבו · UI. Search runs in the browser: BM25 over a prebuilt index (engine.js) + a small local semantic model (semantic.js).
    Loading: the page opens with light metadata only. The word index loads on the first sign of a search, the phrase
    positions only for a phrase, the language model only for a smart search, and each text only when it is shown. */
-import {Engine, tokenize, hlRegex, reEsc, normalize} from "./engine.js?v=3";
-import {Semantic, sentences} from "./semantic.js?v=3";
-import {PERSPECTIVES, draw, OUT_COLOR, OUTCOMES} from "./charts.js?v=3";
-import {renderOfficial} from "./official.js?v=3";
-import {initProcedures, showProcedures, procState} from "./procedures.js?v=3";
-const REL = "v=3";   // bump on each release (also in index.html, semantic.js and the import URLs)
+import {Engine, tokenize, hlRegex, reEsc, normalize} from "./engine.js?v=4";
+import {Semantic, sentences} from "./semantic.js?v=4";
+import {PERSPECTIVES, draw, OUT_COLOR, OUTCOMES} from "./charts.js?v=4";
+import {renderOfficial} from "./official.js?v=4";
+import {initProcedures, showProcedures, procState} from "./procedures.js?v=4";
+const REL = "v=4";   // bump on each release (also in index.html, semantic.js and the import URLs)
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
