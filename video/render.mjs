@@ -15,6 +15,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { captions } from './captions.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
@@ -162,9 +163,8 @@ try {
         '-map', '0:v', '-map', '[aout]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '96k', '-ac', '1', '-movflags', '+faststart', withAudio]);
       fs.renameSync(withAudio, tmp);
       size = fs.statSync(tmp).size;
-      // captions: the spoken words, one cue per scene, timed to the clip
-      const cap = 'WEBVTT\n\n' + clips.map((c, i) => `${i + 1}\n${vttTime(c.narr)} --> ${vttTime(c.narr + narr[c.id].dur)}\n${narr[c.id].text}\n`).join('\n');
-      fs.writeFileSync(OUT_VTT.replace(/\.he\.vtt$/, '.he.captions.vtt'), cap);
+      // captions: the spoken words in short cues (see captions.mjs)
+      fs.writeFileSync(OUT_VTT.replace(/\.he\.vtt$/, '.he.captions.vtt'), captions(clips.map(c => ({ start: c.narr, dur: narr[c.id].dur, text: narr[c.id].text }))));
       console.log(`narration: ${clips.length} clips mixed; captions written`);
     }
     fs.renameSync(tmp, OUT_MP4);
