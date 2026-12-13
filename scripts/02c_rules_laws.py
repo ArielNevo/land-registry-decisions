@@ -56,7 +56,13 @@ def text_of(el, stop=None):
 
 def procedures():
     src = json.load(open(os.path.join(ROOT, "data", "sources", "procedures.json"), encoding="utf-8"))
-    names = {a.strip("."): clean(t) for a, t in src["toc"]}
+    names = {}
+    for a, t in src["toc"]:                    # gov.il reuses two anchors for other sections (1.1.54 for 1.5.54, 4.2 for 2.4): the first use is the right one
+        names.setdefault(a.strip("."), clean(t))
+    names.update({"4.2": "תיקון צו בית משותף", "2.4": "רישום פסקי דין וצווים"})   # here the wrong one comes first
+    # the table of contents leaves out "סוגי הביטול", so its titles for 4.3.2-4.3.4 belong to the next section
+    names.update({"4.3.2": "סוגי הביטול", "4.3.3": "ביטול צו רישום בית משותף בהסכמת כל בעלי הזכויות",
+                  "4.3.4": "ביטול צו רישום בית משותף שאינו ראוי עוד להרשם בפנקס הבתים המשותפים/ מכח פסק דין"})
     rows = []
     for chap_html in src["html"]:
         doc = LH.fromstring("<div>" + chap_html + "</div>")

@@ -1,6 +1,6 @@
 /* Semantic search in the browser: a trimmed, int8 multilingual-e5-small stored in this repo (docs/models),
    run with transformers.js and onnxruntime-web (WASM), both served from this site (docs/vendor). No server, no API key. */
-const REL = "v=2";   // bump on each release (also in index.html and the import URLs)
+const REL = "v=3";   // bump on each release (also in index.html and the import URLs)
 const LIB = new URL("../vendor/transformers/", import.meta.url).href;
 const MODEL = "e5-small-he", DIM = 384;
 
@@ -17,14 +17,23 @@ export class Semantic {
     this.P = {meta: new Uint32Array(meta), V, S: new Float32Array(sc), M: new Float32Array(mean), n: V.length / DIM};
   }
 
-  /** onProgress(fraction 0..1) */
+  /** model and passage vectors, for the main search. onProgress(fraction 0..1) */
   async load(onProgress = () => {}) {
-    if (this.ext) return this.ext;
-    if (this._loading) return this._loading;
+    if (this.state === "ready") return this.ext;
+    if (this._all) return this._all;
     this.state = "loading";
-    this._loading = (async () => {
+    return this._all = (async () => {
+      const [ext, ok] = await Promise.all([this.loadModel(onProgress), this.loadVectors().then(() => true, () => false)]);
+      this.state = ext && ok ? "ready" : "failed";
+      return this.state === "ready" ? ext : null;
+    })();
+  }
+
+  /** the language model alone (the procedures tab brings its own, much smaller, vectors) */
+  async loadModel(onProgress = () => {}) {
+    (this._listeners ??= []).push(onProgress);
+    return this._loading ??= (async () => {
       try {
-        const vectors = this.loadVectors();
         const T = await import(LIB + "transformers.min.js");
         T.env.allowRemoteModels = false;
         T.env.allowLocalModels = true;
@@ -38,22 +47,16 @@ export class Semantic {
             if (e.status === "progress" && e.total) {
               seen[e.file] = [e.loaded, e.total];
               const v = Object.values(seen), done = v.reduce((s, x) => s + x[0], 0), tot = v.reduce((s, x) => s + x[1], 0);
-              onProgress(tot ? done / tot : 0);
+              this._listeners.forEach(f => f(tot ? done / tot : 0));
             }
           },
         });
-        await vectors;
-        this.ext = ext;
-        this.state = "ready";
-        return this.ext;
+        return this.ext = ext;
       } catch (err) {
         console.warn("semantic model unavailable", err);
-        this.state = "failed";
-        this.ext = null;
         return null;
       }
     })();
-    return this._loading;
   }
 
   async embed(texts, prefix) {

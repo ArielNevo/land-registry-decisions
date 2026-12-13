@@ -3,7 +3,7 @@
  "vocab": 35889,
  "dim": 384,
  "passages": 40550,
- "agreement_4bit_top10": 0.8327067669172934,
+ "agreement_4bit_top10": 0.8330827067669174,
  "parity_min": 0.9530876874923706,
  "parity_mean": 0.9890583753585815
 }

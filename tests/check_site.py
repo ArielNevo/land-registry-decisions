@@ -49,6 +49,19 @@ refs = set(re.findall(r'(?:src|href|poster)="(?!https?:|mailto:|tel:|#|data:)([^
 gone = sorted(r for r in refs if not os.path.exists(os.path.join(DOCS, r)))
 check(not gone, f"local links of the page exist {gone}")
 check(not [f for p, _, fs in os.walk(DOCS) for f in fs if os.path.getsize(os.path.join(p, f)) > 50 * 2 ** 20], "no file above 50 MB")
+mj = open(os.path.join(DOCS, "js", "main.js"), encoding="utf-8").read()
+# procedures tab: every quoted sentence stands in its source, every link between sections leads somewhere
+PR, PT = load("proc.json"), load("proc-text.json")
+flat = lambda t: re.sub(r"\s+", " ", t.replace("״", '"').replace("׳", "'").replace("–", "-").replace("־", "-").replace("\xa0", " ")).strip()
+pu = {u["id"]: u for u in PR["units"]}
+src = {i: flat(u["t"] + " " + PT.get(i, "")) for i, u in pu.items()}
+cites = [c for x in PR["qa"] for p in x["a"] + x["v"] for c in p["c"]] + [c for u in pu.values() for p in u.get("u", []) for c in p["c"]]
+check(all(flat(c["q"]) in src[c["u"]] for c in cites), f"{len(cites)} quotes of the procedures tab stand word for word in their sections")
+check(all(p["c"] for x in PR["qa"] for p in x["a"]), f"{len(PR['qa'])} prepared answers, every step with a quote")
+check(all(r in pu for u in pu.values() for k in ("r", "b", "see", "x", "af") for r in u.get(k, [])), "links between sections lead somewhere")
+check(all(u["g"] for u in pu.values() if u["s"] == "valid"), "every section in force and every directive has an explanation")
+check(all(t in mj for t in (f"וכתב {len(PR['qa'])} שאלות ותשובות", f"{PR['facts']['complex']} מהן נשענות", f"{PR['facts']['updates']} הודעות והוראות")), "the quality page gives the same numbers of answers and directives")
+check(not [c for x in PR["qa"] for p in x["a"] for c in p["c"] if pu[c["u"]]["s"] == "cancelled"], "no answer rests on a cancelled section")
 years = {y["year"]: y for y in O["years"]}
 check(len(years) == len(O["years"]) >= 20, f"official figures for {len(years)} years")
 print("\n" + (f"{fails} failed" if fails else "all passed"))

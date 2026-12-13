@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script src="js/release.js?v=2"></script>
+<script src="js/release.js?v=3"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>שאלו את הטאבו · פסקי דין, עררים, נהלים וחוקי מקרקעין</title>
 <meta name="description" content="מאגר פתוח של פסקי הדין של המפקחים על רישום מקרקעין, החלטות בעררים, נהלי הרישום וחוקי המקרקעין. חיפוש בשפה חופשית שרץ בדפדפן, סינון, מפות ותובנות. פרויקט של יחידת ה־CDO במשרד המשפטים.">
@@ -21,7 +21,7 @@
 <link rel="icon" href="media/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/frank-hebrew.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
@@ -34,6 +34,7 @@
     </a>
     <nav class="nav" aria-label="ניווט ראשי">
       <button type="button" data-view="search" class="on">חיפוש</button>
+      <button type="button" data-view="procedures">נהלים</button>
       <button type="button" data-view="insights">מפות ותובנות</button>
       <button type="button" data-view="topics">נושאים</button>
       <button type="button" data-view="authority">על הרשות</button>
@@ -142,6 +143,33 @@
         <details class="how" data-vtt="media/search-guide.he.vtt"><summary>תיאור מילולי של הסרטון</summary><div class="small"></div></details>
       </div>
     </section>
+  </div>
+</section>
+
+<!-- ======================= PROCEDURES ======================= -->
+<section id="view-procedures" class="view" hidden>
+  <div class="wrap">
+    <div class="sec-head"><div class="kicker">נהלי הרישום וההסדר</div><h1>איך פועלים לפי הנהלים?</h1>
+      <p>לעובדי הלשכות, לעורכי דין ולכל מי שמגיש בקשה לרישום. כותבים שאלה עקרונית, גם כזו שנוגעת בכמה סעיפים יחד, ובוחרים את השאלה המוכנה שמתארת את המקרה. התשובה מגיעה עם הציטוטים שהיא נשענת עליהם, עם מה שהנהלים משאירים פתוח ועם הוראות חדשות שנוגעות לעניין. לכל שאלה מוצגים גם הסעיפים עצמם.</p></div>
+    <form id="pform" class="prompt p-prompt" autocomplete="off">
+      <div class="prompt-in">
+        <label for="pq" class="sr">שאלה על נהלי הרישום</label>
+        <textarea id="pq" rows="2" maxlength="600" placeholder="תארו את המצב: מה מבקשים לרשום, מי הצדדים ומה כבר רשום" enterkeyhint="search"></textarea>
+        <button class="send" type="submit" aria-label="שליחת השאלה">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+    </form>
+    <p class="p-note">השאלה נשארת בדפדפן ולא נשלחת לשום מקום. אין צורך בשמות או במספרי תיק.</p>
+    <div class="p-ex" id="p-ex"></div>
+    <div id="p-live" class="sr" aria-live="polite"></div>
+    <div id="p-answer"></div>
+    <div class="doc-tabs p-tabs" id="p-tabs" role="tablist" aria-label="הבנת הנהלים">
+      <button type="button" role="tab" id="pt-map" aria-controls="p-pane" data-pane="map" aria-selected="true" class="on">מפת הנהלים</button>
+      <button type="button" role="tab" id="pt-updates" aria-controls="p-pane" data-pane="updates" aria-selected="false" tabindex="-1">הוראות חדשות</button>
+      <button type="button" role="tab" id="pt-findings" aria-controls="p-pane" data-pane="findings" aria-selected="false" tabindex="-1">מבנה ונקודות להבהרה</button>
+    </div>
+    <div id="p-pane" role="tabpanel" aria-labelledby="pt-map"><p class="muted">הנהלים נטענים…</p></div>
   </div>
 </section>
 
@@ -308,7 +336,8 @@
       <li><b>טקסט.</b> הטקסט שוחזר מכל קובץ לפי מיקום האותיות בדף, כדי לתקן מילים שנשברות בחילוץ רגיל של עברית מ־<span lang="en" dir="ltr">PDF</span>.</li>
       <li><b>משמעות.</b> מודל השפה <span lang="en" dir="ltr">multilingual-e5-small</span> קוצץ לעברית, נדחס ונשמר באתר עצמו. הוא רץ בדפדפן שלכם, והשאלות לא נשלחות לשום שרת.</li>
       <li><b>מילים.</b> במקביל רץ חיפוש מילים שמכיר תחיליות, נטיות ונגזרות, ושתי רשימות התוצאות מתמזגות.</li>
-      <li><b>ציטוט.</b> התשובה היא משפטים שהועתקו מהמסמכים. אין כאן מודל שמנסח טקסט חדש.</li>
+      <li><b>ציטוט.</b> בחיפוש, התשובה היא משפטים שהועתקו מהמסמכים. אין מודל שמנסח טקסט חדש בזמן השאלה.</li>
+      <li><b>נהלים.</b> בלשונית <a href="#view=procedures" data-view="procedures">נהלים</a> זה אחרת: שם יש תשובות שמודל שפה ניסח מראש, אחרי קריאה של כל סעיפי הנהלים וההוראות שפורסמו אחריהם. כל שלב בתשובה נשען על ציטוט, וכל תשובה נבדקה בקריאה נפרדת שניסתה להפריך אותה. גם הבדיקה נעשתה בידי מודל שפה, ולא בידי עובדי הרשות.</li>
       <li><b>לצוותי פיתוח.</b> בקוד יש גם חיפוש <span lang="en" dir="ltr">RAG</span> ו־<span lang="en" dir="ltr">GraphRAG</span> מקומי ושרת <span lang="en" dir="ltr">MCP</span>, לחיבור למודלי שפה גדולים.</li>
     </ul>
 
@@ -429,6 +458,20 @@
 </dialog>
 
 <!-- DOCUMENT DIALOG -->
+<dialog id="pdoc" aria-labelledby="pdoc-title">
+  <div class="doc-in">
+    <div class="doc-head">
+      <div><div id="pdoc-meta" class="meta"></div><h2 id="pdoc-title"></h2></div>
+      <button class="x" type="button" data-pclose aria-label="סגירה">✕</button>
+    </div>
+    <div id="pdoc-acts" class="actions"></div>
+    <div class="doc-body">
+      <div class="doc-main" id="pdoc-main"></div>
+      <aside class="doc-side" id="pdoc-side" aria-label="סעיפים קשורים"></aside>
+    </div>
+  </div>
+</dialog>
+
 <dialog id="doc" aria-labelledby="doc-title">
   <div class="doc-in">
     <div class="doc-head">
@@ -469,6 +512,6 @@
     </div>
   </div>
 </footer>
-<script type="module" src="js/main.js?v=2"></script>
+<script type="module" src="js/main.js?v=3"></script>
 </body>
 </html>

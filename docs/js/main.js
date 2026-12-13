@@ -1,11 +1,12 @@
 /* שאלו את הטאבו · UI. Search runs in the browser: BM25 over a prebuilt index (engine.js) + a small local semantic model (semantic.js).
    Loading: the page opens with light metadata only. The word index loads on the first sign of a search, the phrase
    positions only for a phrase, the language model only for a smart search, and each text only when it is shown. */
-import {Engine, tokenize, hlRegex, reEsc, normalize} from "./engine.js?v=2";
-import {Semantic, sentences} from "./semantic.js?v=2";
-import {PERSPECTIVES, draw, OUT_COLOR, OUTCOMES} from "./charts.js?v=2";
-import {renderOfficial} from "./official.js?v=2";
-const REL = "v=2";   // bump on each release (also in index.html, semantic.js and the import URLs)
+import {Engine, tokenize, hlRegex, reEsc, normalize} from "./engine.js?v=3";
+import {Semantic, sentences} from "./semantic.js?v=3";
+import {PERSPECTIVES, draw, OUT_COLOR, OUTCOMES} from "./charts.js?v=3";
+import {renderOfficial} from "./official.js?v=3";
+import {initProcedures, showProcedures, procState} from "./procedures.js?v=3";
+const REL = "v=3";   // bump on each release (also in index.html, semantic.js and the import URLs)
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -35,6 +36,7 @@ const SEM = new Semantic();
 const emptyF = () => ({src: new Set(), office: new Set(), decider: new Set(), outcome: new Set(), issue: new Set(), topic: new Set(), law: new Set(), city: new Set(), sec: new Set()});
 const state = {q: "", mode: "smart", f: emptyF(), y1: null, y2: null, sort: "rel", shown: PAGE, view: "search", persp: "map"};
 let last = {list: [], hl: null, sem: new Map(), passages: new Map(), base: []};
+let procArgs = {};                  // what the address asks of the procedures tab
 let run = 0;                        // each search gets a number; late answers of an older one are dropped
 const history = [];
 
@@ -255,7 +257,7 @@ async function renderTurn(me) {
   const exactLine = !last.exact && last.exactHits !== null && tokenize(q).length <= 3
     ? `<div class="exact-line">${last.exactHits ? `המילים עצמן מופיעות ב־<b>${nf(last.exactHits)}</b> ${last.exactHits === 1 ? "מסמך" : "מסמכים"}, כולל צורות ונטיות. <button class="link" data-exactonly="1">הצגת המסמכים האלה בלבד</button>` : "המילים עצמן לא מופיעות באף מסמך. התוצאות קרובות במשמעות."}</div>` : "";
   const tag = last.found ? "לפי מספר תיק" : last.exact ? "חיפוש מילים" : SEM.state === "ready" ? "משמעות + מילים" : "חיפוש מילים";
-  const shell = body => `<div class="turn"><div class="bubble-user"><div>${esc(q)}</div></div><div class="answer"><div class="answer-head"><span class="orb" aria-hidden="true"></span><b>${head()}</b><span class="tag">${tag}</span></div>${exactLine}${formsLine()}<div id="picks">${body}</div></div></div>`;
+  const shell = body => `<div class="turn"><div class="bubble-user"><div>${esc(q)}</div></div><div class="answer"><div class="answer-head"><span class="orb" aria-hidden="true"></span><b>${head()}</b><span class="tag">${tag}</span></div>${exactLine}${formsLine()}<div id="picks">${body}</div>${top.some(d => D[d].src === "procedures") ? `<p class="p-call">שואלים איך לפעול מול הלשכה? <button type="button" class="link" data-view="procedures" data-pgo="1">לתשובה לפי הנהלים</button></p>` : ""}</div></div>`;
   box.innerHTML = shell(top.length ? `<div class="typing" aria-hidden="true"><span></span><span></span><span></span></div>` : "");
   if (!top.length) return;
   const srcs = await Promise.all(top.map(sentencesOf)); if (me !== run) return;
@@ -353,7 +355,7 @@ async function openDoc(id, push = true, focusSimilar = false) {
   const re = hlRegex(last.hl), dlg = $("#doc");
   $("#doc-title").innerHTML = highlight(doc.title, re);
   $("#doc-meta").innerHTML = metaLine(doc, true) + (doc.pages ? `<span>${nf(doc.pages)} עמ'</span>` : "") + (doc.crumb ? `<span class="crumb">${esc(doc.crumb)}</span>` : "");
-  $("#doc-actions").innerHTML = `<a class="main" href="${esc(doc.url)}" target="_blank" rel="noopener">${doc.src === "laws" ? "הנוסח בוויקיטקסט" : doc.src === "procedures" ? "הנוהל ב־gov.il" : "המסמך המקורי"}</a>`
+  $("#doc-actions").innerHTML = `<a class="main" href="${esc(doc.url)}" target="_blank" rel="noopener">${doc.src === "laws" ? "הנוסח בוויקיטקסט" : doc.src === "procedures" ? "הנוהל ב־gov.il" : "המסמך המקורי"}</a>${doc.src === "procedures" ? `<button type="button" data-view="procedures" data-psec="${esc(doc.id)}">הסבר וסעיפים קשורים</button>` : ""}`
     + `<button type="button" data-cite="${esc(doc.id)}">העתקת ציטוט</button><button type="button" data-copy="${esc(doc.id)}">העתקת קישור</button>`;
   const sum = s => ["verdicts", "appeals"].includes(doc.src) && s ? `<b>${esc(doc.sk || "תקציר")}</b>${highlight(s, re)}` : "";
   $("#doc-summary").innerHTML = sum(doc.summary);
@@ -416,7 +418,7 @@ function citation(d) {
 }
 
 /* ================= views ================= */
-const TITLES = {search: "שאלו את הטאבו", insights: "מפות ותובנות", topics: "נושאים", authority: "על הרשות", about: "אודות", quality: "איכות הנתונים"};
+const TITLES = {search: "שאלו את הטאבו", procedures: "נהלים", insights: "מפות ותובנות", topics: "נושאים", authority: "על הרשות", about: "אודות", quality: "איכות הנתונים"};
 function setView(v, push = true, anchor = null) {
   if (!TITLES[v]) v = "search";
   const same = state.view === v;
@@ -426,6 +428,7 @@ function setView(v, push = true, anchor = null) {
   const show = () => {
     $$(".view").forEach(s => s.hidden = s.id !== "view-" + v);
     if (v === "insights") { drawPerspective(); if (!$("#official").childElementCount) renderOfficial($("#official"), REL, {open: openDoc}).catch(e => console.error(e)); }
+    if (v === "procedures") showProcedures(procArgs).catch(e => console.error(e));
     if (v === "quality") renderQuality().catch(e => console.error(e));
     if (v === "about") playLogo();
     observeReveal();
@@ -518,8 +521,19 @@ async function renderQuality() {
       <li><b>השמות מופיעים כפי שפורסמו.</b> פסקי הדין פומביים ומתפרסמים ב־gov.il עם שמות הצדדים. גם כאן אפשר לחפש לפיהם.</li>
       <li><b>החקיקה.</b> נוסח נוח לקריאה ולא נוסח רשמי. ייתכן עיכוב בעדכון תיקוני חקיקה.</li>
     </ul>
+    <h3 aria-level="2">איך נבנו התשובות בלשונית הנהלים</h3>
+    <p>זו הלשונית היחידה באתר שיש בה תשובות מנוסחות. מודל שפה ניסח אותן מראש, והן קבועות: בזמן השאלה האתר רק מחפש אילו שאלות מוכנות דומות לה.</p>
+    <ul>
+      <li><b>קריאה.</b> מודל שפה קרא את כל הסעיפים שבתוקף ו־64 הודעות והוראות מאתר הרשות, וכתב 286 שאלות ותשובות. 205 מהן נשענות על כמה סעיפים יחד.</li>
+      <li><b>ציטוט.</b> לכל שלב בתשובה צורף ציטוט. תוכנה בדקה שכל ציטוט נמצא מילה במילה בסעיף.</li>
+      <li><b>ניסיון להפריך.</b> קריאה נפרדת של מודל שפה בדקה כל תשובה מול הנהלים. 185 תשובות תוקנו בשלב הזה, בעיקר תנאי או מסמך שחסרו, או ניסוח שאלה שמתאים למקרה אחר. הבדיקה לא נעשתה בידי עובדי הרשות או משפטנים.</li>
+      <li><b>למה צריך לאשר את השאלה.</b> כתבנו שאלות שדומות מאוד לשאלה מוכנה, אבל פרט מכריע אחד בהן שונה, למשל המוכר נפטר ולא הקונה. החיפוש לא ידע להבדיל ביניהן. לכן תשובה מוצגת רק אחרי שבוחרים את השאלה שלה, או כשמקלידים בדיוק את אחד הניסוחים שלה. ב־25 מתוך 27 שאלות כאלה במבחן סימן האתר מה שונה. בשתיים לא סימן, ולכן חשוב לקרוא את השאלה המוכנה עד סופה.</li>
+      <li><b>מבחן.</b> 110 שאלות נכתבו לפי הנהלים, בלי לראות את התשובות המוכנות. חצי שימשו לכיול, והתוצאות כאן הן של החצי השני. ב־38 מתוך 42 שאלות שיש להן תשובה בנהלים, סעיף נכון הופיע בין שלושת הראשונים. ב־37 מהן הוצעה שאלה מוכנה שהתשובה שלה נשענת על סעיף נכון.</li>
+      <li><b>כשהנהלים שותקים.</b> ב־12 מתוך 13 שאלות מבחן שאין להן תשובה בנהלים, האתר אמר שלא נמצאה הוראה מפורשת או הזהיר שייתכן שאין כזו.</li>
+    </ul>
     <h3 aria-level="2">יומן עדכונים</h3>
-    <ul class="small"><li><b>דצמבר 2026, גרסה 1:</b> המאגר הראשון: חמישה מקורות, חיפוש לפי מילים ולפי משמעות, קישור בין פסקי דין לסעיפי חוק, שש נקודות מבט ונתוני הרישום הרשמיים.</li></ul>`;
+    <ul class="small"><li><b>דצמבר 2026, גרסה 3:</b> לשונית נהלים: תשובות מצוטטות לשאלות עקרוניות, מפה של הנהלים לפי פעולה, צדדים ומסמכים, הוראות שפורסמו מחוץ לקובץ ונקודות שכדאי להבהיר. תוקנו כותרות של ארבעה סעיפים (1.1.54 ו־4.3.2 עד 4.3.4) שהיו שגויות כאן בגלל מספור כפול או חסר במקור.</li>
+      <li><b>דצמבר 2026, גרסה 1:</b> המאגר הראשון: חמישה מקורות, חיפוש לפי מילים ולפי משמעות, קישור בין פסקי דין לסעיפי חוק, שש נקודות מבט ונתוני הרישום הרשמיים.</li></ul>`;
 }
 
 /* ================= hero: cadastral map, typewriter, did-you-know, video ================= */
@@ -630,6 +644,7 @@ function writeHash(docId) {
   if (state.sort !== "rel") p.set("sort", state.sort);
   if (state.view !== "search") p.set("view", state.view);
   if (state.view === "insights" && state.persp !== "map") p.set("p", state.persp);
+  if (state.view === "procedures") { const x = procState(); if (x.pq) p.set("pq", x.pq); if (x.pane !== "map") p.set("pane", x.pane); if (x.s) p.set("s", x.s); }
   if (docId) p.set("doc", docId);
   const h = p.toString();
   window.history.replaceState(null, "", h ? "#" + h : location.pathname + location.search);
@@ -642,6 +657,7 @@ function readHash() {
   state.y1 = +p.get("y1") || null; state.y2 = +p.get("y2") || null; syncYears();
   $("#opt-sort").value = ["new", "old"].includes(p.get("sort")) ? p.get("sort") : "rel";
   state.persp = PERSPECTIVES.some(x => x.id === p.get("p")) ? p.get("p") : "map";
+  procArgs = {pq: p.get("pq") || "", s: p.get("s"), pane: p.get("pane")};
   return {view: p.get("view") || "search", doc: p.get("doc")};
 }
 function setMode(m, go = true) {
@@ -700,7 +716,7 @@ function bind() {
     else if (s.topic) { clearFilters(); $("#q").value = ""; state.f.topic = new Set([s.topic]); setView("search"); search(); toResults(); }
     else if (s.copy) copy(linkTo(s.copy), "הקישור הועתק");
     else if (s.cite) copy(citation(byId.get(s.cite)), "הציטוט הועתק");
-    else if (s.view) { e.preventDefault(); closeDoc(); setView(s.view, true, s.anchor || null); }
+    else if (s.view) { e.preventDefault(); closeDoc(); if (s.view === "procedures") procArgs = {s: s.psec, pq: s.pgo ? state.q : ""}; setView(s.view, true, s.anchor || null); }
     else if (s.ask) { $("#q").value = s.ask; setMode("smart", false); submit(); }
     else if (s.hist) { $("#q").value = s.hist; search({fromHistory: true}); }
     else if (s.dyk) applyDyk(STATS.insights[+s.dyk]);
@@ -747,7 +763,7 @@ async function boot() {
   ENG = new Engine(D);
   const ys = [...new Set(D.map(d => d.year).filter(Boolean))].sort(), o = `<option value="">—</option>` + ys.map(y => `<option>${y}</option>`).join("");
   $("#y-from").innerHTML = o; $("#y-to").innerHTML = o;
-  hero(); typewriter(); bind(); dyk(0); renderTopics(); videos();
+  hero(); typewriter(); bind(); initProcedures({REL, SEM, copy, reduce, sync: () => { if (state.view === "procedures") writeHash(); }, setView: v => { if (state.view !== v) { procArgs = {}; setView(v); } }}); dyk(0); renderTopics(); videos();
   const {view, doc} = readHash();
   setView(view, false);
   await search({fromHistory: true});

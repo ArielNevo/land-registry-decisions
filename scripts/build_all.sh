@@ -15,5 +15,9 @@ $PY scripts/05a_official_stats.py
 $PY scripts/05_build_site_data.py
 $PY scripts/05b_build_index.py
 $GUARD --label "land registry: web model" -- $PY scripts/06_build_web_model.py
+$PY scripts/02f_procedure_units.py
+$PY scripts/05c_procedures.py      # stops if a quote in data/proc/analysis no longer stands in the source
+$GUARD --label "land registry: procedure vectors" -- $PY scripts/06b_proc_vectors.py
 node tests/engine.test.mjs
+if [ -f .cache/proc_near.vec ]; then node tests/proc_near.mjs; fi
 $PY tests/check_site.py
