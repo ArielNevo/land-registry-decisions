@@ -1,6 +1,7 @@
 /* The procedures tab: a question of principle → a prepared, cited answer and the sections that decide it; a map of the book; new directives; findings. */
-import {Engine} from "./engine.js?v=4";
-import {ProcSearch, Vectors, bestLine, differ} from "./procsearch.js?v=4";
+import {Engine} from "./engine.js?v=5";
+import {ProcSearch, Vectors, bestLine, differ} from "./procsearch.js?v=5";
+import {CaseRules} from "./caserules.js?v=5";
 
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c]));
@@ -19,7 +20,7 @@ const FACET = {act: "הפעולה", who: "הצדדים", doc: "המסמכים ו
 let EX = ["אחד המוכרים נפטר אחרי שחתם על ייפוי כוח בלתי חוזר. אפשר לרשום את המכר?", "קטין מקבל דירה במתנה מסבא. צריך אישור של בית משפט?", "אפשר לרשום מכר כשרשום עיקול על הנכס?", "חברה זרה קונה דירה. אילו מסמכים דורשים?"];
 const WARN = "התשובה נוסחה מראש בידי מודל שפה שקרא את כל הנהלים. כל שלב נשען על ציטוט מילולי שאפשר לפתוח. היא לא נבדקה בידי עובדי הרשות ואינה הנחיה מחייבת. הקובע הוא הנוהל עצמו.";
 
-let C = null, P = null, S = null, T = null, loading = null, run = 0, last = null, back = "";      // back: the visitor's own wording, when a prepared question was picked for it
+let C = null, P = null, S = null, T = null, K = null, loading = null, run = 0, last = null, back = "";      // back: the visitor's own wording, when a prepared question was picked for it
 const st = {q: "", s: null, pane: "map", f: {act: null, who: null, doc: null}, up: "open"};
 const unit = id => S.U[S.ix.get(id)];
 const name = u => u.n ? `סעיף ${u.n}` : `הוראה מ־${fmt(u.dt)}`;
@@ -36,13 +37,15 @@ export function initProcedures(c) {
     b.onkeydown = e => { const k = {ArrowLeft: 1, ArrowRight: -1}[e.key]; if (k) { const n = all[(i + k + all.length) % all.length]; n.focus(); n.click(); } };
   });
   document.addEventListener("click", e => {
-    const el = e.target.closest("[data-pask],[data-sec],[data-pf],[data-pup],[data-pact]"); if (!el || e.metaKey || e.ctrlKey) return;
+    const el = e.target.closest("[data-pask],[data-sec],[data-pf],[data-pup],[data-pact],[data-cop],[data-ccase]"); if (!el || e.metaKey || e.ctrlKey) return;
     const d = el.dataset;
     if (d.pask) { e.preventDefault(); $("#pdoc").close(); C.setView("procedures"); back = el.classList.contains("p-mine") && last && !last.r.sure ? last.r.q : ""; ta.value = d.pask; grow(); ask(d.pask); }
     else if (d.sec) { e.preventDefault(); openSection(d.sec, d.quote); }
     else if (d.pf) pick(d.pf, d.v);
     else if (d.pup) { st.up = d.pup; renderUpdates(); $(`#p-pane [data-pup="${d.pup}"]`)?.focus({preventScroll: true}); }
     else if (d.pact) act(d.pact);
+    else if (d.cop) fact("op", d.cop);
+    else if (d.ccase) fact("case", d.ccase);
   });
   const dlg = $("#pdoc");
   dlg.addEventListener("click", e => { if (e.target === dlg || e.target.closest("[data-pclose]")) dlg.close(); });
@@ -63,7 +66,7 @@ export async function showProcedures({pq = "", s = null, pane: pn = null} = {}) 
   if (["map", "updates", "findings"].includes(pn)) st.pane = pn;
   try { await load(); } catch (e) { console.error(e); $("#p-pane").innerHTML = `<p class="notice">הנתונים של הנהלים לא נטענו. רעננו את העמוד ונסו שוב.</p>`; return; }
   pane();
-  if (pq && pq !== st.q) { $("#pq").value = pq; await ask(pq, false); }
+  if (pq && pq !== st.q) { $("#pq").value = pq; const p = ask(pq, false); C.sync(); await p; }   // the question stays in the address, so that a reload keeps it
   if (s && S.ix.has(s)) openSection(s); else if ($("#pdoc").open) $("#pdoc").close();
 }
 
@@ -80,6 +83,9 @@ function load() {
   })().catch(e => { loading = null; throw e; });
 }
 const texts = () => T ??= get("proc-text.json", "json").catch(e => { T = null; throw e; });
+/** the single rules for checking a file; without them the rest of the answer still stands */
+let rulesP = null;
+const rules = () => rulesP ??= Promise.all([get("rules.json", "json"), get("rules.vec", "arrayBuffer")]).then(([d, v]) => K = new CaseRules(d, new Vectors(v))).catch(e => { console.warn(e); rulesP = null; return null; });
 let vecP = null;
 /** the language model and the vectors of the sections; false when they cannot be loaded (the answer then rests on words alone) */
 const semantic = onP => vecP ??= Promise.all([C.SEM.loadModel(onP), get("proc.vec", "arrayBuffer")])
@@ -96,9 +102,10 @@ async function ask(q, push = true) {
   try {
     await load();
     const sem = await semantic(p => { const w = $("#p-wait"); if (w && me === run) w.textContent = `מודל השפה נטען, פעם אחת בלבד: ${Math.round(p * 100)}%`; });
-    const [r, t] = await Promise.all([S.ask(q, sem ? a => C.SEM.embed(a, "query: ") : null), texts()]);
+    const embed = sem ? a => C.SEM.embed(a, "query: ") : null;
+    const [r, t, kr] = await Promise.all([S.ask(q, embed), texts(), rules()]), k = kr && await kr.compose(q, embed, null, found(r));
     if (me !== run) return;
-    last = {r, t}; box.innerHTML = answer(r, t);
+    last = {r, t, k, embed}; box.innerHTML = answer(r, t, k);
     $("#p-live").textContent = r.sure ? "התשובה: " + bottom(P.qa[r.prepared[0].i], q) : r.prepared.length && r.level !== "weak" ? `נמצאו ${r.prepared.length} שאלות דומות שיש להן תשובה. בחרו אחת רק אם היא המקרה שלכם` : `נמצאו ${r.picks.length} סעיפים שעוסקים בשאלה`;
   } catch (e) { console.error(e); if (me === run) box.innerHTML = `<p class="notice">התשובה לא נטענה. נסו שוב בעוד רגע.</p>`; }
 }
@@ -136,41 +143,111 @@ function offer(x, q) {
     <button type="button" class="p-mine" data-pask="${esc(x.q)}">זה המקרה שלי, לתשובה<span class="sr">: ${esc(x.q)}</span></button></li>`;
 }
 
-function answer(r, t) {
+/* ---------- checking a file: the act and the circumstances as the question tells them, and every single rule that holds for them ---------- */
+const FACTS = [
+  ["מי הצדדים", ["המעביר נפטר", "המקבל נפטר", "קטין או חסוי", "חברה", "תאגיד זר", "שותפות", "עמותה", "אגודה שיתופית", "רשות מקומית", "המדינה, רמ\"י או רשות הפיתוח", "קק\"ל או הימנותא", "עמידר, עמיגור או הסוכנות", "גוף כנסייתי", "הקדש או נאמנות", "אזרח או תושב חוץ", "יורשים", "מנהל עיזבון", "בני זוג", "חברה משכנת", "כונס נכסים", "מפרק או נאמן בחדלות פירעון", "נפקד או האפוטרופוס הכללי", "בנק או מוסד פיננסי", "מלווה פרטי", "בעל זכות שלא מאותר"]],
+  ["מה הוגש ואיך", ["שטר שאומת מזמן", "תיקון או טעות בשטר", "מסמך או חתימה מחו\"ל", "מסמך בשפה זרה", "הגשה מקוונת", "חתימה אלקטרונית", "ייפוי כוח", "ייפוי כוח בלתי חוזר", "אין מסמך מקור", "פסק דין או צו", "בית דין דתי", "צו או החלטה מחו\"ל", "צוואה", "צו ירושה", "חסרה הסכמה או יש התנגדות"]],
+  ["מה רשום על הנכס", ["רשומה משכנתה", "רשומה הערת אזהרה", "רשום עיקול", "רשומה הערה תכנונית או צו הריסה", "חכירה רשומה", "זיקת הנאה רשומה"]],
+  ["הנכס והעסקה", ["בית משותף", "קרקע לא מוסדרת", "מושע או שותפים", "קרקע חקלאית", "מקרקעי ייעוד או ציבור", "ללא תמורה", "בין קרובי משפחה", "שרשרת עסקאות", "חלק מהנכס", "הרחבה או בנייה נוספת", "תמ\"א 38 או פינוי בינוי", "איחוד וחלוקה לפי תכנית", "פרויקט גדול"]],
+];
+const tog = (attr, v, on) => `<button type="button" class="p-pick" data-${attr}="${esc(v)}" aria-pressed="${on}">${esc(v)}</button>`;
+const ruleItem = ({r}) => `<li><p><span class="p-kind k-${K.kinds.indexOf(r.kind)}">${esc(r.kind)}</span> ${esc(r.t)}</p>${r.need ? `<p class="p-need">רק אם: ${esc(r.need)}</p>` : ""}<details class="q"><summary>לפי ${nums(r.c)}<span class="sr">, הצגת הציטוט</span></summary>${r.c.map(cite).join("")}</details></li>`;
+/** the closest rules first; the rest one click away, so that a long file can still be read on a phone */
+const ruleList = l => { const n = l.length > 5 ? 4 : l.length, ul = x => `<ul class="p-rules">${x.map(ruleItem).join("")}</ul>`; return ul(l.slice(0, n)) + (n < l.length ? `<details class="p-add p-rest"><summary>עוד ${l.length - n} כללים</summary>${ul(l.slice(n))}</details>` : ""); };
+/** the sections most of the list rests on, each with its other rules: what decides a file often stands beside the rule that was found */
+function besides(k) {
+  const on = new Set([...k.groups.flatMap(g => g.rules), ...k.near].map(x => x.r)), n = new Map();
+  for (const g of k.groups) for (const x of g.rules) for (const u of new Set(x.r.c.map(c => c.u))) n.set(u, (n.get(u) || 0) + 1);
+  const top = [...n].sort((a, b) => b[1] - a[1]), out = [], used = new Set();
+  for (const [u] of top) {
+    const l = K.R.filter(r => !on.has(r) && !used.has(r) && r.c.some(c => c.u === u)); if (!l.length) continue;
+    l.forEach(r => used.add(r)); out.push(l.length > 20 ? `<p class="p-add"><button type="button" class="link" data-sec="${u}">${flat(unit(u))} ${esc(unit(u).t)}: פתיחת הסעיף המלא</button></p>` : `<details class="p-add p-rest"><summary>${flat(unit(u))} ${esc(unit(u).t)} (${l.length === 1 ? "עוד כלל אחד" : `עוד ${l.length} כללים`})</summary><ul class="p-rules">${l.map(r => ruleItem({r})).join("")}</ul></details>`);
+    if (out.length === 5) break;
+  }
+  return out.length ? `<div class="p-near p-more"><h3>עוד באותם סעיפים</h3><p class="small muted">כללים שלא זיהינו כקשורים למקרה. כדאי לעבור עליהם לפני שמסיקים שהנהלים לא קובעים משהו.</p>${out.join("")}</div>` : "";
+}
+function caseCard(k) {
+  const n = k.groups.reduce((a, g) => a + g.rules.length, 0), own = k.groups.filter(g => g.title), act = k.groups.filter(g => !g.title);
+  const more = (attr, all, have) => all.filter(v => !have.includes(v)).map(v => tog(attr, v, false)).join("");
+  return `<section class="p-case" id="p-case" aria-labelledby="p-case-h"><h3 id="p-case-h">בדיקת התיק</h3>
+    <p class="p-intro">כך הבנו את המקרה. אפשר להסיר פרט בלחיצה או להוסיף פרט שחסר. הרשימה חלקית: פרט שלא מופיע בה אולי מוסדר בנהלים.</p>
+    <div class="p-facts"><div><b>הפעולה</b><div class="p-picks">${k.op.map(v => tog("cop", v, true)).join("") || `<span class="muted small">לא זוהתה. כדאי לבחור אחת</span>`}</div></div>
+      <div><b>הנסיבות</b><div class="p-picks">${k.case.map(v => tog("ccase", v, true)).join("") || `<span class="muted small">לא זוהו נסיבות מיוחדות</span>`}</div></div></div>
+    <details class="p-add"${k.open ? " open" : ""}><summary>הוספת פעולה או פרט</summary><h4>הפעולה</h4><div class="p-picks">${more("cop", K.ops, k.op)}</div>${FACTS.map(([h, l]) => `<h4>${h}</h4><div class="p-picks">${more("ccase", l, k.case)}</div>`).join("")}</details>
+    <p class="p-toai"><button type="button" data-pact="ai">העתקת התיק לעוזר AI</button> <span class="small muted">מעתיק את השאלה, את הכללים ואת נוסח הסעיפים, להדבקה בעוזר שמותר לכם להשתמש בו. בלי שמות ומספרים מזהים.</span></p>
+    <p class="sr" role="status" id="p-case-live">${n} כללים</p>
+    ${[...own, ...act].map(g => `<h4 class="p-because">${g.title ? "בגלל: " + esc(g.title) : own.length ? "לפעולה עצמה, בלי קשר לנסיבות" : "הכללים לפעולה הזו"}</h4>${ruleList(g.rules)}`).join("") || `<p>לא נמצאו כללים לצירוף הזה.</p>`}
+    ${k.near.length ? `<div class="p-near"><h3>חל רק אם יש בתיק גם את זה</h3><ul>${k.near.map(x => `<li><p>${esc(x.r.t)}</p>${x.lacks.filter(l => K.cases.includes(l)).map(l => `<button type="button" class="link" data-ccase="${esc(l)}">יש אצלי: ${esc(l)}</button>`).join(" ")}${!x.act ? `<span class="small muted">כלל של פעולה אחרת: ${esc(x.r.op.join(", "))}</span>` : ""} <span class="small muted">לפי ${nums(x.r.c)}</span></li>`).join("")}</ul></div>` : ""}
+    ${besides(k)}
+    <p class="extract-note">כל כלל נוסח בידי מודל שפה מתוך הסעיף שמצוטט לידו. הרשימה עוזרת לא לשכוח, ואינה תחליף לקריאת הסעיפים. אם אף כלל לא מדבר על פרט שחשוב בתיק שלכם, אל תסיקו ממנו תשובה: חפשו את הסעיף או שאלו את הרשם.</p></section>`;
+}
+const found = r => [...new Set([...r.picks.map(p => S.U[p.i].id), ...(r.level === "weak" ? [] : r.prepared.slice(0, 2).flatMap(p => [...citedBy(P.qa[p.i])]))])];
+/** the visitor corrects what was understood */
+async function fact(k, v) {
+  if (!last?.k) return;
+  const now = {op: last.k.op, case: last.k.case}, me = run, add = !now[k].includes(v);
+  now[k] = add ? [...now[k], v] : now[k].filter(x => x !== v);
+  const open = $("#p-case .p-add")?.open, next = await K.compose(last.r.q, last.embed, now, found(last.r)); if (me !== run) return;
+  last.k = {...next, open}; $("#p-case").outerHTML = caseCard(last.k);
+  ((add || open) && $(`#p-case [data-c${k}="${CSS.escape(v)}"]`) || $("#p-case summary"))?.focus({preventScroll: true});   // a removed fact sits in the closed list
+}
+
+function answer(r, t, k = null) {
   const best = r.sure ? P.qa[r.prepared[0].i] : null, near = r.prepared.slice(best ? 1 : 0).map(p => P.qa[p.i]);
   const aspects = [...new Set(r.tags.map(t => t.v))], used = best ? citedBy(best) : new Set(), weak = r.level === "weak";
-  const rest = r.picks.filter(p => !used.has(S.U[p.i].id)).slice(0, best ? 4 : 8), choose = !best && near.length > 0 && !weak;
-  const head = best ? "התשובה לפי הנהלים" : weak ? "לא נמצאה הוראה מפורשת" : choose ? "האם אחת מאלה היא השאלה שלכם?" : "אין תשובה מוכנה. אלה הסעיפים שעוסקים בזה";
+  const rest = r.picks.filter(p => !used.has(S.U[p.i].id)).slice(0, best ? 4 : 8), choose = !best && near.length > 0 && !weak, file = !!k && !best && !weak && k.case.length > 1;      // several circumstances: the file check comes first
+  const head = best ? "התשובה לפי הנהלים" : weak ? "לא נמצאה הוראה מפורשת" : file ? "כך בודקים תיק כזה לפי הנהלים" : choose ? "האם אחת מאלה היא השאלה שלכם?" : "אין תשובה מוכנה. אלה הסעיפים שעוסקים בזה";
   const many = aspects.length > 1 ? `<p>השאלה נוגעת בכמה עניינים: ${aspects.map(a => `<span class="chip">${esc(a)}</span>`).join(" ")}. כל סעיף למטה מסומן בעניין שהוא מכסה. צריך לקרוא אותם יחד.</p>` : "";
   let lead;
   if (best) lead = prepared(best, r.q);
   else if (weak) lead = `<p>לא מצאנו בנהלים סעיף שעונה ישירות על השאלה. למטה הסעיפים הקרובים ביותר, וייתכן שאינם עוסקים בזה. אפשר לנסח אותה אחרת, עם שם הפעולה ועם המסמך. אם גם כך אין תשובה, ייתכן שהנהלים שותקים בעניין, וצריך לפנות לרשם המקרקעין.</p>`;
-  else if (choose) lead = `<p>לשאלות האלה יש תשובה מצוטטת. בנהלים פרט אחד שונה, כמו מי נפטר או מי חותם, יכול להפוך את התשובה. לכן בחרו שאלה רק אם היא מתארת בדיוק את המקרה שלכם. אם אף אחת לא מתאימה, קראו את הסעיפים שמתחתיהן.</p>`;
+  const pickHint = `<p>לשאלות האלה יש תשובה מצוטטת. בנהלים פרט אחד שונה, כמו מי נפטר או מי חותם, יכול להפוך את התשובה. לכן בחרו שאלה רק אם היא מתארת בדיוק את המקרה שלכם. אם אף אחת לא מתאימה, קראו את הסעיפים שמתחתיהן.</p>`;
+  if (best || weak) ; else if (file) lead = `<p>אלה הכללים שחלים בגלל כל אחת מהנסיבות שכתבתם.${choose ? " בהמשך יש גם שאלות דומות עם תשובה מוכנה." : ""}</p>`;
+  else if (choose) lead = pickHint;
   else lead = many || `<p>קראו את הסעיפים שלמטה, מהקרוב ביותר לשאלה.</p>`;
   return `<div class="turn"><div class="bubble-user"><div>${esc(r.q)}</div></div>
     <div class="answer p-ans"><div class="answer-head"><span class="orb" aria-hidden="true">✦</span><h2>${head}</h2>${best ? `<span class="tag">${best.k === "complex" ? "כמה סעיפים יחד" : "שאלה ישירה"}</span>` : ""}</div>
     ${best && best.q !== r.q ? `<p class="p-asked">השאלה שנענתה: <b>${esc(best.q)}</b></p>` : ""}
     ${best && back ? `<p class="p-asked">שאלתם: ${esc(back)} <button type="button" class="link" data-pask="${esc(back)}">חזרה לשאלה שלי</button></p>` : ""}
     ${lead}
-    ${choose ? `<div class="p-near pick"><ul>${near.map(x => offer(x, r.q)).join("")}</ul></div>${many}` : near.length ? `<div class="p-near"><h3>${best ? "שאלות קרובות" : "שאלות שיש להן תשובה, אולי בעניין אחר"}</h3><ul>${near.map(x => `<li><button type="button" class="link" data-pask="${esc(x.q)}">${esc(x.q)}</button></li>`).join("")}</ul></div>` : ""}
     ${r.doubt && !weak ? `<p class="notice">לא בטוח שיש בנהלים הוראה מפורשת על המקרה הזה. אם הסעיפים שלמטה לא עונים, צריך לפנות לרשם המקרקעין.</p>` : ""}
+    ${file ? caseCard(k) : ""}
+    ${choose ? `${file ? `<h3 class="p-h">האם אחת מאלה היא השאלה שלכם?</h3>${pickHint}` : ""}<div class="p-near pick"><ul>${near.map(x => offer(x, r.q)).join("")}</ul></div>${many}` : near.length ? `<div class="p-near"><h3>${best ? "שאלות קרובות" : "שאלות שיש להן תשובה, אולי בעניין אחר"}</h3><ul>${near.map(x => `<li><button type="button" class="link" data-pask="${esc(x.q)}">${esc(x.q)}</button></li>`).join("")}</ul></div>` : ""}
+    ${k && !weak && !file ? caseCard(k) : ""}
     <p class="extract-note">${best ? WARN : "השאלות והסעיפים נבחרו אוטומטית, לפי המילים ולפי המשמעות. ההסבר הקצר בכל סעיף נוסח בידי מודל שפה, ו״בלשון הנוהל״ הוא ציטוט."}${r.semantic ? "" : " מודל השפה לא נטען, ולכן החיפוש הוא לפי מילים בלבד."}</p>
     <div class="row-actions p-acts"><button type="button" data-pact="link">העתקת קישור</button><button type="button" data-pact="ai">העתקת השאלה והסעיפים לעוזר AI</button></div></div>
     ${rest.length ? `<h3 class="p-h">${best ? "עוד סעיפים שכדאי לקרוא" : "הסעיפים"}</h3><ul class="list">${rest.map(p => { const u = S.U[p.i]; return secItem(u, {line: bestLine(t[u.id] || "", r.q) || "", tags: p.tags}); }).join("")}</ul>` : ""}
     ${r.related.length ? `<h3 class="p-h">קשורים אליהם</h3><ul class="p-rel">${r.related.map(x => { const u = S.U[x.i]; return `<li><button type="button" class="link" data-sec="${u.id}">${flat(u)} ${esc(u.t)}</button></li>`; }).join("")}</ul>` : ""}</div>`;
 }
 
+/** what an assistant needs in order to answer from the procedures alone: the file, the rules that were found and the full text of their sections */
+export function aiPack({r, t, k} = last) {
+  const rules = k ? k.groups.flatMap(g => g.rules).sort((a, b) => b.s - a.s) : [], near = k ? k.near : [], of = l => l.flatMap(x => x.r.c.map(c => c.u));
+  const ids = [...new Set([...(r.sure ? citedBy(P.qa[r.prepared[0].i]) : []), ...of(rules.slice(0, 12)), ...r.picks.map(p => S.U[p.i].id), ...of(rules), ...of(near), ...found(r)])], parts = [], full = new Set(); let n = 0;
+  for (const id of ids) {
+    const u = unit(id), x = (t[id] || "").slice(0, 6000); if (!x || n + x.length > 24000) continue;
+    n += x.length; full.add(id); parts.push(`### ${name(u)}: ${u.t}\n${x}\n(${u.url})`);
+  }
+  /* a rule whose section did not fit still brings the words it rests on */
+  const line = x => `- ${x.r.t}${x.r.need ? ` [רק אם: ${x.r.need}]` : ""} (${[...new Set(x.r.c.map(c => name(unit(c.u))))].join(", ")})${x.r.c.filter(c => !full.has(c.u)).map(c => `\n  לשון ${name(unit(c.u))}: "${c.q}"`).join("")}`;
+  return `אתה עוזר לעובד בלשכת רישום מקרקעין. ענה על השאלה רק לפי סעיפי הנהלים שלמטה, בעברית פשוטה.
+
+איך לעבוד:
+1. פרק את השאלה לכל העניינים שבה: הפעולה, מי הצדדים, המסמכים, מה רשום על הנכס, מסים ואגרה. אל תדלג על אף עניין.
+2. בכל עניין כתוב מה עושים, ובאיזה תנאי או חריג זה משתנה. ליד כל קביעה ציין מספר סעיף.
+3. הבחן בין "חובה" ל"ניתן". אם הודעה מאוחרת משנה סעיף, ציין את שתיהן ולך לפי המאוחרת.
+4. רשימת הכללים היא עזר שנוסח אוטומטית. אם כלל לא מתאים לעובדות, התעלם ממנו. אם הוא סותר את לשון הסעיף, הסעיף קובע.
+5. מה שלא כתוב בסעיפים: כתוב "הנהלים שלפניי לא קובעים", בלי להשלים ממקור אחר.
+
+השאלה: ${r.q}
+${k && (k.op.length || k.case.length) ? `\nהפעולה: ${k.op.join(", ") || "לא זוהתה"}\nהנסיבות: ${k.case.join(", ") || "לא זוהו"}\n` : ""}${rules.length ? `\n## כללים שכנראה חלים\n${rules.map(line).join("\n")}\n` : ""}${near.length ? `\n## כללים שחלים רק אם יש בתיק עוד פרט\n${near.map(x => line(x) + (x.lacks.length ? ` [חסר: ${x.lacks.join(", ")}]` : "")).join("\n")}\n` : ""}
+## הסעיפים
+
+${parts.join("\n\n")}`;
+}
 function act(what) {
   if (what === "link") return C.copy(location.href, "הקישור הועתק");
-  if (!last) return;
-  const {r, t} = last, parts = []; let n = 0;
-  const ids = [...new Set([...(r.sure ? citedBy(P.qa[r.prepared[0].i]) : []), ...r.picks.map(p => S.U[p.i].id)])];
-  for (const id of ids) {
-    const u = unit(id), x = (t[id] || "").slice(0, 5000);
-    if (n + x.length > 24000) break;
-    n += x.length; parts.push(`### ${name(u)}: ${u.t}\n${x}\n(${u.url})`);
-  }
-  C.copy(`ענה על השאלה רק לפי סעיפי נוהלי רישום המקרקעין שלמטה.\nציין ליד כל קביעה את מספר הסעיף. הבחן בין "חובה" ל"ניתן". אם הסעיפים סותרים זה את זה, לא ברורים או לא עונים על השאלה, כתוב זאת במפורש ואל תשלים מידע ממקור אחר.\n\nהשאלה: ${r.q}\n\n${parts.join("\n\n")}`, "הועתק. אל תוסיפו פרטים מזהים של תיק");
+  if (last) C.copy(aiPack(), "הועתק. אל תוסיפו פרטים מזהים של תיק");
 }
 
 /* ================= a section ================= */

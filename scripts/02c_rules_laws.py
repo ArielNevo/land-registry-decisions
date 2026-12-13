@@ -40,6 +40,13 @@ def text_of(el, stop=None):
             if e.tail:
                 out.append(e.tail)
             return
+        if e is not el and e.tag in ("td", "th"):                     # one line per table row, cells divided by " | "
+            row = e.getparent()
+            if any(c.tag in ("td", "th") for c in e.itersiblings(preceding=True)):
+                out.append(" | ")
+            inner = re.sub(r"\s+", " ", text_of(e, stop)).strip() if len(row) > 1 and not e.findall(".//table") else text_of(e, stop)
+            out.append(inner)
+            return
         if e.tag in BLOCK:
             out.append("\n")
         if e.text:

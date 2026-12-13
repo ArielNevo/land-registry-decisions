@@ -1,12 +1,12 @@
 /* שאלו את הטאבו · UI. Search runs in the browser: BM25 over a prebuilt index (engine.js) + a small local semantic model (semantic.js).
    Loading: the page opens with light metadata only. The word index loads on the first sign of a search, the phrase
    positions only for a phrase, the language model only for a smart search, and each text only when it is shown. */
-import {Engine, tokenize, hlRegex, reEsc, normalize} from "./engine.js?v=4";
-import {Semantic, sentences} from "./semantic.js?v=4";
-import {PERSPECTIVES, draw, OUT_COLOR, OUTCOMES} from "./charts.js?v=4";
-import {renderOfficial} from "./official.js?v=4";
-import {initProcedures, showProcedures, procState} from "./procedures.js?v=4";
-const REL = "v=4";   // bump on each release (also in index.html, semantic.js and the import URLs)
+import {Engine, tokenize, hlRegex, reEsc, normalize} from "./engine.js?v=5";
+import {Semantic, sentences} from "./semantic.js?v=5";
+import {PERSPECTIVES, draw, OUT_COLOR, OUTCOMES} from "./charts.js?v=5";
+import {renderOfficial} from "./official.js?v=5";
+import {initProcedures, showProcedures, procState} from "./procedures.js?v=5";
+const REL = "v=5";   // bump on each release (also in index.html, semantic.js and the import URLs)
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -531,8 +531,18 @@ async function renderQuality() {
       <li><b>מבחן.</b> 110 שאלות נכתבו לפי הנהלים, בלי לראות את התשובות המוכנות. חצי שימשו לכיול, והתוצאות כאן הן של החצי השני. ב־38 מתוך 42 שאלות שיש להן תשובה בנהלים, סעיף נכון הופיע בין שלושת הראשונים. ב־37 מהן הוצעה שאלה מוכנה שהתשובה שלה נשענת על סעיף נכון.</li>
       <li><b>כשהנהלים שותקים.</b> ב־12 מתוך 13 שאלות מבחן שאין להן תשובה בנהלים, האתר אמר שלא נמצאה הוראה מפורשת או הזהיר שייתכן שאין כזו.</li>
     </ul>
+    <h3 aria-level="2">איך נבנתה "בדיקת התיק"</h3>
+    <p>כשבשאלה יש כמה נסיבות יחד, האתר מזהה את הפעולה ואת הנסיבות ומציג את הכללים שחלים עליהן. הזיהוי נעשה בדפדפן לפי מילים, ואפשר לתקן אותו בלחיצה.</p>
+    <ul>
+      <li><b>הכללים.</b> מודל שפה פירק את הנהלים ל־1,672 כללים קצרים, וקריאה שנייה של מודל שפה בדקה אותם מול הסעיפים. כל כלל נשען על ציטוט שנמצא מילה במילה בסעיף. עובדי הרשות לא בדקו אותם.</li>
+      <li><b>מבחן בשאלות מורכבות.</b> מודל שפה בתפקיד עובד ענה על 41 שאלות מורכבות שלא שימשו לכיול, רק לפי מה שהעמוד הציג, כולל השורות המקופלות. שלושה בודקים, גם הם מודלים, השוו את התשובות לפתרון בלי לדעת מאיזו גרסה הגיעו. 94% מהפרטים שחייבים להופיע בתשובה הופיעו בה במלואם, לעומת 84% בגרסה הקודמת.</li>
+      <li><b>תשובות שלמות.</b> 32 מתוך 41 התשובות היו מלאות ובלי טעות, לעומת 25 בגרסה הקודמת. כלומר בערך בתשובה אחת מחמש עדיין חסר פרט או יש טעות. בדרך כלל זה כלל שלא הוצג, ולכן אם פרט לא מופיע אי אפשר להסיק שהנהלים לא קובעים אותו.</li>
+      <li><b>העתקה לעוזר AI.</b> הכפתור מעתיק את השאלה, את הכללים ואת נוסח הסעיפים. עוזר שענה רק לפיהם כלל 97% מהפרטים, ו־36 מתוך 41 תשובות היו מלאות ובלי טעות. התוצאה תלויה בעוזר שבו משתמשים.</li>
+      <li><b>מה המבחן לא מראה.</b> המשתתפים היו מודלים ולא עובדי לשכה, והשאלות נכתבו לפי הנהלים ולא נלקחו מתיקים אמיתיים.</li>
+    </ul>
     <h3 aria-level="2">יומן עדכונים</h3>
-    <ul class="small"><li><b>דצמבר 2026, גרסה 3:</b> לשונית נהלים: תשובות מצוטטות לשאלות עקרוניות, מפה של הנהלים לפי פעולה, צדדים ומסמכים, הוראות שפורסמו מחוץ לקובץ ונקודות שכדאי להבהיר. תוקנו כותרות של ארבעה סעיפים (1.1.54 ו־4.3.2 עד 4.3.4) שהיו שגויות כאן בגלל מספור כפול או חסר במקור.</li>
+    <ul class="small"><li><b>דצמבר 2026, גרסה 5:</b> בדיקת תיק בלשונית הנהלים: זיהוי הפעולה והנסיבות, הכללים שחלים עליהן עם ציטוט, וכללים נוספים מאותם סעיפים. העתקה מלאה יותר לעוזר AI. טבלאות בנהלים מוצגות שורה אחר שורה, ותוקנה טבלת החתימה מחדש בהנחיה המשותפת עם רמ"י.</li>
+      <li><b>דצמבר 2026, גרסה 3:</b> לשונית נהלים: תשובות מצוטטות לשאלות עקרוניות, מפה של הנהלים לפי פעולה, צדדים ומסמכים, הוראות שפורסמו מחוץ לקובץ ונקודות שכדאי להבהיר. תוקנו כותרות של ארבעה סעיפים (1.1.54 ו־4.3.2 עד 4.3.4) שהיו שגויות כאן בגלל מספור כפול או חסר במקור.</li>
       <li><b>דצמבר 2026, גרסה 1:</b> המאגר הראשון: חמישה מקורות, חיפוש לפי מילים ולפי משמעות, קישור בין פסקי דין לסעיפי חוק, שש נקודות מבט ונתוני הרישום הרשמיים.</li></ul>`;
 }
 
