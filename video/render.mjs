@@ -77,7 +77,7 @@ if (SEARCH) {
         if (tag === 'data') { dataLen = len; break; }
         off += 8 + len + (len % 2);
       }
-      stats.search.narration[id] = { dur: dataLen / byteRate, wav, text: text.replace(/[\u0591-\u05C7]/g, '').replace(/(^|\s)(ו?מ?)כול(?=\s)/g, '$1$2כל').replace(/מל(ים|ה)(?=[\s.,]|$)/g, 'מיל$1') };   // plene spelling once the niqqud is gone   // phonetic כּוֹל in the script, standard spelling in captions
+      stats.search.narration[id] = { dur: dataLen / byteRate, wav, text: text.replace(/[\u0591-\u05C7]/g, '').replace(/(^|\s)(ו?מ?)כול(?=\s)/g, '$1$2כל').replace(/מל(ים|ה)(?=[\s.,]|$)/g, 'מיל$1').replace(/(^|\s)(ה?מה|ש)וה(?=[\s.,]|$)/g, '$1$2ווה').replace(/השניה/g, 'השנייה') };   // plene spelling once the niqqud is gone   // phonetic כּוֹל in the script, standard spelling in captions
     }
   }
   console.log('search:', JSON.stringify({ ...stats.search, narration: Object.keys(stats.search.narration || {}).length }));
@@ -153,6 +153,7 @@ try {
     if (narr && Object.keys(narr).length) {
       const times = await page.evaluate(() => window.SCENE_TIMES);
       const clips = times.filter(t => t.narr != null && narr[t.id]);
+      if (clips.length !== Object.keys(narr).length) throw new Error(`narration: ${clips.length} scenes matched ${Object.keys(narr).length} clips`);
       const inputs = clips.flatMap(c => ['-i', narr[c.id].wav]);
       const chains = clips.map((c, i) => `[${i + 1}:a]aresample=48000,adelay=${Math.round(c.narr * 1000)}:all=1[a${i}]`).join(';');
       const mix = `${clips.map((_, i) => `[a${i}]`).join('')}amix=inputs=${clips.length}:normalize=0:dropout_transition=0,apad,atrim=0:${duration.toFixed(3)}[aout]`;

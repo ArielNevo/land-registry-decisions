@@ -84,11 +84,11 @@ def('s3', 11, (sc, dur) => {
   const a = el('<div class="way" style="right:78px;border:2px solid #7fc9b6"><h3>לפי מילים</h3><p>כמו המפתח שבסוף ספר</p><svg viewBox="0 0 468 216"></svg></div>', sc), b = el('<div class="way" style="left:78px;border:2px solid #f2a65a"><h3>לפי משמעות</h3><p>כמו ספרן ותיק שמבין מה ביקשתם</p><svg viewBox="0 0 468 216"></svg></div>', sc);
   const rows = [['גג', '12, 48, 131'], ['גדר', '7, 22, 95'], ['חניה', '3, 19, 64'], ['חצר', '5, 48, 77']].map(([w, n], i) => {
     const g = sv('g', { transform: `translate(0 ${i * 54})` }, a.querySelector('svg')), x = sv('text', { x: 462, y: 34, fill: C.paper, 'font-size': 29, 'font-weight': 700, 'text-anchor': 'start' }, g); x.textContent = w;
-    sv('path', { d: 'M356 28H168', stroke: '#5b669c', 'stroke-width': 2.5, 'stroke-dasharray': '2 8', 'stroke-linecap': 'round' }, g);
+    sv('path', { d: 'M356 28H190', stroke: '#5b669c', 'stroke-width': 2.5, 'stroke-dasharray': '2 8', 'stroke-linecap': 'round' }, g);
     const y = sv('text', { x: 4, y: 34, fill: C.green, 'font-size': 25, class: 'num', 'text-anchor': 'end', direction: 'ltr' }, g); y.setAttribute('text-anchor', 'start'); y.textContent = n; return g;
   });
   const g = b.querySelector('svg'), r = rng(4), pts = Array.from({ length: 54 }, (_, i) => { const c = [[110, 60], [345, 70], [225, 160]][i % 3]; return sv('circle', { cx: c[0] + (r() - .5) * 120, cy: c[1] + (r() - .5) * 78, r: 5.5, fill: [C.green, C.blue, C.amber][i % 3] }, g); });
-  const ring = sv('circle', { cx: 225, cy: 160, r: 62, fill: 'none', stroke: C.paper, 'stroke-width': 3 }, g);
+  const ring = sv('circle', { cx: 225, cy: 156, r: 57, fill: 'none', stroke: C.paper, 'stroke-width': 3 }, g);
   return t => { bg(t); hd(t); rise(a, eOut(P(t, dur * .3, dur * .3 + .7)), 40); rise(b, eOut(P(t, dur * .58, dur * .58 + .7)), 40); rows.forEach((x, i) => x.setAttribute('opacity', P(t, dur * .34 + i * .25, dur * .34 + .5 + i * .25))); pts.forEach((p, i) => p.setAttribute('opacity', P(t, dur * .62 + i * .018, dur * .62 + .4 + i * .018))); ring.setAttribute('opacity', P(t, dur * .8, dur * .8 + .5)); };
 });
 
@@ -99,13 +99,13 @@ def('s4', 15, (sc, dur) => {
   return t => { bg(t); hd(t); ws.forEach((w, i) => rise(w, eOut(P(t, (i ? dur * .18 : .9) + i * .3, (i ? dur * .18 : .9) + i * .3 + .6)), 18)); wt.forEach(({ n, k, b, s }, i) => { n.style.opacity = P(t, s, s + .4); b.style.width = eOut(P(t, s + .1 + (i % 2) * .4, s + 1.2 + (i % 2) * .4)) * k * 540 + 'px'; }); };
 });
 
-const CL = [['חניה', 1040, 250, C.blue], ['נזילות ורטיבות', 900, 540, C.green], ['מעליות', 560, 250, '#b49cff'], ['הערות אזהרה', 250, 300, C.coral], ['שימוש בחצר', 430, 520, C.amber]];
+const CL = [['חניה', 1040, 285, C.blue], ['נזילות ורטיבות', 900, 540, C.green], ['מעליות', 560, 250, '#b49cff'], ['הערות אזהרה', 250, 300, C.coral], ['שימוש בחצר', 430, 520, C.amber]];
 def('s5', 17, (sc, dur) => {
   const hd = heading(sc, 'לפי משמעות'), g = sv('svg', { viewBox: `0 0 ${W} ${H}`, class: 'field' }, sc), r = rng(91), pts = [];
   CL.forEach(([, x, y, c], k) => { for (let i = 0; i < 34; i++) { const a = r() * 6.283, d = Math.sqrt(r()), px = x + Math.cos(a) * d * 128, py = y + Math.sin(a) * d * 72; pts.push({ k, px, py, c, sx: r() * W, sy: 170 + r() * 500, n: sv('rect', { width: 13, height: 13, rx: 3, fill: c }, g) }); } });
   const [, qx, qy] = CL[4], near = pts.filter(p => p.k === 4).sort((a, b) => Math.hypot(a.px - qx, a.py - qy) - Math.hypot(b.px - qx, b.py - qy)).slice(0, 7);
   const ls = near.map(p => sv('path', { d: `M${qx} ${qy}L${p.px + 6} ${p.py + 6}`, stroke: C.paper, 'stroke-width': 2.5 }, g)), ring = sv('circle', { cx: qx, cy: qy, fill: 'none', stroke: C.paper, 'stroke-width': 2.5 }, g), dot = sv('circle', { cx: qx, cy: qy, r: 13, fill: C.paper, stroke: C.copper, 'stroke-width': 5 }, g);
-  const lb = CL.map(([n, x, y]) => el(`<div class="lbl" style="right:${W - x}px;top:${y - 98}px">${n}</div>`, sc)), ql = el(`<div class="tag" style="right:${W - qx - 330}px;top:${qy + 92}px;background:#f6f3ec;color:#0b1230">${esc(D.query)}</div>`, sc);
+  const lb = CL.map(([n, x, y]) => el(`<div class="lbl" style="right:${W - x}px;top:${y - 122}px">${n}</div>`, sc)), ql = el(`<div class="tag" style="right:${W - qx - 330}px;top:${qy + 92}px;background:#f6f3ec;color:#0b1230">${esc(D.query)}</div>`, sc);
   return t => {
     hd(t); pts.forEach((p, i) => { const a = P(t, .5 + i * .012, 1 + i * .012), m = eInOut(P(t, dur * .2, dur * .36)); p.n.setAttribute('x', lerp(p.sx, p.px, m)); p.n.setAttribute('y', lerp(p.sy, p.py, m)); p.n.setAttribute('opacity', a * .85); });
     lb.forEach((l, i) => l.style.opacity = P(t, dur * .36 + i * .18, dur * .36 + .5 + i * .18));

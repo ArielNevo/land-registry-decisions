@@ -1,7 +1,7 @@
 /* Shared engine of the two films: scenes on a timeline, drawn as a pure function of time.
    A film calls def(id, seconds, build) per scene and film({...texts}) at the end; render.mjs drives renderFrame(t). */
 'use strict';
-const S = window.STATS || {}, NARR = S.narration || {}, NARR_LEAD = 0.7, NARR_TAIL = 0.8;
+const S = window.STATS || {}, NARR = (S.search && S.search.narration) || {}, NARR_LEAD = 0.7, NARR_TAIL = 0.8;
 const MEDIA = '../docs/media/', W = 1280, H = 720, TR = 0.9;
 const fmt = n => Number(n).toLocaleString('en-US');
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
