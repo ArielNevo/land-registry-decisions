@@ -1,0 +1,19 @@
+#!/bin/bash
+# Rebuild everything downstream of the downloaded files. The two model steps wait in the Mac's heavy-work queue.
+set -e
+cd "$(dirname "$0")/.."
+PY=.venv/bin/python
+GUARD="python3 $HOME/AI-Studio/scripts/heavy_guard.py"
+# scanned rulings: raw/ocr is kept between runs; 01c draws the pages and 01d reads them when a new scan appears
+$PY scripts/02_extract.py
+$PY scripts/02c_rules_laws.py
+$PY scripts/02d_reports.py
+$PY scripts/02e_corpus.py
+$GUARD --label "land registry: e5-large" -- "$HOME/AI-Studio/.venv/bin/python" scripts/03_build_rag.py
+$PY scripts/04_build_graph.py
+$PY scripts/05a_official_stats.py
+$PY scripts/05_build_site_data.py
+$PY scripts/05b_build_index.py
+$GUARD --label "land registry: web model" -- $PY scripts/06_build_web_model.py
+node tests/engine.test.mjs
+$PY tests/check_site.py

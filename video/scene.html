@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>הטאבו בדקה אחת</title>
+<link rel="stylesheet" href="film.css">
+<style>
+#s1 .pic{position:absolute;inset:-5%;background:url(../docs/media/building-front.webp) center 42%/cover}
+#s1 .veil{position:absolute;inset:0;background:linear-gradient(to left,rgba(11,18,48,.96) 0,rgba(11,18,48,.86) 42%,rgba(11,18,48,.25) 80%)}
+#s1 .t{position:absolute;right:78px;top:218px;width:800px}
+#s1 .t .big{font-size:86px}
+#s1 .t p{font-size:30px;color:var(--muted);margin:24px 0 0}
+#s2 .reg{position:absolute;right:78px;top:430px;width:1124px;overflow:hidden}
+#s2 .cells{display:grid;grid-template-columns:150px 150px 170px 1fr 220px}
+#s2 .cells div{padding:13px 22px;font-size:27px;border-inline-start:1px solid #ddd5c5}
+#s2 .cells .h{font-size:18px;color:#62656e;padding:10px 22px 2px;border-bottom:0}
+#s2 .say{position:absolute;right:78px;width:620px;font-size:50px}
+#s2 .stamp{position:absolute;left:104px;top:452px;border:4px solid #17714a;color:#17714a;border-radius:12px;padding:4px 18px;font-weight:700;font-size:30px;background:rgba(246,243,236,.9)}
+#s3 .lock{position:absolute;width:262px;top:216px;text-align:center}
+#s3 .lock svg{width:154px;height:180px;overflow:visible}
+#s3 .lock b{display:block;font-size:29px;margin:16px 0 8px}
+#s3 .lock p{margin:0 auto;font-size:21px;line-height:1.45;color:var(--muted);max-width:244px}
+#s4 .ev{position:absolute;width:176px;text-align:center}
+#s4 .ev .num{font-size:34px;color:var(--amber);display:block}
+#s4 .ev .w{font-family:"IBM Plex Mono",Heebo;font-weight:700;font-size:32px;color:var(--mint);display:block}
+#s4 .ev b{display:block;font-size:25px;margin-top:64px;line-height:1.25}
+#s4 .ev span.d{display:block;font-size:20px;color:var(--muted);margin-top:6px;line-height:1.4}
+#s5 .x{position:absolute;right:78px;top:206px}
+#s5 .x b{font-family:'Frank Ruhl Libre',serif;font-weight:900;font-size:92px;line-height:1;color:var(--amber)}
+#s5 .x p{margin:6px 0 0;font-size:25px;color:var(--paper)}
+#s6 .row{position:absolute;right:78px;left:78px;height:52px}
+#s6 .lab{position:absolute;right:0;width:420px;font-size:27px;font-weight:700;line-height:52px}
+#s6 .bar{position:absolute;right:440px;top:11px;height:30px;border-radius:6px 2px 2px 6px}
+#s6 .val{position:absolute;top:0;line-height:52px;font-size:28px}
+#s7 .big{position:absolute;right:0;left:0;top:104px;text-align:center;font-size:76px}
+#s7 .sub{position:absolute;right:0;left:0;top:214px;text-align:center;font-size:30px;color:var(--muted)}
+#s7 .url{position:absolute;left:170px;right:170px;top:298px;height:82px;border-radius:16px;border:2px solid var(--mint);display:flex;align-items:center;justify-content:center;direction:ltr;font-size:29px;color:#e7fbf3;background:rgba(20,26,61,.8)}
+#s7 .cdo{position:absolute;left:340px;right:340px;top:440px;height:196px;display:flex;align-items:center;gap:26px;padding:0 30px}
+#s7 .cdo img{height:164px}
+#s7 .cdo div{font-size:27px;font-weight:700;line-height:1.4}
+#s7 .cdo small{display:block;font-weight:400;font-size:19px;color:#4c5062}
+</style>
+</head>
+<body><div id="stage"></div>
+<script src="film.js"></script>
+<script>
+def('s1', 6.5, sc => {
+  const pic = el('<div class="pic"></div>', sc); el('<div class="veil"></div>', sc);
+  const bg = parcels(sc, 5, { opacity: .8 }), t1 = el('<div class="t"><div class="big">מאחורי כל דלת<br>יש שורה במרשם</div><p>הרשות לרישום והסדר זכויות מקרקעין: הטאבו</p></div>', sc);
+  const [a, b] = t1.children;
+  return t => { bg(t); pic.style.transform = `scale(${1.12 - .05 * P(t, 0, 7.4)}) translateX(${lerp(-18, 14, P(t, 0, 7.4))}px)`; rise(a, eOut(P(t, .4, 1.3)), 34); rise(b, eOut(P(t, 1.3, 2.1))); };
+});
+
+def('s2', 10, sc => {
+  const bg = parcels(sc, 21);
+  const a = el('<div class="say big" style="top:90px">חוזה הוא הבטחה.</div>', sc), b = el('<div class="say big" style="top:168px;color:var(--amber)">הרישום הוא הקניין.</div>', sc);
+  const c = el('<div class="abs" style="right:78px;top:268px;width:600px;font-size:27px;line-height:1.5;color:var(--muted)">עסקה במקרקעין נגמרת רק כשהיא נרשמת. עד אז בידי הקונה יש התחייבות.</div>', sc);
+  // a block of flats; one window is the flat in the row below
+  const g = sv('svg', { viewBox: '0 0 420 330', class: 'abs', style: 'left:90px;top:70px;width:420px;height:330px;overflow:visible' }, sc), wins = [];
+  sv('rect', { x: 60, y: 20, width: 300, height: 310, rx: 8, fill: '#232c5c' }, g); sv('rect', { x: 46, y: 8, width: 328, height: 18, rx: 5, fill: C.copper }, g);
+  for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) wins.push(sv('rect', { x: 84 + k * 66, y: 48 + r * 66, width: 46, height: 42, rx: 4, fill: '#39437c' }, g));
+  const lit = wins[6], flag = sv('path', { d: 'M239 135 V355', stroke: C.amber, 'stroke-width': 3, 'stroke-dasharray': 220, fill: 'none' }, g);
+  const reg = el('<div class="reg paper"><div class="cells"><div class="h">גוש</div><div class="h">חלקה</div><div class="h">תת־חלקה</div><div class="h">הבעלים</div><div class="h"></div><div class="num">00000</div><div class="num">00</div><div class="num">7</div><div class="own"></div><div></div></div></div>', sc);
+  const own = reg.querySelector('.own'), stamp = el('<div class="stamp">נרשם</div>', sc), note = el('<div class="abs" style="right:78px;top:566px;font-size:19px;color:var(--muted)">המחשה, לא נסח אמיתי</div>', sc);
+  const from = 'המוכרים', to = 'הקונים';
+  return t => {
+    bg(t); rise(a, eOut(P(t, .5, 1.2))); rise(b, eOut(P(t, 2.2, 3))); rise(c, eOut(P(t, 3.1, 3.9)));
+    rise(reg, eOut(P(t, 4, 4.8)), 60); note.style.opacity = P(t, 4.6, 5.2);
+    const p = P(t, 5.5, 6.7); own.textContent = p < .5 ? from.slice(0, Math.round(from.length * (1 - p * 2))) : to.slice(0, Math.round(to.length * (p * 2 - 1)));
+    flag.setAttribute('stroke-dashoffset', 220 * (1 - eOut(P(t, 4.6, 5.4)))); lit.setAttribute('fill', t > 6.7 ? C.amber : t > 4.6 ? '#8d7350' : '#39437c');
+    const k = P(t, 6.9, 7.25); stamp.style.opacity = k; stamp.style.transform = `rotate(-8deg) scale(${lerp(1.9, 1, eOut(k))})`;
+  };
+});
+
+const LOCKS = [['המרשם פתוח לכולם', 'כל אדם רשאי לעיין ולראות משכנתה, עיקול או הערה.', C.mint], ['הערת אזהרה', 'שומרת על הקונה מפני עסקה סותרת, עד שהקנייה תושלם.', C.amber],
+  ['ראיה חותכת', 'במקרקעין מוסדרים, מה שכתוב במרשם הוא הראיה.', C.blue], ['מי שהסתמך מוגן', 'מי שקנה בתום לב לפי הרישום, זכותו תקפה.', C.coral]];
+def('s3', 13, sc => {
+  const bg = parcels(sc, 33), hd = heading(sc, 'ארבעה מנעולים על אותה דלת');
+  const ns = LOCKS.map(([a, b, c], i) => {
+    const n = el(`<div class="lock" style="right:${78 + i * 287}px"></div>`, sc), g = sv('svg', { viewBox: '0 0 128 150' }, n);
+    const bow = sv('path', { d: 'M34 70 V44 a30 30 0 0 1 60 0 V70', fill: 'none', stroke: c, 'stroke-width': 13, 'stroke-linecap': 'round' }, g);
+    sv('rect', { x: 12, y: 66, width: 104, height: 80, rx: 16, fill: c }, g); sv('circle', { cx: 64, cy: 98, r: 10, fill: C.navy }, g); sv('path', { d: 'M60 102h8l4 22H56z', fill: C.navy }, g);
+    n.insertAdjacentHTML('beforeend', `<b>${a}</b><p>${b}</p>`);
+    return { n, bow };
+  });
+  return t => { bg(t); hd(t); ns.forEach(({ n, bow }, i) => { const s = 1.1 + i * 2.1; rise(n, eOut(P(t, s, s + .7)), 40); const k = eBack(P(t, s + .9, s + 1.35)); bow.setAttribute('transform', `translate(0 ${(-24 * (1 - k)).toFixed(1)})`); }); };
+});
+
+const EV = [['1858', 'הקושאן', 'רישום בספרי הטאבו ומסירת שטר'], ['1928', 'מהשטר אל הזכות', 'מודדים, בודקים ורושמים זכויות'], ['1952', 'לכל דירה רישום', 'חוק בתים משותפים'], ['1969', 'חוק המקרקעין', 'חוק ישראלי אחד'], ['2018', 'חלקה תלת־ממדית', 'מנהרה או מבנה באוויר'], ['היום', 'המרשם במסך', 'נסחים והערות באופן מקוון']];
+def('s4', 12, sc => {
+  const bg = parcels(sc, 44), hd = heading(sc, 'מספר הנכסים של הסולטן ועד חלקה באוויר'), g = sv('svg', { viewBox: `0 0 ${W} ${H}`, class: 'field' }, sc);
+  const ln = sv('path', { d: 'M1202 368 H78', stroke: C.copper, 'stroke-width': 4, 'stroke-dasharray': 1124 }, g);
+  const ns = EV.map(([y, a, b], i) => {
+    const cx = 1202 - 88 - i * 189.6, n = el(`<div class="ev" style="left:${cx - 88}px;top:276px"><span class="${/\d/.test(y) ? 'num' : 'w'}">${y}</span><b>${a}</b><span class="d">${b}</span></div>`, sc);
+    return { n, c: sv('rect', { x: cx - 11, y: 357, width: 22, height: 22, rx: 5, fill: i === 5 ? C.mint : C.amber, stroke: C.navy, 'stroke-width': 4 }, g) };
+  });
+  return t => { bg(t); hd(t); ln.setAttribute('stroke-dashoffset', 1124 * (1 - eInOut(P(t, 1, 9)))); ns.forEach(({ n, c }, i) => { const s = 1.3 + i * 1.45; rise(n, eOut(P(t, s, s + .7))); const k = eBack(P(t, s, s + .5)), b = c.getBBox(); c.setAttribute('transform', `translate(${b.x + 11} ${b.y + 11}) scale(${k}) rotate(${45 * (1 - k)}) translate(${-b.x - 11} ${-b.y - 11})`); }); };
+});
+
+const YRS = S.official_years || [];
+def('s5', 10, sc => {
+  const bg = parcels(sc, 55, { lights: 6 }), hd = heading(sc, 'כמה פעולות נרשמות בטאבו בכל שנה', 'מכר, משכנתאות, הערות אזהרה, ירושות ותיקונים, לפי דוחות הפעילות של הרשות');
+  const g = sv('svg', { viewBox: `0 0 ${W} ${H}`, class: 'field' }, sc), y0 = YRS[0][0], n = YRS.at(-1)[0] - y0 + 1, st = 1124 / n, mx = Math.max(...YRS.map(y => y[1])), base = 636, hh = 380;
+  sv('path', { d: `M78 ${base} H1202`, stroke: 'rgba(180,186,212,.5)', 'stroke-width': 2 }, g);
+  const bars = YRS.map(([y, v]) => { const cx = 1202 - (y - y0 + .5) * st, top = y === y0 || y === YRS.at(-1)[0]; return { v, cx, y, top, r: sv('rect', { x: cx - st * .36, width: st * .72, rx: 5, fill: top ? C.amber : C.green }, g) }; });
+  for (let y = y0; y < y0 + n; y++) if (!YRS.some(q => q[0] === y)) { const x = sv('text', { x: 1202 - (y - y0 + .5) * st, y: base - 12, fill: C.muted, 'font-size': 17, 'text-anchor': 'middle' }, g); x.textContent = 'אין נתון'; }
+  for (let y = y0; y < y0 + n; y++) if ((y - y0) % 5 === 0) { const x = sv('text', { x: 1202 - (y - y0 + .5) * st, y: 668, fill: C.muted, 'font-size': 21, 'text-anchor': 'middle', class: 'num' }, g); x.textContent = y; }
+  const [, v0] = YRS[0], [yl, vl] = YRS.at(-1), x = el(`<div class="x"><b>פי ${(vl / v0).toFixed(1)}</b><p>מ־${fmt(v0)} פעולות ב־${y0} ל־${fmt(vl)} ב־${yl}</p></div>`, sc);
+  return t => { bg(t); hd(t); bars.forEach((b, i) => { const k = eOut(P(t, 1.5 + i * .12, 2.4 + i * .12)), q = b.v / mx * hh * k; b.r.setAttribute('y', base - q); b.r.setAttribute('height', q); }); rise(x, eOut(P(t, 4.6, 5.4)), 24); };
+});
+
+const ISS = (S.issues || []).slice(0, 7);
+def('s6', 10.5, sc => {
+  const bg = parcels(sc, 66, { lights: 6 }), hd = heading(sc, 'על מה מתדיינים השכנים', 'הסוגיות השכיחות בפסקי הדין של המפקחים על רישום מקרקעין'), mx = ISS[0][1], col = i => i ? C.green : C.amber;
+  const ns = ISS.map(([k, v], i) => { const n = el(`<div class="row" style="top:${206 + i * 64}px"><div class="lab">${k}</div><div class="bar" style="background:${col(i)}"></div><div class="val num">0</div></div>`, sc); return { n, v, b: n.children[1], x: n.children[2] }; });
+  return t => { bg(t); hd(t); ns.forEach(({ n, v, b, x }, i) => { const s = 1.3 + i * .55, k = eOut(P(t, s, s + 1.2)), w = v / mx * 560 * k; n.style.opacity = P(t, s - .1, s + .3); b.style.width = w + 'px'; x.style.right = 456 + w + 'px'; x.textContent = fmt(Math.round(v * k)); }); };
+});
+
+def('s7', 8, sc => {
+  const bg = parcels(sc, 77, { lights: 14 }), a = el('<div class="big">שאלו את הטאבו</div>', sc);
+  const b = el(`<div class="sub"><span class="num" style="color:var(--amber)">${fmt(S.total)}</span> פסקי דין, עררים, נהלים, סעיפי חוק ודוחות, בחיפוש אחד</div>`, sc);
+  const u = el('<div class="url num">arielnevo.github.io/land-registry-decisions</div>', sc);
+  const c = el('<div class="cdo paper"><img src="../docs/media/cdo-logo-sm.png" alt=""><div>יחידת ה־CDO, משרד המשפטים<small>מאגר לא רשמי, על בסיס פרסומי gov.il</small></div></div>', sc);
+  return t => { bg(t); rise(a, eOut(P(t, .4, 1.1)), 30); rise(b, eOut(P(t, .9, 1.6))); rise(u, eOut(P(t, 1.5, 2.2))); rise(c, eOut(P(t, 2.2, 3)), 40); };
+});
+
+film({
+  s1: 'פתיחה: איור של בניין משרד המשפטים ומעליו קווי חלקות. הכותרת: מאחורי כל דלת יש שורה במרשם. הרשות לרישום והסדר זכויות מקרקעין: הטאבו.',
+  s2: 'בניין דירות, ובו חלון אחד נדלק. מתחתיו שורה במרשם, ושם הבעלים בה מתחלף מהמוכרים לקונים ונחתם "נרשם". הכיתוב: חוזה הוא הבטחה. הרישום הוא הקניין. עסקה במקרקעין נגמרת רק כשהיא נרשמת. השורה היא המחשה ולא נסח אמיתי.',
+  s3: 'ארבעה מנעולים ננעלים בזה אחר זה. ' + LOCKS.map(l => `${l[0]}: ${l[1]}`).join(' '),
+  s4: 'ציר זמן. ' + EV.map(e => `${e[0]}: ${e[1]}, ${e[2]}.`).join(' '),
+  s5: YRS.length ? `תרשים עמודות: מספר הפעולות שנרשמו בטאבו בכל שנה. ב־${YRS[0][0]} נרשמו ${fmt(YRS[0][1])} פעולות, וב־${YRS.at(-1)[0]} ${fmt(YRS.at(-1)[1])}.` : '',
+  s6: 'תרשים פסים: הסוגיות השכיחות בפסקי הדין. ' + ISS.map(([k, v]) => `${k}: ${fmt(v)}`).join('; ') + '.',
+  s7: `סיום: שאלו את הטאבו. ${fmt(S.total || 0)} פסקי דין, עררים, נהלים, סעיפי חוק ודוחות, בחיפוש אחד. כתובת האתר: arielnevo.github.io/land-registry-decisions. לוגו יחידת ה־CDO, משרד המשפטים. מאגר לא רשמי, על בסיס פרסומי gov.il.`,
+});
+</script>
+</body>
+</html>

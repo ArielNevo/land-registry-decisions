@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>איך עובד החיפוש</title>
+<!-- The narrated search tutorial. The query, the ruling, the lists and the quoted answer are the site's own results for
+     the demo query, saved in demo.json. Rendered by: node render.mjs --scene=search -->
+<link rel="stylesheet" href="film.css">
+<style>
+.q{position:absolute;height:82px;border-radius:16px;border:2px solid var(--mint);background:rgba(20,26,61,.92);display:flex;align-items:center;gap:18px;padding:0 28px;font-size:33px;font-weight:600;color:#e9fbf4}
+.q svg{width:32px;height:32px;flex:none}
+.q i{display:inline-block;width:3px;height:36px;background:var(--amber);margin-inline-start:4px;vertical-align:-7px}
+.tag{position:absolute;border-radius:10px;padding:8px 18px;font-size:25px;font-weight:700;white-space:nowrap}
+mark{background:none;color:inherit;border-radius:6px;padding:0 5px;margin:0 -5px}
+#s1 .big{position:absolute;right:78px;top:196px;font-size:98px}
+#s1 p{position:absolute;right:78px;top:430px;margin:0;font-size:32px;color:var(--muted)}
+#s1 .q{right:78px;top:528px;width:760px}
+#s2 .doc{position:absolute;right:78px;left:78px;top:356px;padding:30px 40px 34px}
+#s2 .doc small{font-size:21px;color:#555a68}
+#s2 .doc p{margin:10px 0 0;font-size:34px;line-height:1.55}
+#s3 .way{position:absolute;top:196px;width:540px;height:430px;padding:30px 36px;border-radius:20px;background:rgba(20,26,61,.85)}
+#s3 .way h3{margin:0;font-size:36px;font-family:"Frank Ruhl Libre",serif}
+#s3 .way p{margin:8px 0 0;font-size:25px;color:var(--muted);line-height:1.45}
+#s3 .way svg{position:absolute;right:36px;bottom:28px;width:468px;height:216px}
+#s4 .col{position:absolute;top:212px}
+#s4 .w{position:absolute;right:0;height:62px;border-radius:12px;background:rgba(127,201,182,.16);border:1.5px solid var(--green);font-size:30px;line-height:58px;padding:0 24px;white-space:nowrap}
+#s4 .w b{color:var(--amber)}
+#s4 .wt{position:absolute;right:0;width:540px;height:84px}
+#s4 .wt span{font-size:26px;font-weight:600}
+#s4 .wt div{position:absolute;right:0;top:44px;height:24px;border-radius:5px}
+#s5 .lbl{position:absolute;font-size:25px;font-weight:700;white-space:nowrap;transform:translate(50%,-50%);text-shadow:0 0 10px var(--navy),0 0 10px var(--navy)}
+#s6 .lst{position:absolute;top:206px;width:330px}
+#s6 .lst h3,#s6 .mrg h3{margin:0 0 12px;font-size:26px}
+#s6 .it{position:absolute;right:0;width:100%;height:58px;border-radius:10px;font-size:23px;line-height:56px;padding:0 18px;white-space:nowrap;overflow:hidden;background:rgba(20,26,61,.9);border:1.5px solid #3b4579}
+#s6 .it.hit{border-color:var(--amber);color:#ffe3c4}
+#s6 .mrg{position:absolute;top:206px;width:360px}
+#s7 .ans{position:absolute;right:78px;left:78px;top:206px;padding:34px 44px 36px}
+#s7 .ans small{font-size:23px;color:#4c5062;font-weight:700}
+#s7 .ans p{margin:14px 0 18px;font-size:36px;line-height:1.5;border-inline-start:6px solid var(--copper);padding-inline-start:24px}
+#s7 .ans u{font-size:24px;color:#8a4a12;font-weight:700}
+#s8 .st{position:absolute;top:220px;width:340px;text-align:center}
+#s8 .st .num{font-size:58px;color:var(--amber);display:block}
+#s8 .st b{display:block;font-size:29px;margin:6px 0 6px}
+#s8 .st p{margin:0;font-size:22px;color:var(--muted);line-height:1.45}
+#s8 svg.ic{width:150px;height:130px;overflow:visible}
+#s9 .pt{position:absolute;right:78px;font-size:36px;font-weight:600;display:flex;gap:20px;align-items:center}
+#s9 .pt svg{width:46px;height:46px;flex:none}
+#s10 .big{position:absolute;right:0;left:0;top:176px;text-align:center;font-size:84px}
+#s10 .q{left:230px;right:230px;top:336px}
+#s10 .u{position:absolute;left:0;right:0;top:464px;text-align:center;font-size:30px;direction:ltr;color:var(--mint)}
+#s10 p{position:absolute;right:0;left:0;top:560px;text-align:center;margin:0;font-size:21px;color:var(--muted)}
+</style>
+</head>
+<body><div id="stage"></div>
+<script src="film.js"></script>
+<script>
+const X = S.search || {}, D = X.demo || {}, esc = s => String(s ?? '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const GLASS = '<svg viewBox="0 0 32 32" fill="none" stroke="#a9e7cb" stroke-width="3.4" stroke-linecap="round"><circle cx="14" cy="14" r="9"/><path d="M21 21l8 8"/></svg>';
+function typed(sc, text, style, s0, s1) {
+  const n = el(`<div class="q" style="${style || ''}">${GLASS}<span></span></div>`, sc), b = n.querySelector('span');
+  return t => { rise(n, eOut(P(t, s0 - .6, s0)), 18); const k = Math.round(text.length * P(t, s0, s1)); b.innerHTML = esc(text.slice(0, k)) + (t < s1 + .4 || Math.floor(t * 2) % 2 ? '<i></i>' : ''); };
+}
+
+def('s1', 6, sc => {
+  const bg = parcels(sc, 8, { lights: 16 }), a = el('<div class="big">איך עובד החיפוש?</div>', sc), b = el('<p>שתי דקות, בלי מילים טכניות</p>', sc), q = typed(sc, D.query, '', 2, 4.2);
+  return t => { bg(t); rise(a, eOut(P(t, .3, 1.1)), 36); rise(b, eOut(P(t, .9, 1.6))); q(t); };
+});
+
+def('s2', 15, (sc, dur) => {
+  const bg = parcels(sc, 18, { lights: 5 }), hd = heading(sc, 'אותו עניין, במילים אחרות'), q = typed(sc, D.query, 'right:78px;top:196px;width:728px', 1.1, 2.6);
+  const h = esc(D.quote).replace(esc(D.found), `<mark>${esc(D.found)}</mark>`);
+  const doc = el(`<div class="doc paper"><small>${esc(D.cite)}</small><p>${h}</p></div>`, sc), mk = doc.querySelector('mark');
+  const no = el(`<div class="tag" style="left:78px;top:214px;background:#ff8a6b;color:#2a0d05">המילה "${esc(D.missing)}" לא מופיעה בו</div>`, sc);
+  const yes = el('<div class="tag" style="right:78px;top:636px;background:#a9e7cb;color:#0b1230">אותה משמעות</div>', sc);
+  return t => {
+    bg(t); hd(t); q(t); rise(doc, eOut(P(t, dur * .26, dur * .26 + .8)), 46);
+    rise(no, eOut(P(t, dur * .5, dur * .5 + .6)), 14);
+    const k = P(t, dur * .78, dur * .78 + .7); mk.style.background = `rgba(169,231,203,${k * .95})`; rise(yes, eOut(k), 14);
+  };
+});
+
+def('s3', 11, (sc, dur) => {
+  const bg = parcels(sc, 28, { lights: 5 }), hd = heading(sc, 'שתי דרכים, בבת אחת');
+  const a = el('<div class="way" style="right:78px;border:2px solid #7fc9b6"><h3>לפי מילים</h3><p>כמו המפתח שבסוף ספר</p><svg viewBox="0 0 468 216"></svg></div>', sc), b = el('<div class="way" style="left:78px;border:2px solid #f2a65a"><h3>לפי משמעות</h3><p>כמו ספרן ותיק שמבין מה ביקשתם</p><svg viewBox="0 0 468 216"></svg></div>', sc);
+  const rows = [['גג', '12, 48, 131'], ['גדר', '7, 22, 95'], ['חניה', '3, 19, 64'], ['חצר', '5, 48, 77']].map(([w, n], i) => {
+    const g = sv('g', { transform: `translate(0 ${i * 54})` }, a.querySelector('svg')), x = sv('text', { x: 462, y: 34, fill: C.paper, 'font-size': 29, 'font-weight': 700, 'text-anchor': 'start' }, g); x.textContent = w;
+    sv('path', { d: 'M356 28H168', stroke: '#5b669c', 'stroke-width': 2.5, 'stroke-dasharray': '2 8', 'stroke-linecap': 'round' }, g);
+    const y = sv('text', { x: 4, y: 34, fill: C.green, 'font-size': 25, class: 'num', 'text-anchor': 'end', direction: 'ltr' }, g); y.setAttribute('text-anchor', 'start'); y.textContent = n; return g;
+  });
+  const g = b.querySelector('svg'), r = rng(4), pts = Array.from({ length: 54 }, (_, i) => { const c = [[110, 60], [345, 70], [225, 160]][i % 3]; return sv('circle', { cx: c[0] + (r() - .5) * 120, cy: c[1] + (r() - .5) * 78, r: 5.5, fill: [C.green, C.blue, C.amber][i % 3] }, g); });
+  const ring = sv('circle', { cx: 225, cy: 160, r: 62, fill: 'none', stroke: C.paper, 'stroke-width': 3 }, g);
+  return t => { bg(t); hd(t); rise(a, eOut(P(t, dur * .3, dur * .3 + .7)), 40); rise(b, eOut(P(t, dur * .58, dur * .58 + .7)), 40); rows.forEach((x, i) => x.setAttribute('opacity', P(t, dur * .34 + i * .25, dur * .34 + .5 + i * .25))); pts.forEach((p, i) => p.setAttribute('opacity', P(t, dur * .62 + i * .018, dur * .62 + .4 + i * .018))); ring.setAttribute('opacity', P(t, dur * .8, dur * .8 + .5)); };
+});
+
+def('s4', 15, (sc, dur) => {
+  const bg = parcels(sc, 38, { lights: 5 }), hd = heading(sc, 'לפי מילים'), c1 = el('<div class="col" style="right:78px;width:520px"></div>', sc), c2 = el('<div class="col" style="left:78px;width:540px"></div>', sc);
+  const ws = ['<b>חניה</b>', 'ה<b>חניה</b>', 'ב<b>חניה</b>', '<b>חני</b>ות', '<b>חני</b>תו'].map((w, i) => el(`<div class="w" style="top:${i * 80}px">${w}</div>`, c1));
+  const wt = [['מילה נדירה', C.amber, 1], ['מילה שמופיעה בכל מקום', '#59638f', .22], ['מילה בכותרת', C.amber, .92], ['מילה בגוף הטקסט', '#59638f', .4]].map(([w, c, k], i) => { const n = el(`<div class="wt" style="top:${i * 98}px"><span>${w}</span><div style="background:${c}"></div></div>`, c2); return { n, k, b: n.lastElementChild, s: i < 2 ? dur * .5 : dur * .75 }; });
+  return t => { bg(t); hd(t); ws.forEach((w, i) => rise(w, eOut(P(t, (i ? dur * .18 : .9) + i * .3, (i ? dur * .18 : .9) + i * .3 + .6)), 18)); wt.forEach(({ n, k, b, s }, i) => { n.style.opacity = P(t, s, s + .4); b.style.width = eOut(P(t, s + .1 + (i % 2) * .4, s + 1.2 + (i % 2) * .4)) * k * 540 + 'px'; }); };
+});
+
+const CL = [['חניה', 1040, 250, C.blue], ['נזילות ורטיבות', 900, 540, C.green], ['מעליות', 560, 250, '#b49cff'], ['הערות אזהרה', 250, 300, C.coral], ['שימוש בחצר', 430, 520, C.amber]];
+def('s5', 17, (sc, dur) => {
+  const hd = heading(sc, 'לפי משמעות'), g = sv('svg', { viewBox: `0 0 ${W} ${H}`, class: 'field' }, sc), r = rng(91), pts = [];
+  CL.forEach(([, x, y, c], k) => { for (let i = 0; i < 34; i++) { const a = r() * 6.283, d = Math.sqrt(r()), px = x + Math.cos(a) * d * 128, py = y + Math.sin(a) * d * 72; pts.push({ k, px, py, c, sx: r() * W, sy: 170 + r() * 500, n: sv('rect', { width: 13, height: 13, rx: 3, fill: c }, g) }); } });
+  const [, qx, qy] = CL[4], near = pts.filter(p => p.k === 4).sort((a, b) => Math.hypot(a.px - qx, a.py - qy) - Math.hypot(b.px - qx, b.py - qy)).slice(0, 7);
+  const ls = near.map(p => sv('path', { d: `M${qx} ${qy}L${p.px + 6} ${p.py + 6}`, stroke: C.paper, 'stroke-width': 2.5 }, g)), ring = sv('circle', { cx: qx, cy: qy, fill: 'none', stroke: C.paper, 'stroke-width': 2.5 }, g), dot = sv('circle', { cx: qx, cy: qy, r: 13, fill: C.paper, stroke: C.copper, 'stroke-width': 5 }, g);
+  const lb = CL.map(([n, x, y]) => el(`<div class="lbl" style="right:${W - x}px;top:${y - 98}px">${n}</div>`, sc)), ql = el(`<div class="tag" style="right:${W - qx - 330}px;top:${qy + 92}px;background:#f6f3ec;color:#0b1230">${esc(D.query)}</div>`, sc);
+  return t => {
+    hd(t); pts.forEach((p, i) => { const a = P(t, .5 + i * .012, 1 + i * .012), m = eInOut(P(t, dur * .2, dur * .36)); p.n.setAttribute('x', lerp(p.sx, p.px, m)); p.n.setAttribute('y', lerp(p.sy, p.py, m)); p.n.setAttribute('opacity', a * .85); });
+    lb.forEach((l, i) => l.style.opacity = P(t, dur * .36 + i * .18, dur * .36 + .5 + i * .18));
+    const k = eBack(P(t, dur * .62, dur * .62 + .6)); dot.setAttribute('r', 13 * k); dot.setAttribute('opacity', k > 0 ? 1 : 0); rise(ql, eOut(P(t, dur * .64, dur * .64 + .6)), 12);
+    const m = P(t, dur * .78, dur * .78 + .9); ring.setAttribute('r', 20 + 70 * eOut(m)); ring.setAttribute('opacity', m ? .8 : 0); ls.forEach((l, i) => l.setAttribute('opacity', P(t, dur * .8 + i * .1, dur * .8 + .4 + i * .1)));
+  };
+});
+
+def('s6', 11, (sc, dur) => {
+  const bg = parcels(sc, 58, { lights: 5 }), hd = heading(sc, 'שתי הרשימות מתאחדות'), both = new Set((D.words || []).filter(x => (D.meaning || []).includes(x)));
+  const lst = (h, a, right) => { const n = el(`<div class="lst" style="right:${right}px"><h3>${h}</h3></div>`, sc); return { n, i: a.slice(0, 7).map((x, i) => el(`<div class="it${both.has(x) ? ' hit' : ''}" style="top:${52 + i * 68}px">${esc(x)}</div>`, n)) }; };
+  const a = lst('לפי מילים', D.words || [], 78), b = lst('לפי משמעות', D.meaning || [], 436), m = lst('התוצאות באתר', D.merged || [], 872);
+  return t => { bg(t); hd(t); [[a, .06], [b, .16], [m, .5]].forEach(([l, s]) => { l.n.style.opacity = P(t, dur * s, dur * s + .5); l.i.forEach((x, i) => { x.style.opacity = P(t, dur * s + i * .12, dur * s + .4 + i * .12); if (l === m) x.style.transform = `translateX(${(1 - eOut(P(t, dur * s + i * .12, dur * s + .8 + i * .12))) * 150}px)`; }); }); };
+});
+
+def('s7', 12, (sc, dur) => {
+  const bg = parcels(sc, 68, { lights: 5 }), hd = heading(sc, 'התשובה היא ציטוט'), a = el(`<div class="ans paper"><small>לשאלה: ${esc(D.answer?.ask)}</small><p>${esc(D.answer?.text)}</p><u>${esc(D.answer?.cite)}</u></div>`, sc), p = a.querySelector('p'), u = a.querySelector('u');
+  return t => { bg(t); hd(t); rise(a, eOut(P(t, .7, 1.5)), 46); p.style.clipPath = `inset(0 0 ${100 - 100 * eInOut(P(t, 1.2, dur * .42))}% 0)`; u.style.opacity = P(t, dur * .42, dur * .42 + .6); };
+});
+
+def('s8', 14, (sc, dur) => {
+  const bg = parcels(sc, 78, { lights: 5 }), hd = heading(sc, 'איך זה נבנה');
+  const st = [[S.total, 'מסמכים', 'פסקי דין, עררים, נהלים, חקיקה ודוחות', 'M30 10h60l30 30v80H30z M90 10v30h30 M48 62h54 M48 84h54'], [X.passages, 'קטעים קצרים', 'כל קטע קיבל מקום על מפת המשמעויות', 'M24 18h44v38H24z M82 18h44v38H82z M24 72h44v38H24z M82 72h44v38H82z'], [X.model_mb, 'מגה־בייט של מודל שפה', 'קטן מספיק כדי לשבת בתוך האתר עצמו', 'M75 8l56 30v56l-56 30-56-30V38z M19 38l56 30 56-30 M75 68v56']];
+  const ns = st.map(([v, b, p, d], i) => { const n = el(`<div class="st" style="right:${78 + i * 392}px"><svg class="ic" viewBox="0 0 150 130"><path d="${d}" fill="none" stroke="${[C.green, C.amber, C.blue][i]}" stroke-width="5" stroke-linejoin="round" pathLength="1" stroke-dasharray="1"/></svg><span class="num">0</span><b>${b}</b><p>${p}</p></div>`, sc); return { n, v, x: n.querySelector('.num'), d: n.querySelector('path') }; });
+  return t => { bg(t); hd(t); ns.forEach(({ n, v, x, d }, i) => { const s = dur * (.12 + i * .26), k = eOut(P(t, s, s + 1.4)); rise(n, eOut(P(t, s, s + .6)), 30); d.setAttribute('stroke-dashoffset', 1 - k); x.textContent = fmt(Math.round(v * k)); }); };
+});
+
+def('s9', 11, (sc, dur) => {
+  const bg = parcels(sc, 88, { lights: 8 }), hd = heading(sc, 'הכול קורה בדפדפן שלכם'), v = '<svg viewBox="0 0 46 46"><rect width="46" height="46" rx="11" fill="#a9e7cb"/><path d="M12 24l8 8 15-17" fill="none" stroke="#0b1230" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const ns = ['בלי שרת, ובלי עלות לכל חיפוש', 'השאלה שלכם נשארת אצלכם', 'כל תוצאה מגיעה עם המקור שלה'].map((x, i) => el(`<div class="pt" style="top:${236 + i * 104}px">${v}<span>${x}</span></div>`, sc));
+  const g = sv('svg', { viewBox: '0 0 440 330', class: 'abs', style: 'left:78px;top:224px;width:440px;height:330px' }, sc);
+  sv('rect', { x: 40, y: 10, width: 360, height: 236, rx: 18, fill: '#141a3d', stroke: C.mint, 'stroke-width': 5 }, g); sv('path', { d: 'M6 276h428l-26 34H32z', fill: C.mint }, g);
+  const r = rng(6), dots = Array.from({ length: 40 }, () => { const n = sv('rect', { x: 70 + r() * 290, y: 36 + r() * 178, width: 12, height: 12, rx: 3, fill: [C.amber, C.green, C.blue][Math.floor(r() * 3)] }, g); return { n, p: r() * 6 }; });
+  return t => { bg(t); hd(t); ns.forEach((n, i) => rise(n, eOut(P(t, dur * (.1 + i * .26), dur * (.1 + i * .26) + .6)), 20)); dots.forEach(d => d.n.setAttribute('opacity', .35 + .6 * Math.abs(Math.sin(t * .9 + d.p)))); };
+});
+
+def('s10', 8, sc => {
+  const bg = parcels(sc, 98, { lights: 18 }), a = el('<div class="big">נסו בעצמכם</div>', sc), q = typed(sc, 'מי משלם על תיקון נזילה מהגג המשותף?', '', 1, 3.4), u = el('<div class="u num">arielnevo.github.io/land-registry-decisions</div>', sc);
+  const p = el('<p>הקריינות נוצרה בבינה מלאכותית, בקולו המשובט של אריאל נבו · יחידת ה־CDO, משרד המשפטים · מאגר לא רשמי</p>', sc);
+  return t => { bg(t); rise(a, eOut(P(t, .2, 1)), 30); q(t); rise(u, eOut(P(t, 1.8, 2.5))); p.style.opacity = P(t, 2.2, 2.9); };
+});
+
+film({
+  s1: `פתיחה: איך עובד החיפוש? בתיבת החיפוש נכתב: ${D.query}`,
+  s2: `מול השאלה "${D.query}" מופיע פסק הדין ${D.cite}: "${D.quote}". המילה "${D.missing}" לא מופיעה בו, אבל "${D.found}" נושא אותה משמעות.`,
+  s3: 'שתי דרכים: לפי מילים, כמו המפתח שבסוף ספר, ולפי משמעות, כמו ספרן ותיק שמבין מה ביקשתם. המפתח והמפה הם המחשה.',
+  s4: 'חיפוש לפי מילים מוצא גם נטיות: חניה, החניה, בחניה, חניות, חניתו. מילה נדירה שווה יותר ממילה נפוצה, ומילה בכותרת יותר ממילה בגוף הטקסט.',
+  s5: 'המחשה: קטעים מתקבצים על מפה לפי נושא, בהם חניה, נזילות, מעליות, הערות אזהרה ושימוש בחצר. השאלה מקבלת נקודה, והקטעים הקרובים אליה נבחרים.',
+  s6: `רשימת התוצאות לפי מילים ורשימת התוצאות לפי משמעות מתאחדות לרשימה אחת. ראשונות ברשימה: ${(D.merged || []).slice(0, 3).join('; ')}.`,
+  s7: `התשובה היא ציטוט: "${D.answer?.text}". המקור: ${D.answer?.cite}.`,
+  s8: `איך זה נבנה: ${fmt(S.total || 0)} מסמכים, ${fmt(X.passages || 0)} קטעים קצרים, ומודל שפה של ${X.model_mb} מגה־בייט בתוך האתר.`,
+  s9: 'הכול קורה בדפדפן: בלי שרת ובלי עלות לכל חיפוש, השאלה נשארת אצלכם, וכל תוצאה מגיעה עם המקור שלה.',
+  s10: 'נסו בעצמכם: arielnevo.github.io/land-registry-decisions. הקריינות נוצרה בבינה מלאכותית, בקולו המשובט של אריאל נבו.',
+});
+</script>
+</body>
+</html>

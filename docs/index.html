@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script src="js/release.js?v=1"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>שאלו את הטאבו · פסקי דין, עררים, נהלים וחוקי מקרקעין</title>
+<meta name="description" content="מאגר פתוח של פסקי הדין של המפקחים על רישום מקרקעין, החלטות בעררים, נהלי הרישום וחוקי המקרקעין. חיפוש בשפה חופשית שרץ בדפדפן, סינון, מפות ותובנות. פרויקט של יחידת ה־CDO במשרד המשפטים.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<meta property="og:title" content="שאלו את הטאבו">
+<meta property="og:description" content="חיפוש בפסקי הדין של המפקחים על רישום מקרקעין, בעררים, בנהלים ובחוקי המקרקעין.">
+<meta property="og:image" content="https://arielnevo.github.io/land-registry-decisions/media/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="שאלו את הטאבו: מאגר פסקי דין, עררים, נהלים וחוקי מקרקעין">
+<meta property="og:url" content="https://arielnevo.github.io/land-registry-decisions/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b1230">
+<link rel="icon" href="media/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/frank-hebrew.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<a class="skip" href="#main">דילוג לתוכן</a>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#" data-view="search">
+      <img src="media/tabu-logo.svg" width="44" height="44" alt="">
+      <span><b>שאלו את הטאבו</b><span>פסקי דין, עררים, נהלים וחוקי מקרקעין</span></span>
+    </a>
+    <nav class="nav" aria-label="ניווט ראשי">
+      <button type="button" data-view="search" class="on">חיפוש</button>
+      <button type="button" data-view="insights">מפות ותובנות</button>
+      <button type="button" data-view="topics">נושאים</button>
+      <button type="button" data-view="authority">על הרשות</button>
+      <button type="button" data-view="about">אודות</button>
+      <button type="button" data-view="quality">איכות הנתונים</button>
+    </nav>
+    <a class="cobrand" href="#" data-view="about" aria-label="פרויקט של יחידת ה־CDO, משרד המשפטים">
+      <span>פרויקט של<br><b>יחידת ה־CDO</b></span>
+      <img src="media/cdo-logo-sm.png" alt="" width="44" height="44">
+    </a>
+  </div>
+</header>
+
+<main id="main">
+<!-- ======================= SEARCH ======================= -->
+<section id="view-search" class="view">
+  <div class="hero">
+    <canvas id="net" aria-hidden="true"></canvas>
+    <div class="hero-in">
+      <h1>מה פסקו כשזה קרה <span class="grad">לשכנים אחרים?</span></h1>
+      <p class="lead">חיפוש אחד בפסקי הדין של המפקחים על רישום מקרקעין, בהחלטות בעררים, בנהלי הטאבו ובחוקי המקרקעין. כתבו במילים שלכם, ותקבלו ציטוטים עם קישור למקור.</p>
+      <form id="qform" class="prompt" role="search" autocomplete="off">
+        <div class="prompt-in">
+          <label for="q" class="sr">שאלה, שם, מספר תיק או גוש וחלקה</label>
+          <textarea id="q" rows="1" placeholder="" enterkeyhint="search"></textarea>
+          <button class="send" type="submit" aria-label="חיפוש">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+      </form>
+      <div class="prompt-tools">
+        <div class="modes" role="radiogroup" aria-label="סוג חיפוש">
+          <button type="button" role="radio" aria-checked="true" data-mode="smart" class="on">חכם</button>
+          <button type="button" role="radio" aria-checked="false" data-mode="exact" tabindex="-1">מילים מדויקות</button>
+        </div>
+        <button type="button" id="morph-btn" class="morph on" aria-pressed="true" title="מוצא גם צורות אחרות של המילה: הנזילה, בנזילה, נזילות"><i aria-hidden="true"></i>חיפוש מורפולוגי</button>
+        <button type="button" id="syntax-btn" class="guide-btn" aria-haspopup="dialog">מדריך החיפוש</button>
+        <button type="button" data-howvid class="guide-btn">סרטון הדרכה</button>
+        <span id="model-state" class="model-state" aria-live="polite"><i class="dot"></i><span>המודל ייטען בחיפוש הראשון</span><span class="bar-mini" hidden><i></i></span></span>
+      </div>
+      <div class="suggest" id="suggest"></div>
+      <div class="sources" id="sources" role="group" aria-label="המקורות במאגר. לחיצה מסננת לפי סוג מסמך"></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <aside class="dyk" aria-label="הידעת?">
+      <div class="dyk-card">
+        <div class="dyk-tag">הידעת?</div>
+        <div class="dyk-body" id="dyk-body"></div>
+        <div class="dyk-nav">
+          <button type="button" id="dyk-prev" aria-label="העובדה הקודמת">›</button>
+          <button type="button" id="dyk-next" aria-label="העובדה הבאה">‹</button>
+        </div>
+      </div>
+    </aside>
+
+    <section class="convo" aria-label="תוצאות">
+      <div id="history" class="history" hidden></div>
+      <div id="turn" aria-live="polite"></div>
+      <div class="toolbar">
+        <b id="count" class="count-line" role="status"></b>
+        <span class="grow"></span>
+        <button type="button" class="chipbtn" id="open-filters">סינון מתקדם <span class="count" id="fcount" hidden>0</span></button>
+        <select id="opt-sort" aria-label="מיון">
+          <option value="rel">לפי רלוונטיות</option>
+          <option value="new">מהחדש לישן</option>
+          <option value="old">מהישן לחדש</option>
+        </select>
+        <button type="button" class="link" id="export">ייצוא התוצאות</button>
+      </div>
+      <div id="active" class="active"></div>
+      <div id="notice"></div>
+      <ol id="list" class="list"></ol>
+      <button id="more" class="btn" type="button" hidden>עוד תוצאות</button>
+    </section>
+
+    <section class="story reveal" aria-labelledby="story-title">
+      <div class="video-frame">
+        <video id="story-video" muted playsinline loop preload="none" poster="media/authority-story.jpg?v=1" aria-describedby="story-desc">
+          <source src="media/authority-story.mp4?v=1" type="video/mp4">
+          <track kind="descriptions" srclang="he" label="תיאור" src="media/authority-story.he.vtt?v=1">
+        </video>
+      </div>
+      <div>
+        <h2 id="story-title">הטאבו בדקה אחת</h2>
+        <p id="story-desc" class="muted">סרטון שקט: מה המרשם שומר, מה עושים המפקחים ועל מה מתדיינים השכנים. המספרים חושבו מהמאגר.</p>
+        <button class="btn dark" type="button" id="story-play">ניגון</button>
+        <details class="how" data-vtt="media/authority-story.he.vtt"><summary>תיאור מילולי של הסרטון</summary><div class="small"></div></details>
+      </div>
+    </section>
+
+    <section class="story rev reveal" id="howsearch" aria-labelledby="how-title">
+      <div class="video-frame">
+        <video id="how-video" controls playsinline preload="none" poster="media/search-guide.jpg?v=1" aria-describedby="how-desc">
+          <source src="media/search-guide.mp4?v=1" type="video/mp4">
+          <track kind="captions" srclang="he" label="כתוביות" src="media/search-guide.he.captions.vtt?v=1">
+          <track kind="descriptions" srclang="he" label="תיאור" src="media/search-guide.he.vtt?v=1">
+        </video>
+      </div>
+      <div>
+        <h2 id="how-title">איך החיפוש עובד</h2>
+        <p id="how-desc" class="muted">סרטון הדרכה עם קריינות וכתוביות: למה חיפוש רגיל מפספס פסקי דין, איך האתר מחפש לפי מילים ולפי משמעות בבת אחת, ולמה התשובה היא תמיד ציטוט.</p>
+        <p class="small muted ai-note">הקריינות בקולו של אריאל נבו, ונוצרה בסיוע בינה מלאכותית (שיבוט קול שרץ על מחשב מקומי).</p>
+        <button class="btn dark" type="button" id="how-play">ניגון</button>
+        <details class="how" data-vtt="media/search-guide.he.vtt"><summary>תיאור מילולי של הסרטון</summary><div class="small"></div></details>
+      </div>
+    </section>
+  </div>
+</section>
+
+<!-- ======================= INSIGHTS ======================= -->
+<section id="view-insights" class="view" hidden>
+  <div class="wrap">
+    <div class="sec-head">
+      <h1>מפות ותובנות</h1>
+      <p>שש נקודות מבט על פסקי הדין וההחלטות, ואחריהן נתוני הפעילות הרשמיים של הרשות. החיפוש והסינון הנוכחיים מודגשים בכל מבט.</p>
+    </div>
+    <div class="persp" role="group" aria-label="נקודת מבט" id="persp"></div>
+    <div class="viz-grid">
+      <div class="viz" id="viz">
+        <div class="viz-tools" id="viz-tools"></div>
+        <div id="viz-holder"></div>
+        <div class="tip" id="tip" hidden></div>
+      </div>
+      <div class="side">
+        <div class="insight" id="viz-insight"></div>
+        <div class="legend" id="viz-legend"></div>
+      </div>
+    </div>
+    <section class="official" id="official" aria-label="נתוני הפעילות הרשמיים"></section>
+  </div>
+</section>
+
+<!-- ======================= TOPICS ======================= -->
+<section id="view-topics" class="view" hidden>
+  <div class="wrap">
+    <div class="sec-head">
+      <h1>על מה מתדיינים</h1>
+      <p>פסקי הדין וההחלטות קובצו לנושאים לפי הדמיון בתוכן, גם כשהם מנוסחים במילים שונות. הפס הצבעוני מראה איך הסתיימו ההליכים שתוצאתם זוהתה.</p>
+      <details class="how"><summary>איך נבנו הנושאים?</summary>
+        <p>מודל השפה <span lang="en" dir="ltr">multilingual-e5-large</span> תרגם כל מסמך לווקטור שמייצג את המשמעות שלו. מסמכים קרובים חוברו בגרף, והגרף חולק לקבוצות (אלגוריתם <span lang="en" dir="ltr">Louvain</span>). את השמות והתיאורים ניסחנו אחרי קריאה של המסמכים המרכזיים בכל קבוצה.</p>
+      </details>
+    </div>
+    <div id="topics" class="cards"></div>
+  </div>
+</section>
+
+<!-- ======================= AUTHORITY ======================= -->
+<section id="view-authority" class="view" hidden>
+  <div class="cm-hero">
+    <div class="cm-art" aria-hidden="true"></div>
+    <div class="wrap cm-hero-in">
+      <div>
+        <h1>מאחורי כל דלת יש שורה במרשם</h1>
+        <p>הרשות לרישום והסדר זכויות מקרקעין, שכולם מכירים בשם "הטאבו", שומרת על השורה הזאת: מי הבעלים, מה נרשם לטובת מי, ומה אסור לעשות בלי הסכמה.</p>
+        <div class="cm-cta">
+          <button type="button" class="btn primary" data-view="authority" data-anchor="#paths">מה צריך לעשות?</button>
+          <a class="btn ghost" href="https://www.gov.il/he/departments/land_registration" target="_blank" rel="noopener">האתר הרשמי של הרשות</a>
+        </div>
+      </div>
+      <svg class="cm-logo" viewBox="0 0 64 64" role="img" aria-label="הסימן של המאגר: בית שמחולק לחלקות, ובאחת מהן חור מנעול">
+        <g stroke="#0b1230" stroke-width="1.6" stroke-linejoin="round"><path class="p1" d="M32 10 54 28.5V35L31 38Z" fill="#f2a65a"/><path class="p2" d="M32 10 31 38 10 40V28.5Z" fill="#f6f3ec"/><path class="p3" d="M31 38 54 35V54H35Z" fill="#c5773f"/><path class="p4" d="M31 38 35 54H10V40Z" fill="#7fc9b6"/></g>
+        <g class="key" fill="#0b1230"><circle cx="43.6" cy="42.6" r="2.9"/><path d="M42.5 43.6h2.2l1.2 6.4h-4.6z"/></g>
+      </svg>
+    </div>
+  </div>
+
+  <div class="wrap prose cm">
+    <div class="tale">
+      <article class="reveal">
+        <h3 aria-level="2">חוזה הוא הבטחה. הרישום הוא הקניין.</h3>
+        <p>זוג חתם על חוזה, שילם וקיבל מפתח. הדירה עדיין לא שלו. לפי <a href="#doc=l-01-7" data-open="l-01-7">סעיף 7 לחוק המקרקעין</a>, עסקה במקרקעין נגמרת ברישום, ועד אז יש בידי הקונה רק התחייבות.</p>
+        <p>ומה קורה אם המוכר התחייב לשני אנשים? לפי <a href="#doc=l-01-9" data-open="l-01-9">סעיף 9</a> זכותו של הראשון עדיפה. אבל אם השני קנה בתום לב, שילם, והעסקה נרשמה על שמו כשעוד היה תם לב, הדירה שלו. ההבדל בין שתי התוצאות הוא שורה אחת במרשם.</p>
+      </article>
+      <article class="reveal">
+        <h3 aria-level="2">ארבעה מנעולים על אותה דלת</h3>
+        <div class="locks">
+          <div><b>המרשם פתוח לכולם</b><p>כל אדם רשאי לעיין בפנקסים ולקבל העתק. אי אפשר להסתיר משכנתה או עיקול מקונה שבודק.</p><a href="#doc=l-01-152" data-open="l-01-152">סעיף 124</a></div>
+          <div><b>הערת אזהרה</b><p>מי שהתחייבו כלפיו בכתב יכול לרשום הערה. כל עוד היא רשומה, לא תירשם עסקה שסותרת אותה בלי הסכמתו או צו של בית משפט.</p><a href="#doc=l-01-154" data-open="l-01-154">סעיף 126</a> <a href="#doc=l-01-155" data-open="l-01-155">סעיף 127</a></div>
+          <div><b>ראיה חותכת</b><p>במקרקעין מוסדרים, שבהם המדינה כבר בדקה ומדדה את הזכויות, הרישום הוא ראיה חותכת לתוכנו. במקרקעין שאינם מוסדרים הוא ראיה לכאורה.</p><a href="#doc=l-01-153" data-open="l-01-153">סעיף 125</a></div>
+          <div><b>מי שהסתמך מוגן</b><p>מי שרכש זכות במקרקעין מוסדרים בתמורה, והסתמך בתום לב על הרישום, זכותו תקפה גם אם הרישום היה שגוי.</p><a href="#doc=l-01-10" data-open="l-01-10">סעיף 10</a></div>
+        </div>
+      </article>
+      <article class="reveal">
+        <h3 aria-level="2">מספר הנכסים של הסולטן ועד חלקה באוויר</h3>
+        <ol class="cm-timeline">
+          <li><span class="when num">1858</span><b>הקושאן</b><span>חוק הקרקעות העות'מאני קובע רישום בספרי הטאבו ומסירת שטר. המילה נשארה איתנו.</span></li>
+          <li><span class="when num">1928</span><b>מהשטר אל הזכות</b><span>פקודת ההסדר: מודדים, מחלקים לגושים ולחלקות, בודקים תביעות ורושמים את הזכויות עצמן.</span></li>
+          <li><span class="when num">1952</span><b>לכל דירה רישום</b><span>חוק בתים משותפים מאפשר לרשום כל דירה בבניין בנפרד.</span></li>
+          <li><span class="when num">1969</span><b>חוק המקרקעין</b><span>חוק ישראלי אחד מחליף את החוק העות'מאני. תחילתו ב־1.1.1970.</span></li>
+          <li><span class="when num">2018</span><b>החלקה התלת־ממדית</b><span>תיקון לחוק מאפשר לרשום בנפרד מנהרה מתחת לקרקע או מבנה מעליה.</span></li>
+          <li class="now"><span class="when num">היום</span><b>המרשם במסך</b><span>נסחים, הערות אזהרה והתראות על פעולות בנכס ניתנים באופן מקוון.</span></li>
+        </ol>
+      </article>
+      <article class="reveal">
+        <h3 aria-level="2">וכשהגג דולף ואף אחד לא משלם</h3>
+        <p>הרישום קובע מה שייך לכל דירה ומה משותף לכולם. כשמתווכחים על כך, התיק מגיע למפקחים על רישום מקרקעין. הם כשירים להתמנות לשופטי בית משפט שלום, ובדיון יש להם <a href="#doc=l-01-97" data-open="l-01-97">סמכויות של שופט שלום בתביעה אזרחית</a>. החלטתם נאכפת כמו פסק דין.</p>
+        <p>פסקי הדין שלהם הם לב המאגר הזה. מאחורי מספרי התיקים יש נזילות, מחסנים שנבנו על חצר משותפת, מעליות שמישהו התנגד להן ושכנים שהפסיקו לדבר.</p>
+        <p><button type="button" class="btn" data-view="topics">על מה מתדיינים השכנים</button></p>
+      </article>
+      <article class="reveal">
+        <h3 aria-level="2">ומי בודק את הרשם?</h3>
+        <p>גם החלטה של רשם או מפקח אינה סוף הדרך. <a href="#doc=l-01-149" data-open="l-01-149">סעיף 121</a> מאפשר למי שנפגע ממנה לערור לפני הממונה על המרשם, ומשם אפשר לערער לבית המשפט המחוזי. גם ההחלטות בעררים נמצאות כאן, כדי שיהיה אפשר לקרוא איך הרשות בוחנת את עצמה.</p>
+      </article>
+    </div>
+
+    <h3 aria-level="2" id="paths">מה אתם צריכים לעשות?</h3>
+    <div class="paths">
+      <details class="path" open><summary><b>אני קונה או מוכר דירה</b><span>לבדוק, לרשום הערה, להשלים</span></summary>
+        <ol>
+          <li><b>בודקים.</b> מזמינים <a href="https://www.gov.il/he/service/land_registration_extract" target="_blank" rel="noopener">נסח רישום</a> ורואים מי הבעלים ואילו משכנתאות, עיקולים והערות רשומים. כל אדם רשאי להזמין נסח, גם בלי קשר לנכס.</li>
+          <li><b>רושמים הערת אזהרה.</b> מיד אחרי החתימה על החוזה, ולא בסוף התשלומים.</li>
+          <li><b>משלימים את הרישום.</b> קבלת המפתח אינה סוף העסקה. היא נגמרת כשהרשם מאשר אותה.</li>
+          <li><b>שומרים.</b> <a href="https://www.gov.il/he/service/property-activity-messages" target="_blank" rel="noopener">טאבו־נט</a> שולח לבעל הזכות התראה על פעולות בנכס, ללא עלות. ההתראה אינה עוצרת את הרישום, אבל מאפשרת להגיב בזמן.</li>
+        </ol></details>
+      <details class="path"><summary><b>יש לי סכסוך בבית המשותף</b><span>תביעה למפקח על רישום מקרקעין</span></summary>
+        <ol>
+          <li><b>מי ועל מה.</b> בעל דירה או נציגות הבית, בסכסוכים שמפורטים <a href="#doc=l-01-95" data-open="l-01-95">בסעיף 72</a>: הוצאות, תקנון, רכוש משותף, תיקונים.</li>
+          <li><b>קוראים מה נפסק.</b> <button type="button" class="link" data-ask="דייר שלא משלם ועד בית">ועד בית</button>, <button type="button" class="link" data-ask="נזילה מהגג המשותף, מי מתקן ומי משלם">נזילה מהגג</button>, <button type="button" class="link" data-ask="בנייה על הרכוש המשותף בלי הסכמה">בנייה ברכוש המשותף</button>.</li>
+          <li><b>מגישים.</b> <a href="https://www.gov.il/he/service/condominiums-supervisor-claims" target="_blank" rel="noopener">תביעה למפקח</a> בלשכה שבה הבית רשום. בכתב התביעה כותבים את הכתובת, הגוש והחלקה ומספר הדירות.</li>
+          <li><b>אם לא מסכימים.</b> על ההחלטה אפשר לערער לבית המשפט המחוזי בתוך 45 ימים מיום שהומצאה.</li>
+        </ol></details>
+      <details class="path"><summary><b>הרשם סירב לבקשה שלי</b><span>ערר לפי סעיף 121</span></summary>
+        <ol>
+          <li><b>בודקים את המועד.</b> עוררים בתוך 15 ימים מיום שנמסרה ההחלטה. הממונה על המרשם רשאי להאריך את המועד.</li>
+          <li><b>קוראים החלטות דומות.</b> <button type="button" class="link" data-srcf="appeals">כל ההחלטות בעררים</button> נמצאות במאגר.</li>
+          <li><b>מגישים.</b> <a href="https://www.gov.il/he/service/tabu-appeal-submission" target="_blank" rel="noopener">ערר לממונה על המרשם</a>, עם נימוקים ועם המסמכים.</li>
+          <li><b>והלאה.</b> על החלטת הממונה אפשר לערער לבית המשפט המחוזי בתוך 15 ימים.</li>
+        </ol></details>
+    </div>
+
+    <h3 aria-level="2">הרשות היום</h3>
+    <p>בראש הרשות עומד עו"ד דוד שני, שמכהן גם כממונה על המרשם. הרשות פועלת בתחומי הרישום, הפיקוח על בתים משותפים, הסדר הזכויות ורישום התשתיות הלאומיות.</p>
+    <ul class="offices"><li>ירושלים</li><li>תל אביב</li><li>חיפה</li><li>פתח תקווה</li><li>נצרת</li><li>נתניה</li><li>באר שבע</li><li>חולון</li><li>רחובות</li><li class="br">שלוחת חדרה</li><li class="br">שלוחת אשדוד</li><li class="br">שלוחת עכו</li></ul>
+    <div class="contact">
+      <div><h4 aria-level="3">יצירת קשר עם הרשות</h4>
+        <p>טלפון <a class="num" href="tel:*8653" dir="ltr">*8653</a>, ימים א׳–ה׳, 8:00–16:00. מחו"ל <a class="num" href="tel:+97286831663" dir="ltr">+972-8-6831663</a>. וואטסאפ <span class="num" dir="ltr">073-3929983</span>.</p></div>
+      <a class="btn primary" href="https://www.gov.il/he/departments/land_registration" target="_blank" rel="noopener">לאתר הרשות</a>
+    </div>
+    <p class="small muted">הסימן שבראש הדף נוצר עבור המאגר הזה, ואינו הסמל הרשמי של הרשות. מקורות: <a href="https://www.gov.il/he/departments/land_registration" target="_blank" rel="noopener">אתר הרשות</a>, <a href="https://he.wikisource.org/wiki/חוק_המקרקעין" target="_blank" rel="noopener">חוק המקרקעין</a>, <a href="https://he.wikisource.org/wiki/תקנות_המקרקעין_(ניהול_ורישום)" target="_blank" rel="noopener">תקנות המקרקעין (ניהול ורישום)</a> ו<a href="https://he.wikipedia.org/wiki/רישום_זכויות_במקרקעין_בישראל" target="_blank" rel="noopener">ויקיפדיה</a> (לפרקי ההיסטוריה). נבדקו בדצמבר 2026. זהו הסבר כללי ולא ייעוץ משפטי.</p>
+  </div>
+</section>
+
+<!-- ======================= ABOUT ======================= -->
+<section id="view-about" class="view" hidden>
+  <div class="wrap prose">
+    <div class="sec-head">
+      <h1>על המאגר</h1>
+      <p>פיילוט של יחידת ה־CDO במשרד המשפטים. הוא מראה איך אפשר להנגיש מידע משפטי ציבורי עם חיפוש, ניתוח ובינה מלאכותית, בלי שרתים ובלי עלות לכל חיפוש.</p>
+    </div>
+
+    <div class="org reveal">
+      <img src="media/cdo-logo-sm.png" width="354" height="360" loading="lazy" alt="לוגו יחידת ה־CDO, משרד המשפטים: DATA. AI. IMPACT.">
+      <div>
+        <h3 aria-level="2">יחידת ה־CDO · משרד המשפטים</h3>
+        <p>יחידת ה־CDO, ראשי תיבות של <span lang="en" dir="ltr">Chief Data Officer</span>, אחראית במשרד המשפטים על תחום הנתונים והבינה המלאכותית. הנושאים המרכזיים שהיחידה מובילה הם ניהול מבוסס נתונים, מדידה, אנליטיקה מתקדמת ובינה מלאכותית. מטרתה המרכזית של יחידת ה־CDO היא לסייע בהגנה על הזכויות של אזרחי מדינת ישראל תוך שימוש בדאטה וב־AI, ובהתמקדות ביצירת אימפקט.</p>
+      </div>
+    </div>
+
+    <h3 aria-level="2">מה יש כאן שאין באתר הרשמי</h3>
+    <ul>
+      <li>חיפוש בטקסט המלא של כל המקורות יחד, בשפה חופשית.</li>
+      <li>קישור בין פסקי הדין לסעיפי החוק: בכל סעיף רואים מי ציטט אותו, ובכל פסק דין רואים על אילו סעיפים הוא נשען.</li>
+      <li>סינון לפי לשכה, מפקח, תוצאה, סוגיה ויישוב, ומסמכים דומים לכל מסמך.</li>
+    </ul>
+    <p><b>זהו מאגר לא רשמי.</b> הנוסח המחייב הוא המסמך המקורי, ולכל מסמך יש קישור אליו. התוצאה והסוגיות זוהו אוטומטית, והכיסוי שלהן מפורט בדף <a href="#" data-view="quality">איכות הנתונים</a>.</p>
+
+    <h3 aria-level="2">איך זה עובד</h3>
+    <p><button type="button" class="btn" data-howvid>סרטון ההדרכה</button></p>
+    <ul>
+      <li><b>טקסט.</b> הטקסט שוחזר מכל קובץ לפי מיקום האותיות בדף, כדי לתקן מילים שנשברות בחילוץ רגיל של עברית מ־<span lang="en" dir="ltr">PDF</span>.</li>
+      <li><b>משמעות.</b> מודל השפה <span lang="en" dir="ltr">multilingual-e5-small</span> קוצץ לעברית, נדחס ונשמר באתר עצמו. הוא רץ בדפדפן שלכם, והשאלות לא נשלחות לשום שרת.</li>
+      <li><b>מילים.</b> במקביל רץ חיפוש מילים שמכיר תחיליות, נטיות ונגזרות, ושתי רשימות התוצאות מתמזגות.</li>
+      <li><b>ציטוט.</b> התשובה היא משפטים שהועתקו מהמסמכים. אין כאן מודל שמנסח טקסט חדש.</li>
+      <li><b>לצוותי פיתוח.</b> בקוד יש גם חיפוש <span lang="en" dir="ltr">RAG</span> ו־<span lang="en" dir="ltr">GraphRAG</span> מקומי ושרת <span lang="en" dir="ltr">MCP</span>, לחיבור למודלי שפה גדולים.</li>
+    </ul>
+
+    <h3 aria-level="2">הבית החדש של משרד המשפטים</h3>
+    <div class="gallery reveal">
+      <img src="media/building-front.webp" width="1500" height="981" loading="lazy" decoding="async" alt="איור בסגנון ציור של מגדל משרד המשפטים החדש ורחבת הכניסה">
+      <img src="media/building-courtyard.webp" width="1500" height="1128" loading="lazy" decoding="async" alt="איור בסגנון ציור של חצר פנימית עם בריכת מים">
+      <img src="media/building-aerial.webp" width="1392" height="1500" loading="lazy" decoding="async" alt="איור בסגנון ציור של החצר והגנים במבט מלמעלה">
+    </div>
+    <p class="small muted">איורים בסגנון ציור שנוצרו מתמונות והדמיות של קריית משרד המשפטים. ההדמיה החזיתית: אמיר מן–עמי שנער אדריכלים ומתכנני ערים.</p>
+
+    <div class="org person reveal">
+      <div class="logo-anim" id="an-logo" role="img" aria-label="לוגו Ariel Nevo: Data, Insight, Decision, Impact"></div>
+      <div>
+        <p class="credit">הפרויקט פותח והובל על ידי יחידת ה־CDO, ברוח הגישה <span lang="en" dir="ltr">human-centered intelligence</span>: מנתונים לתובנה, מתובנה להחלטה ומהחלטה להשפעה.</p>
+      </div>
+    </div>
+    <p class="small muted" style="margin-top:20px">קוד המקור והנתונים נמצאים ב־<a href="https://github.com/ArielNevo/land-registry-decisions" target="_blank" rel="noopener">GitHub</a>. המאגר אינו מחליף את פרסומי הרשות.</p>
+  </div>
+</section>
+
+<!-- ======================= QUALITY ======================= -->
+<section id="view-quality" class="view" hidden>
+  <div class="wrap prose" style="max-width:1000px">
+    <div class="sec-head">
+      <h1>איכות הנתונים</h1>
+      <p>מאיפה הגיע כל שדה, איך הוא זוהה ובכמה מסמכים הוא חסר.</p>
+    </div>
+    <div id="quality"></div>
+  </div>
+</section>
+</main>
+
+<!-- FILTER DRAWER -->
+<div class="drawer" id="drawer" hidden>
+  <div class="scrim" data-close-drawer></div>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title" tabindex="-1">
+    <div class="fhead"><h2 id="drawer-title">סינון מתקדם</h2><button class="x" type="button" data-close-drawer aria-label="סגירה">✕</button></div>
+    <fieldset><legend>שנה</legend>
+      <div class="years"><label>מ־<select id="y-from"></select></label><label>עד <select id="y-to"></select></label></div>
+      <div id="year-hist" class="hist" role="group" aria-label="מספר מסמכים לפי שנה. לחיצה בוחרת שנה"></div>
+      <div class="hist-axis" id="hist-axis"></div>
+    </fieldset>
+    <fieldset><legend>סוג מסמך</legend><div id="f-src" class="facet"></div></fieldset>
+    <fieldset><legend>סוגיה</legend><div id="f-issue" class="facet scroll"></div></fieldset>
+    <fieldset><legend>תוצאה</legend><div id="f-outcome" class="facet"></div></fieldset>
+    <fieldset><legend>לשכה</legend><div id="f-office" class="facet scroll"></div></fieldset>
+    <fieldset><legend>יישוב</legend><div id="f-city" class="facet scroll"></div></fieldset>
+    <fieldset><legend>מפקח או מחליט</legend><div id="f-decider" class="facet scroll"></div></fieldset>
+    <fieldset><legend>נושא</legend><div id="f-topic" class="facet scroll"></div></fieldset>
+    <fieldset><legend>חקיקה מוזכרת</legend><div id="f-law" class="facet scroll"></div></fieldset>
+    <fieldset><legend>הגדרות החיפוש</legend>
+      <div class="opt">
+        <label><input type="checkbox" id="opt-prefix" checked> תחיליות (ו, ה, ב, ל, מ, ש, כ)</label>
+        <label><input type="checkbox" id="opt-suffix" checked> נטיות (דירה, דירות, דירתו)</label>
+        <label><input type="checkbox" id="opt-derive" checked> נגזרות (רישום, רישומית)</label>
+        <label><input type="checkbox" id="opt-substring" checked> גם בתוך מילים ארוכות</label>
+        <label><input type="checkbox" id="opt-fuzzy"> סבילות לשגיאות הקלדה</label>
+        <label>חיפוש ב<select id="opt-field"><option value="all">כל הטקסט</option><option value="title">כותרת בלבד</option><option value="head">כותרת ותקציר</option></select></label>
+      </div></fieldset>
+    <div class="drawer-foot"><button class="btn primary" type="button" data-close-drawer id="show-results">הצגת התוצאות</button><button class="btn" type="button" id="clear">ניקוי הכול</button></div>
+  </div>
+</div>
+
+<!-- SEARCH GUIDE -->
+<dialog id="guide" class="guide" aria-labelledby="guide-title">
+  <div class="guide-in">
+    <div class="doc-head">
+      <h2 id="guide-title">איך מחפשים במאגר</h2>
+      <button class="x" type="button" data-close-guide aria-label="סגירה">✕</button>
+    </div>
+    <div class="guide-body">
+      <section class="g-modes">
+        <div class="g-card">
+          <h3>חיפוש חכם</h3>
+          <p>כותבים שאלה כמו שהייתם שואלים אדם: <button type="button" class="ex" data-gq="השכן סגר חלק מהחצר המשותפת">השכן סגר חלק מהחצר המשותפת</button>. המסמכים מדורגים לפי משמעות ולפי מילים.</p>
+        </div>
+        <div class="g-card">
+          <h3>מילים מדויקות</h3>
+          <p>רק מסמכים שהמילים עצמן מופיעות בהם. מתאים לשם, למונח או לביטוי. כל סימן תחביר מהטבלה מעביר למצב הזה מעצמו.</p>
+        </div>
+      </section>
+      <section>
+        <h3>שם, תיק, גוש וחלקה</h3>
+        <p>אפשר לכתוב מספר תיק כמו <code>7/78/2026</code>, שם של צד או של עורך דין, או <code>גוש 6536</code>. מספר תיק מוביל ישר אל המסמך.</p>
+      </section>
+      <section>
+        <h3>חיפוש מורפולוגי</h3>
+        <p>כברירת מחדל, חיפוש של <button type="button" class="ex" data-gq="נזילה" data-gm="exact">נזילה</button> מוצא גם הנזילה, בנזילה, נזילות. מתחת לתשובה מופיעה השורה "חיפשנו גם את הצורות", ובה כל צורה שנמצאה. אפשר לכבות את זה בכפתור שמתחת לתיבת החיפוש.</p>
+      </section>
+      <section>
+        <h3>תחביר מתקדם</h3>
+        <table class="g-table">
+          <thead><tr><th scope="col">כותבים</th><th scope="col">מה זה עושה</th><th scope="col">דוגמה (לחיצה מריצה)</th></tr></thead>
+          <tbody>
+            <tr><td><code>מילה מילה</code></td><td>כל המילים חייבות להופיע במסמך</td><td><button type="button" class="ex" data-gq="מעלית נכות" data-gm="exact">מעלית נכות</button></td></tr>
+            <tr><td><code>"צירוף מדויק"</code></td><td>המילים צמודות ובסדר הזה</td><td><button type="button" class="ex" data-gq='"הסגת גבול"'>"הסגת גבול"</button></td></tr>
+            <tr><td><code>OR</code> או <code>או</code></td><td>לפחות אחת מהמילים</td><td><button type="button" class="ex" data-gq="פרגולה OR סככה">פרגולה OR סככה</button></td></tr>
+            <tr><td><code>-מילה</code></td><td>בלי מסמכים שהמילה מופיעה בהם</td><td><button type="button" class="ex" data-gq="גג -נזילה">גג -נזילה</button></td></tr>
+            <tr><td><code>מילה*</code></td><td>כל מילה שמתחילה כך</td><td><button type="button" class="ex" data-gq="משכנת*">משכנת*</button></td></tr>
+            <tr><td><code>=מילה</code></td><td>הצורה הזאת בלבד</td><td><button type="button" class="ex" data-gq="=מחסן">=מחסן</button></td></tr>
+            <tr><td><code>כותרת:מילה</code></td><td>רק בכותרת</td><td><button type="button" class="ex" data-gq="כותרת:נציגות">כותרת:נציגות</button></td></tr>
+            <tr><td><code>תקציר:מילה</code></td><td>בכותרת ובתקציר</td><td><button type="button" class="ex" data-gq="תקציר:חניה">תקציר:חניה</button></td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section class="g-tips">
+        <h3>כדאי לדעת</h3>
+        <ul>
+          <li>הכרטיסים שמתחת לתיבת החיפוש מסננים לפי סוג מסמך.</li>
+          <li>הכתובת בדפדפן שומרת את החיפוש, את הסינון ואת המסמך הפתוח, ואפשר לשלוח אותה.</li>
+          <li>בתוך מסמך פתוח יש שורת חיפוש משלו, ו־Enter עובר בין ההופעות.</li>
+          <li>החיפוש נעשה כולו בדפדפן. השאלות שלכם לא נשלחות אלינו ולא נשמרות.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</dialog>
+
+<!-- DOCUMENT DIALOG -->
+<dialog id="doc" aria-labelledby="doc-title">
+  <div class="doc-in">
+    <div class="doc-head">
+      <div><div id="doc-meta" class="meta"></div><h2 id="doc-title"></h2></div>
+      <button class="x" id="doc-close" type="button" aria-label="סגירה">✕</button>
+    </div>
+    <div id="doc-actions" class="actions"></div>
+    <div class="doc-body">
+      <div class="doc-main">
+        <div id="doc-summary" class="summary"></div>
+        <div class="findbar" role="search">
+          <input type="search" id="find-in" placeholder="חיפוש בתוך המסמך" aria-label="חיפוש בתוך המסמך">
+          <span id="find-count" class="num" aria-live="polite"></span>
+          <button type="button" id="find-prev" aria-label="ההופעה הקודמת">▲</button>
+          <button type="button" id="find-next" aria-label="ההופעה הבאה">▼</button>
+        </div>
+        <div id="doc-text" class="doc-text"></div>
+      </div>
+      <aside class="doc-side" id="doc-side" aria-label="פרטים וקישורים"></aside>
+    </div>
+  </div>
+</dialog>
+
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <b class="display" style="font-size:1.3rem;color:#fff">שאלו את הטאבו</b>
+      <p>מאגר לא רשמי, על בסיס הפרסומים של הרשות לרישום והסדר זכויות מקרקעין באתר gov.il. הנוסח המחייב הוא המסמך המקורי.</p>
+    </div>
+    <div>
+      <img src="media/cdo-logo-sm.png" width="354" height="360" loading="lazy" alt="יחידת ה־CDO, משרד המשפטים">
+      <small>פיילוט של יחידת ה־CDO, משרד המשפטים</small>
+    </div>
+    <div class="foot-links">
+      <a href="https://github.com/ArielNevo/land-registry-decisions" target="_blank" rel="noopener">קוד המקור והנתונים</a>
+      <a href="data/decisions.csv" download>כל הרשומות ב־CSV</a>
+      <a href="accessibility.html">הצהרת נגישות</a>
+    </div>
+  </div>
+</footer>
+<script type="module" src="js/main.js?v=1"></script>
+</body>
+</html>

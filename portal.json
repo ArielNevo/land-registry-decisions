@@ -1,0 +1,90 @@
+{
+  "repo": "land-registry-decisions",
+  "owner": "ArielNevo",
+  "site_title": "שאלו את הטאבו",
+  "body_name": "הרשות לרישום והסדר זכויות מקרקעין",
+  "body_short": "הרשות",
+  "head_title": "הממונה על המרשם",
+  "item_type": "פסק דין",
+  "item_type_plural": "פסקי דין והחלטות",
+  "sources": [
+    {
+      "key": "verdicts",
+      "label": "פסק דין של מפקח",
+      "url": "https://www.gov.il/he/Departments/DynamicCollectors/tabu_search_verdict",
+      "expected_count": 1772
+    },
+    {
+      "key": "appeals",
+      "label": "החלטה בערר",
+      "url": "https://www.gov.il/he/Departments/DynamicCollectors/land-appeals",
+      "expected_count": 244
+    },
+    {
+      "key": "procedures",
+      "label": "נוהל",
+      "url": "https://www.gov.il/he/pages/legal-info-1",
+      "expected_count": 530
+    },
+    {
+      "key": "laws",
+      "label": "חקיקה",
+      "url": "https://www.gov.il/he/pages/laws_and_regulations_land_registry",
+      "expected_count": 13
+    },
+    {
+      "key": "reports",
+      "label": "דוח פעילות",
+      "url": "https://www.gov.il/he/departments/dynamiccollectors/activity-reports",
+      "expected_count": 53
+    }
+  ],
+  "annual_reports_url": "https://www.gov.il/he/departments/dynamiccollectors/activity-reports",
+  "category_field": {
+    "name": "לשכה",
+    "values": [
+      "אשדוד",
+      "באר שבע",
+      "חולון",
+      "חיפה",
+      "ירושלים",
+      "נצרת",
+      "נתניה",
+      "עכו",
+      "פתח תקווה",
+      "רחובות",
+      "תל אביב"
+    ]
+  },
+  "outcome_field": {
+    "name": "תוצאה",
+    "values": [
+      "התקבלה",
+      "התקבלה בחלקה",
+      "נדחתה",
+      "נמחקה או סולקה",
+      "הסכמה או פשרה",
+      "החלטת ביניים",
+      "לא זוהה"
+    ],
+    "positive": [
+      "התקבלה",
+      "התקבלה בחלקה"
+    ]
+  },
+  "about_pages": [
+    "https://www.gov.il/he/pages/about_department",
+    "https://www.gov.il/he/departments/land_registration"
+  ],
+  "service_page": "https://www.gov.il/he/service/property-activity-messages",
+  "public_and_anonymised": "All items are published on gov.il. Rulings of the supervisors carry the parties' names there, and appear here the same way; names in the appeals were changed by the publisher.",
+  "privacy_level": "public",
+  "deliverables": {
+    "silent_video": true,
+    "search_tutorial_video": true,
+    "narration_in_ariels_voice": true,
+    "official_statistics": true,
+    "compliance_doc": true,
+    "search_mechanism_doc": true
+  }
+}

@@ -1,0 +1,29 @@
+.venv/
+.cache/
+__pycache__/
+*.pyc
+.DS_Store
+*.part
+.claude/
+
+# video render
+video/node_modules/
+video/frames/
+docs/media/*.tmp.mp4
+docs/media/*.src.mp4
+
+# raw source images (logos, photos); the site uses the processed copies in docs/media
+תמונות/
+skill-package/
+
+# cloned narration clips (kept locally; the mixed audio is in docs/media/search-guide.mp4)
+video/narration/search/*.wav
+
+# compliance working files (library inventory, licence review): never commit, the repo is public
+compliance/
+raw/
+
+# large working copies that the scripts rebuild; GitHub refuses files over 100MB.
+# The texts themselves are in docs/data/t/, the metadata in docs/data/decisions.csv
+data/decisions.jsonl
+data/corpus.jsonl
