@@ -10,6 +10,14 @@ const FIELD_W = [3.0, 1.6, 1.0];
 const fold = s => s.replace(/[ךםןףץ]/g, c => ({"ך": "כ", "ם": "מ", "ן": "נ", "ף": "פ", "ץ": "צ"}[c]));
 // inflection endings tried after a query word (final letters folded): plural, feminine, possessive
 const SUFFIXES = ["", "ה", "ת", "ים", "ות", "ית", "יות", "יים", "י", "ו", "יו", "יה", "יהם", "יהן", "ני", "נו", "ך", "כם", "כן", "הם", "הן", "תו", "תה", "תי", "תם", "תן", "ותיו", "ותיה", "ותיהם"].map(fold);
+/** singular and plural of words whose ending is replaced, not added to (folded letters): ביצה → ביצים, דירה → דירות and דירת, דירות → דירה, שכנים → שכן */
+export function numberForms(term) {
+  const f = fold(term), cut = n => f.slice(0, -n), join = (s, xs) => s.length < 3 ? [] : xs.map(x => s + fold(x));
+  if (/ה$/.test(f)) return join(cut(1), ["ת", "ות", "ים", "תי", "תו", "תם", "תנו", "ותי", "ותיו", "ותיה", "ותיהם", "ותינו"]);
+  if (/ות$/.test(f) && !/יות$/.test(f)) return join(cut(2), ["ה", "ת", "ים"]);
+  if (/ימ$/.test(f)) return join(cut(2), ["", "ה", "ות", "י"]);
+  return [];
+}
 export const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 export const normalize = s => String(s || "").replace(/[֑-ׇ]/g, "").replace(/״/g, '"').replace(/׳/g, "'").replace(/[־–]/g, " ").toLowerCase();
 export const tokenize = s => (normalize(s).match(TOKEN_RE) || []).map(t => t.replace(/["']/g, ""));
@@ -117,8 +125,8 @@ export class Engine {
     for (const p of pre) if (this.has(p + term)) out.add(p + term);
     const f = fold(term);
     if (opt.suffix !== false && heb && term.length >= 2) {
-      for (const p of pre) for (const s of SUFFIXES) {
-        const k = p + f + s; let [a] = this.range(k);
+      for (const p of pre) for (const v of [...SUFFIXES.map(s => f + s), ...(opt.swap === false ? [] : numberForms(term))]) {
+        const k = p + v; let [a] = this.range(k);
         for (; a < F.length && F[a] === k; a++) out.add(W[a]);
       }
     }
@@ -188,15 +196,16 @@ export class Engine {
     return [0, 1, 2];
   }
 
-  scoreTokens(tokens, fields, hl) {
-    const tf = new Map(), [f0, f1, f2] = [0, 1, 2].map(f => fields.includes(f));
+  /** forms with another ending (`far`) are found, but count for half: some of them are other words (חלקה → חלקים) */
+  scoreTokens(tokens, fields, hl, far = new Set()) {
+    const tf = new Map(), occ = new Map(), [f0, f1, f2] = [0, 1, 2].map(f => fields.includes(f));
     for (const t of tokens) {
-      const p = this.post(t); if (!p) continue;
+      const p = this.post(t), w = far.has(t) ? .5 : 1; if (!p) continue;
       for (let k = 0; k < p.d.length; k++) {
         const c = p.c[k], a = f0 ? c & 1 : 0, b = f1 ? c >> 1 & 1 : 0, n = f2 ? c >> 2 : 0;
         if (!a && !b && !n) continue;
         let s = tf.get(p.d[k]); if (!s) tf.set(p.d[k], s = [0, 0, 0]);
-        s[0] = Math.max(s[0], a); s[1] += b; s[2] += n;
+        s[0] = Math.max(s[0], a * w); s[1] += b * w; s[2] += n * w; occ.set(p.d[k], (occ.get(p.d[k]) || 0) + n);
       }
     }
     const df = tf.size, idf = Math.log(1 + (this.N - df + .5) / (df + .5)), out = new Map();
@@ -208,7 +217,7 @@ export class Engine {
         sc += FIELD_W[f] * idf * s[f] * (k1 + 1) / (s[f] + k1 * (1 - b + b * L));
       }
       out.set(d, sc);
-      if (hl.occ) hl.occ.set(d, (hl.occ.get(d) || 0) + s[2]);
+      if (hl.occ) hl.occ.set(d, (hl.occ.get(d) || 0) + occ.get(d));
     }
     return out;
   }
@@ -249,6 +258,13 @@ export class Engine {
     return out;
   }
 
+  /** the forms that only the swapped endings brought */
+  farForms(atom, toks, opt) {
+    if (atom.eq || opt.exactForm || opt.suffix === false || atom.v.endsWith("*") || !numberForms(atom.v).length) return new Set();
+    const near = this.expand(atom.v, {...opt, swap: false});
+    return new Set([...toks].filter(t => !near.has(t)));
+  }
+
   evalAtom(atom, opt, hl) {
     const fields = this.fieldsFor(atom, opt.field);
     if (atom.type === "phrase") return this.evalPhrase(atom, opt, hl, fields);
@@ -259,7 +275,8 @@ export class Engine {
       hl.forms.push({term: atom.v, eq: !!atom.eq, forms});
     }
     if (!toks.size) hl.missing.push(atom.v);
-    const sc = this.scoreTokens(toks, fields, hl);
+    const far = this.farForms(atom, toks, opt), sc = this.scoreTokens(toks, fields, hl, far);
+    const row = hl.forms?.find(f => f.term === atom.v); if (row) row.far = far;
     // safety net for rare words only: a common word already has plenty of whole-word matches
     if (opt.substring && !atom.eq && fields.includes(2) && !atom.v.endsWith("*") && atom.v.length >= 3 && sc.size < 15) {
       let added = 0;

@@ -20,6 +20,10 @@ for (const w of ["חניה", "מעלית", "מרפסת", "תמא", "רטיבות
   const got = [...r.hl.occ].filter(([d, n]) => n > 0).length;
   check(`word ${w}`, got === want, `${got}/${want}`);
 }
+for (const [a, b] of [["נזילה", "נזילות"], ["דירות", "דירה"], ["הערה", "הערת"]]) {
+  const f = E.expand(a, all);
+  check(`${a} finds ${b}`, f.has(b) && !E.expand(a, one).has(b) && E.run(a, all).scores.size >= E.run("=" + b, one).scores.size);
+}
 for (const ph of ["רכוש משותף", "הסגת גבול", "צו מניעה קבוע", "תקנון מוסכם"]) {
   const p = tokenize(ph), want = toks.map((a, d) => { let n = 0; for (let i = 0; i + p.length <= a.length; i++) if (p.every((x, j) => a[i + j] === x)) n++; return n ? d : -1; }).filter(d => d >= 0);
   const r = E.run(`"${ph}"`, one), got = new Set(r.scores.keys());

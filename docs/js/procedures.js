@@ -1,7 +1,7 @@
 /* The procedures tab: a question of principle → a prepared, cited answer and the sections that decide it; a map of the book; new directives; findings. */
-import {Engine} from "./engine.js?v=6";
-import {ProcSearch, Vectors, bestLine, differ} from "./procsearch.js?v=6";
-import {CaseRules} from "./caserules.js?v=6";
+import {Engine} from "./engine.js?v=7";
+import {ProcSearch, Vectors, bestLine, differ} from "./procsearch.js?v=7";
+import {CaseRules} from "./caserules.js?v=7";
 
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c]));

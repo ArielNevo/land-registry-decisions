@@ -1,12 +1,12 @@
 /* שאלו את הטאבו · UI. Search runs in the browser: BM25 over a prebuilt index (engine.js) + a small local semantic model (semantic.js).
    Loading: the page opens with light metadata only. The word index loads on the first sign of a search, the phrase
    positions only for a phrase, the language model only for a smart search, and each text only when it is shown. */
-import {Engine, tokenize, hlRegex, reEsc, normalize} from "./engine.js?v=6";
-import {Semantic, sentences} from "./semantic.js?v=6";
-import {PERSPECTIVES, draw, OUT_COLOR, OUTCOMES} from "./charts.js?v=6";
-import {renderOfficial} from "./official.js?v=6";
-import {initProcedures, showProcedures, procState} from "./procedures.js?v=6";
-const REL = "v=6";   // bump on each release (also in index.html, semantic.js and the import URLs)
+import {Engine, tokenize, hlRegex, reEsc, normalize} from "./engine.js?v=7";
+import {Semantic, sentences} from "./semantic.js?v=7";
+import {PERSPECTIVES, draw, OUT_COLOR, OUTCOMES} from "./charts.js?v=7";
+import {renderOfficial} from "./official.js?v=7";
+import {initProcedures, showProcedures, procState} from "./procedures.js?v=7";
+const REL = "v=7";   // bump on each release (also in index.html, semantic.js and the import URLs)
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -243,9 +243,9 @@ async function sentencesOf(d) {
 }
 /** how much of the question a sentence covers, 0..1: each word counts by how rare it is, in any of its forms */
 function coverage() {
-  const terms = (last.hl?.forms || []).filter(f => f.forms.length).map(f => ({set: new Set(f.forms.map(x => x[0])), w: Math.log(1 + D.length / Math.max(1, Math.max(...f.forms.map(x => x[1]))))}));
+  const terms = (last.hl?.forms || []).filter(f => f.forms.length).map(f => ({set: new Set(f.forms.map(x => x[0])), far: f.far || new Set(), w: Math.log(1 + D.length / Math.max(1, Math.max(...f.forms.map(x => x[1]))))}));
   const all = terms.reduce((a, t) => a + t.w, 0) || 1;
-  return s => { const ts = tokenize(s); return terms.reduce((a, t) => a + (ts.some(x => t.set.has(x)) ? t.w : 0), 0) / all; };
+  return s => { const ts = tokenize(s); return terms.reduce((a, t) => a + (ts.some(x => t.set.has(x) && !t.far.has(x)) ? t.w : ts.some(x => t.far.has(x)) ? t.w / 2 : 0), 0) / all; };
 }
 
 /* ---- the "assistant" turn: extracted sentences with citations ---- */
@@ -541,7 +541,7 @@ async function renderQuality() {
       <li><b>מה המבחן לא מראה.</b> המשתתפים היו מודלים ולא עובדי לשכה, והשאלות נכתבו לפי הנהלים ולא נלקחו מתיקים אמיתיים.</li>
     </ul>
     <h3 aria-level="2">יומן עדכונים</h3>
-    <ul class="small"><li><b>דצמבר 2026, גרסה 6:</b> בעמוד הרשות נוספו הגנת הקניין עם נתוני 2024–2026, סרטון, בעלי תפקידים בכירים ותרשים המבנה הארגוני. לדף האודות נוספו ציורים של קריית המשרד.</li><li><b>דצמבר 2026, גרסה 5:</b> בדיקת תיק בלשונית הנהלים: זיהוי הפעולה והנסיבות, הכללים שחלים עליהן עם ציטוט, וכללים נוספים מאותם סעיפים. העתקה מלאה יותר לעוזר AI. טבלאות בנהלים מוצגות שורה אחר שורה, ותוקנה טבלת החתימה מחדש בהנחיה המשותפת עם רמ"י.</li>
+    <ul class="small"><li><b>דצמבר 2026, גרסה 7:</b> החיפוש מזהה יחיד, רבים ונסמך גם כשסיומת המילה מתחלפת. למשל, "נזילה" מוצא עכשיו גם מסמכים שכתוב בהם רק "נזילות".</li><li><b>דצמבר 2026, גרסה 6:</b> בעמוד הרשות נוספו הגנת הקניין עם נתוני 2024–2026, סרטון, בעלי תפקידים בכירים ותרשים המבנה הארגוני. לדף האודות נוספו ציורים של קריית המשרד.</li><li><b>דצמבר 2026, גרסה 5:</b> בדיקת תיק בלשונית הנהלים: זיהוי הפעולה והנסיבות, הכללים שחלים עליהן עם ציטוט, וכללים נוספים מאותם סעיפים. העתקה מלאה יותר לעוזר AI. טבלאות בנהלים מוצגות שורה אחר שורה, ותוקנה טבלת החתימה מחדש בהנחיה המשותפת עם רמ"י.</li>
       <li><b>דצמבר 2026, גרסה 3:</b> לשונית נהלים: תשובות מצוטטות לשאלות עקרוניות, מפה של הנהלים לפי פעולה, צדדים ומסמכים, הוראות שפורסמו מחוץ לקובץ ונקודות שכדאי להבהיר. תוקנו כותרות של ארבעה סעיפים (1.1.54 ו־4.3.2 עד 4.3.4) שהיו שגויות כאן בגלל מספור כפול או חסר במקור.</li>
       <li><b>דצמבר 2026, גרסה 1:</b> המאגר הראשון: חמישה מקורות, חיפוש לפי מילים ולפי משמעות, קישור בין פסקי דין לסעיפי חוק, שש נקודות מבט ונתוני הרישום הרשמיים.</li></ul>`;
 }
