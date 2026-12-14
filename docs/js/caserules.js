@@ -1,8 +1,8 @@
 /* A file that combines several circumstances ("the seller died, the buyer is a foreign company, an attachment is registered") has no prepared answer.
    Here the question is read as an act + circumstances, and every single rule of the procedures whose circumstances are all present is collected.
    The rules, with their marks and quotes, come from data/rules.json (scripts/05d_rules.py). No DOM here: the tests run the same code in Node. */
-import {tokenize} from "./engine.js?v=5";
-import {stem, clauses} from "./procsearch.js?v=5";
+import {tokenize} from "./engine.js?v=6";
+import {stem, clauses} from "./procsearch.js?v=6";
 
 // final letters count as ordinary ones, in the patterns and in the question: the stem רשומ also finds רשום
 const plain = s => s.replace(/[ךםןףץ]/g, c => ({ך: "כ", ם: "מ", ן: "נ", ף: "פ", ץ: "צ"})[c]);

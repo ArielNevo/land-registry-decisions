@@ -1,0 +1,17 @@
+{
+  "about": "Figures of the authority tab and of the film on the right to property. Source: the authority's own achievements summary for 2024-2026 (a presentation, not published on gov.il). Only activity totals were taken. The summary does not give exact start and end dates.",
+  "period": "2024–2026",
+  "figures": {
+    "actions": 2562593,
+    "extracts": 5974323,
+    "condominiums": 3682,
+    "subparcels": 111981,
+    "parcellations": 2478,
+    "blocks_settled": 275,
+    "parcels_settled_about": 8000,
+    "rulings": 7107,
+    "hearings": 6663
+  },
+  "structure_source": "https://www.gov.il/BlobFolder/generalpage/organizational-structure-land-registration/he/organizational-structure-land-registration.pdf",
+  "structure_date": "2022-07-03"
+}

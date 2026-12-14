@@ -1,6 +1,7 @@
 // Renders docs/media/authority-story.{mp4,jpg,he.vtt} from scene.html, or with --scene=search
 // docs/media/search-guide.{mp4,jpg,he.vtt} from search-scene.html (the search explainer).
-// Numbers are read from docs/data/*.json at render time.
+// and with --scene=property docs/media/property-story.{mp4,jpg,he.vtt} (the film on the right to property).
+// Numbers are read from docs/data/*.json and data/sources/authority.json at render time.
 //
 //   cd video && npm install && node render.mjs [--scene=search]
 //
@@ -23,8 +24,9 @@ const statsPath = path.join(root, 'docs', 'data', 'stats.json');
 const outDir = path.join(root, 'docs', 'media');
 const args = Object.fromEntries(process.argv.slice(2).map(a => { const [k, v] = a.replace(/^--/, '').split('='); return [k, v ?? true]; }));
 const SEARCH = args.scene === 'search';
-const SCENE_FILE = SEARCH ? 'search-scene.html' : 'scene.html';
-const BASE = SEARCH ? 'search-guide' : 'authority-story';
+const PROPERTY = args.scene === 'property';
+const SCENE_FILE = SEARCH ? 'search-scene.html' : PROPERTY ? 'property-scene.html' : 'scene.html';
+const BASE = SEARCH ? 'search-guide' : PROPERTY ? 'property-story' : 'authority-story';
 const OUT_MP4 = path.join(outDir, `${BASE}.mp4`);
 const OUT_JPG = path.join(outDir, `${BASE}.jpg`);
 const OUT_VTT = path.join(outDir, `${BASE}.he.vtt`);
@@ -50,6 +52,7 @@ const read = (...p) => JSON.parse(fs.readFileSync(path.join(root, 'docs', ...p),
 const stats = JSON.parse(fs.readFileSync(statsPath, 'utf8'));
 // official yearly totals from the authority's activity reports (docs/data/official.json, scripts/05a_official_stats.py)
 const official = read('data', 'official.json');
+stats.authority = JSON.parse(fs.readFileSync(path.join(root, 'data', 'sources', 'authority.json'), 'utf8'));
 stats.official_years = official.years.filter(r => r.actions != null).map(r => [r.year, r.actions]);
 // numbers for the search tutorial: passages in the browser index, model size, and the demo query with its real top results
 if (SEARCH) {

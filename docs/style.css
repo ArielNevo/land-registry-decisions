@@ -390,9 +390,45 @@ dialog::backdrop{background:rgba(11,18,48,.55);backdrop-filter:blur(3px)}
 .path summary b{font-size:1.1rem}.path summary span{color:var(--muted);font-size:.92rem}
 .path ol{margin:0;padding:0 42px 16px 20px}
 .path li{margin-bottom:8px}
-.offices{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:12px 0 18px}
-.offices li{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:5px 13px;font-size:.94rem}
-.offices .br{background:transparent;color:var(--muted);border-style:dashed}
+.prop{margin-top:30px}
+.prop-film{display:grid;grid-template-columns:1.25fr 1fr;gap:28px;align-items:center}
+.prop-film h2{font-family:var(--display);font-weight:900;font-size:clamp(1.6rem,3vw,2.15rem);line-height:1.15;margin:0 0 10px}
+.guard{list-style:none;padding:0;margin:14px 0 12px;display:grid;grid-template-columns:repeat(3,1fr);gap:0 28px}
+.guard li{border-top:3px solid var(--copper);padding:14px 0 22px}
+.guard .num{display:block;font-size:clamp(1.5rem,2.6vw,2rem);font-weight:600;line-height:1.1;letter-spacing:-.02em}
+.guard .u{display:block;color:var(--muted);font-size:.9rem;margin-top:3px}
+.guard h4{margin:10px 0 2px;font-size:1.06rem}
+.guard p{margin:0;font-size:.96rem}
+.chief{display:grid;grid-template-columns:320px 1fr;gap:30px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:var(--sh);margin:12px 0 16px}
+.chief figure{margin:0}
+.chief img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:16px;display:block}
+.chief figcaption{font-size:.8rem;color:var(--muted);margin-top:6px}
+.chief h4{font-family:var(--display);font-weight:900;font-size:1.8rem;line-height:1.1;margin:0}
+.chief .role{color:var(--copper-t);font-weight:600;margin:4px 0 10px}
+.cv{list-style:none;margin:12px 0;padding:0}
+.cv li{display:grid;grid-template-columns:54px 1fr;gap:12px;padding:6px 0;border-top:1px solid var(--line)}
+.cv .num{font-weight:600}
+.team{list-style:none;padding:0;margin:0 0 12px;display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+.team li{display:flex;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.team svg{flex:0 0 42px;height:42px;padding:9px;border-radius:12px;background:var(--navy);fill:none;stroke:var(--amber);stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.team b,.team span{display:block}
+.team b{font-size:1.06rem}
+.team .small{font-size:.86rem;margin-inline-end:14px}
+.oc-top{background:var(--navy);color:#f3f1ea;border-radius:18px;padding:16px 20px;text-align:center}
+.oc-top b{font-family:var(--display);font-weight:900;font-size:1.35rem}
+.oc-top ul{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 22px;font-size:.92rem}
+.oc-top ul li{color:#d3d6e6}
+.oc-arms{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:0 0 12px;padding-top:26px;position:relative}
+.oc-arms::before{content:"";position:absolute;top:12px;right:11.6%;left:11.6%;height:2px;background:var(--copper)}
+.oc-arms>div{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.oc-arms>div::before{content:"";position:absolute;top:-15px;right:50%;height:14px;width:2px;background:var(--copper)}
+.oc-arms h4{margin:0 0 4px;font-size:1.04rem;line-height:1.25}
+.oc-arms h5{margin:10px 0 2px;font-size:.9rem;color:var(--copper-t)}
+.oc-arms p{font-size:.88rem;color:var(--muted);margin:0 0 8px;line-height:1.45}
+.oc-arms ul{list-style:none;margin:0;padding:0;font-size:.94rem;line-height:1.75}
+.oc-arms i{font-style:normal;color:var(--muted);font-size:.88em}
+@media (max-width:860px){.prop-film,.chief{grid-template-columns:1fr}.chief figure{max-width:340px}.guard{grid-template-columns:1fr 1fr}.oc-arms{grid-template-columns:1fr 1fr}.oc-arms::before,.oc-arms>div::before{display:none}.oc-arms{padding-top:14px}}
+@media (max-width:560px){.guard,.team,.oc-arms{grid-template-columns:1fr}.guard li{padding-bottom:14px}}
 .contact{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;background:linear-gradient(135deg,var(--navy),var(--navy-2));color:#e9ebf5;border-radius:22px;padding:20px 24px;margin:10px 0 16px}
 .contact h4{margin:0 0 6px;color:var(--amber)}
 .contact p{margin:0;font-size:.95rem;color:#d3d6e6}

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>הקניין שלך, רשום ומוגן</title>
+<link rel="stylesheet" href="film.css">
+<style>
+.pic{position:absolute;inset:-6%;background-position:center;background-size:cover;will-change:transform}
+.veil{position:absolute;inset:0}
+.r{background:linear-gradient(to left,rgba(11,18,48,.94) 0,rgba(11,18,48,.8) 40%,rgba(11,18,48,.12) 78%)}
+.lft{background:linear-gradient(to right,rgba(11,18,48,.9) 0,rgba(11,18,48,.66) 38%,rgba(11,18,48,0) 70%)}
+.b{background:linear-gradient(to top,rgba(11,18,48,.95) 0,rgba(11,18,48,.72) 34%,rgba(11,18,48,.08) 72%)}
+.all{background:rgba(11,18,48,.72)}
+.t{position:absolute;right:78px;width:760px;text-shadow:0 2px 24px rgba(11,18,48,.7)}
+.t .big{font-size:82px}
+.t .amb{color:var(--amber)}
+.t p{font-size:29px;line-height:1.5;color:#e4e6f1;margin:20px 0 0}
+.fig{position:absolute;right:78px;text-shadow:0 2px 24px rgba(11,18,48,.8)}
+.fig .num{display:block;font-family:Heebo,sans-serif;font-weight:800;font-size:112px;line-height:1;color:var(--amber);letter-spacing:-.02em}
+.fig span.l{display:block;font-size:34px;font-weight:700;margin-top:8px}
+.src{position:absolute;right:78px;bottom:34px;font-size:18px;color:#c3c8dc}
+#p8 .cdo{position:absolute;right:78px;top:470px;height:150px;width:640px;display:flex;align-items:center;gap:24px;padding:0 26px}
+#p8 .cdo img{height:122px}
+#p8 .cdo div{font-size:25px;font-weight:700;line-height:1.4}
+#p8 .cdo small{display:block;font-weight:400;font-size:18px;color:#4c5062}
+</style>
+</head>
+<body><div id="stage"></div>
+<script src="film.js"></script>
+<script>
+const A = S.authority.figures, SRC_NOTE = `לפי סיכום הפעילות של הרשות, ${S.authority.period}`;
+/* a painted scene with a slow camera move; the text stands over a dark side */
+function painting(sc, file, veil, dur, [z0, z1, x0, x1], pos = 'center') {
+  const p = el(`<div class="pic" style="background-image:url(${file.startsWith('property-') ? 'art/' : MEDIA}${file});background-position:${pos}"></div>`, sc); el(`<div class="veil ${veil}"></div>`, sc);
+  return t => { const k = P(t, 0, dur + TR); p.style.transform = `scale(${lerp(z0, z1, k)}) translateX(${lerp(x0, x1, k)}px)`; };
+}
+const count = (n, v, t, a, b) => { n.textContent = fmt(Math.round(v * eOut(P(t, a, b)))); };
+
+def('p1', 5.5, (sc, d) => {
+  const cam = painting(sc, 'property-parcels.webp', 'r', d, [1.16, 1.02, -22, 10]), bg = parcels(sc, 5, { lights: 12, opacity: .7 }), q = el('<div class="t" style="top:236px"><div class="big">מה הופך<br>קרקע לשלך?</div></div>', sc);
+  return t => { cam(t); bg(t); rise(q, eOut(P(t, .6, 1.6)), 34); };
+});
+def('p2', 7.5, (sc, d) => {
+  const cam = painting(sc, 'property-home.webp', 'r', d, [1.02, 1.1, 14, -14], 'center 12%'), q = el('<div class="t" style="top:176px"><div class="big">לא המפתח.</div><div class="big">לא החוזה.</div><div class="big amb">הרישום.</div><p>עסקה במקרקעין נגמרת ברישום.<br>סעיף 7 לחוק המקרקעין</p></div>', sc);
+  return t => { cam(t); [...q.children].forEach((n, i) => rise(n, eOut(P(t, .7 + i * 1.15, 1.5 + i * 1.15)), 30)); };
+});
+def('p3', 7, (sc, d) => {
+  const cam = painting(sc, 'property-ledger.webp', 'b', d, [1.14, 1.02, 18, -12]), q = el('<div class="t" style="top:414px;width:1120px"><div class="big" style="font-size:70px">מספרי הטאבו ועד המסך</div><p>שומרים על אותה שורה: מי הבעלים, מה נרשם ולטובת מי.</p></div>', sc);
+  return t => { cam(t); [...q.children].forEach((n, i) => rise(n, eOut(P(t, .8 + i * .9, 1.7 + i * .9)), 30)); };
+});
+def('p4', 8, (sc, d) => {
+  const cam = painting(sc, 'property-parcels.webp', 'all', d, [1.3, 1.42, 30, -30]), bg = parcels(sc, 12, { lights: 16 });
+  const f = [[A.actions, 'פעולות רישום', 110, 1], [A.condominiums, 'בתים משותפים נרשמו', 300, 2.5], [A.subparcels, 'תתי־חלקות חדשות: דירה, מחסן, חנות', 490, 4]].map(([v, l, y, s]) => ({ v, s, n: el(`<div class="fig" style="top:${y}px"><b class="num">0</b><span class="l">${l}</span></div>`, sc) }));
+  el(`<div class="src">${SRC_NOTE}</div>`, sc);
+  return t => { cam(t); bg(t); f.forEach(({ v, s, n }) => { rise(n, eOut(P(t, s, s + .7)), 26); count(n.firstChild, v, t, s, s + 1.5); }); };
+});
+def('p5', 7, (sc, d) => {
+  const cam = painting(sc, 'property-neighbours.webp', 'r', d, [1.02, 1.12, -12, 14]);
+  const q = el('<div class="t" style="top:120px;width:640px"><div class="big" style="font-size:66px">כשהשכנים<br>לא מסכימים,<br>יש מי שמכריע.</div></div>', sc), f = el('<div class="fig" style="top:396px"><b class="num">0</b><span class="l">פסקי דין והחלטות<br>של המפקחים</span></div>', sc);
+  el(`<div class="src">${SRC_NOTE}</div>`, sc);
+  return t => { cam(t); rise(q, eOut(P(t, .6, 1.5)), 30); rise(f, eOut(P(t, 2.3, 3)), 26); count(f.firstChild, A.rulings, t, 2.3, 3.8); };
+});
+def('p6', 7, (sc, d) => {
+  const cam = painting(sc, 'moj-blue-hour.webp', 'lft', d, [1.1, 1.02, -14, 8]);
+  const q = el('<div class="t" style="top:196px;right:auto;left:60px;width:520px"><div class="big">"אין פוגעים<br>בקנינו<br>של אדם."</div><p>חוק־יסוד: כבוד האדם וחירותו, סעיף 3</p></div>', sc);
+  return t => { cam(t); rise(q.children[0], eOut(P(t, .7, 1.7)), 30); rise(q.children[1], eOut(P(t, 2, 2.8)), 18); };
+});
+def('p8', 7.5, (sc, d) => {
+  const cam = painting(sc, 'moj-courtyard.webp', 'r', d, [1.02, 1.1, 10, -10]);
+  const q = el('<div class="t" style="top:120px;width:800px"><div class="big">השורה שלך.<br><span class="amb">הם שומרים עליה.</span></div><p>הרשות לרישום והסדר זכויות מקרקעין: הטאבו</p></div>', sc);
+  const c = el('<div class="cdo paper"><img src="../docs/media/cdo-logo-sm.png" alt=""><div>יחידת ה־CDO, משרד המשפטים<small>סרטון לא רשמי. הציורים נוצרו בבינה מלאכותית.</small></div></div>', sc);
+  return t => { cam(t); rise(q.children[0], eOut(P(t, .6, 1.6)), 30); rise(q.children[1], eOut(P(t, 1.6, 2.4)), 18); rise(c, eOut(P(t, 2.6, 3.4)), 30); };
+});
+film({
+  p1: 'ציור של עיר ישראלית מלמעלה, וקווים זוהרים מסמנים בה את גבולות החלקות. הכיתוב: מה הופך קרקע לשלך?',
+  p2: 'ציור של זוג עם ילד בפתח הדירה החדשה, מאחור. הכיתוב: לא המפתח. לא החוזה. הרישום. עסקה במקרקעין נגמרת ברישום, סעיף 7 לחוק המקרקעין.',
+  p3: 'ציור של ארכיון עם ספרי רישום ישנים ולצידם מסך. הכיתוב: מספרי הטאבו ועד המסך. שומרים על אותה שורה: מי הבעלים, מה נרשם ולטובת מי.',
+  p4: `שלושה מספרים עולים: ${fmt(A.actions)} פעולות רישום, ${fmt(A.condominiums)} בתים משותפים שנרשמו, ${fmt(A.subparcels)} תתי־חלקות חדשות. ${SRC_NOTE}.`,
+  p5: `ציור של דיון אצל מפקח על רישום מקרקעין. הכיתוב: כשהשכנים לא מסכימים, יש מי שמכריע. ${fmt(A.rulings)} פסקי דין והחלטות של המפקחים. ${SRC_NOTE}.`,
+  p6: 'ציור של מגדל משרד המשפטים בשעת ערב. הכיתוב: "אין פוגעים בקנינו של אדם." חוק־יסוד: כבוד האדם וחירותו, סעיף 3.',
+  p8: 'ציור של חצר קריית משרד המשפטים. הכיתוב: השורה שלך. הם שומרים עליה. הרשות לרישום והסדר זכויות מקרקעין: הטאבו. יחידת ה־CDO, משרד המשפטים. סרטון לא רשמי. הציורים נוצרו בבינה מלאכותית.',
+});
+</script>
+</body>
+</html>

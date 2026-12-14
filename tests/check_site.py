@@ -49,6 +49,8 @@ refs = set(re.findall(r'(?:src|href|poster)="(?!https?:|mailto:|tel:|#|data:)([^
 gone = sorted(r for r in refs if not os.path.exists(os.path.join(DOCS, r)))
 check(not gone, f"local links of the page exist {gone}")
 check(not [f for p, _, fs in os.walk(DOCS) for f in fs if os.path.getsize(os.path.join(p, f)) > 50 * 2 ** 20], "no file above 50 MB")
+A = json.load(open(os.path.join(ROOT, "data", "sources", "authority.json"), encoding="utf-8"))["figures"]
+check(all(f"{v:,}" in html for v in A.values()), f"{len(A)} figures of the authority tab match data/sources/authority.json")
 mj = open(os.path.join(DOCS, "js", "main.js"), encoding="utf-8").read()
 # procedures tab: every quoted sentence stands in its source, every link between sections leads somewhere
 PR, PT = load("proc.json"), load("proc-text.json")

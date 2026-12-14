@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script src="js/release.js?v=5"></script>
+<script src="js/release.js?v=6"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>שאלו את הטאבו · פסקי דין, עררים, נהלים וחוקי מקרקעין</title>
 <meta name="description" content="מאגר פתוח של פסקי הדין של המפקחים על רישום מקרקעין, החלטות בעררים, נהלי הרישום וחוקי המקרקעין. חיפוש בשפה חופשית שרץ בדפדפן, סינון, מפות ותובנות. פרויקט של יחידת ה־CDO במשרד המשפטים.">
@@ -21,7 +21,7 @@
 <link rel="icon" href="media/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/frank-hebrew.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
@@ -231,6 +231,33 @@
   </div>
 
   <div class="wrap prose cm">
+    <section class="prop" aria-labelledby="prop-title">
+      <div class="prop-film">
+        <div class="video-frame">
+          <video id="prop-video" controls muted playsinline preload="none" poster="media/property-story.jpg?v=6" aria-describedby="prop-desc">
+            <source src="media/property-story.mp4?v=6" type="video/mp4">
+            <track kind="descriptions" srclang="he" label="תיאור" src="media/property-story.he.vtt?v=6">
+          </video>
+        </div>
+        <div>
+          <h2 id="prop-title">הקניין הוא זכות יסוד. המרשם שומר עליה.</h2>
+          <p>"אין פוגעים בקנינו של אדם", קובע <a href="https://he.wikisource.org/wiki/חוק-יסוד:_כבוד_האדם_וחירותו" target="_blank" rel="noopener">סעיף 3 לחוק־יסוד: כבוד האדם וחירותו</a>. כדי להגן על דירה, על שדה או על חנות צריך קודם לדעת של מי הם, איפה הגבול ומי עוד מחזיק בהם זכות. התשובות רשומות בפנקסים של הרשות, והם מכסים <a href="https://www.gov.il/he/pages/about_department" target="_blank" rel="noopener">כ־95% משטח המדינה</a>.</p>
+          <p id="prop-desc" class="small muted">סרטון של פחות מדקה, בלי קול. הכתוב בו מופיע גם בתיאור המילולי.</p>
+          <details class="how" data-vtt="media/property-story.he.vtt?v=6"><summary>תיאור מילולי של הסרטון</summary><div class="small"></div></details>
+        </div>
+      </div>
+      <h3 aria-level="2">מה הרשות עושה כדי להגן על הקניין</h3>
+      <ul class="guard reveal">
+          <li><b class="num">2,562,593</b><span class="u">פעולות רישום</span><h4 aria-level="3">בודקת לפני שרושמת</h4><p>מכר, משכנתה, ירושה או הערת אזהרה נכנסים למרשם רק אחרי בדיקה.</p></li>
+          <li><b class="num">5,974,323</b><span class="u">נסחים שהופקו</span><h4 aria-level="3">פותחת את המרשם לכולם</h4><p>לפני שקונים אפשר לראות מי הבעלים ומה רשום על הנכס.</p></li>
+          <li><b class="num">111,981</b><span class="u">תתי־חלקות, ב־3,682 בתים משותפים</span><h4 aria-level="3">נותנת לכל דירה רישום משלה</h4><p>דירה שנרשמה כתת־חלקה היא נכס נפרד, ואפשר למכור, להוריש ולמשכן אותה.</p></li>
+          <li><b class="num">275</b><span class="u">גושים שהוסדרו, ובהם כ־8,000 חלקות</span><h4 aria-level="3">מסדירה את הזכויות בקרקע</h4><p>בודקים תביעות, קובעים גבולות ורושמים. מרגע זה הרישום הוא ראיה חותכת.</p></li>
+          <li><b class="num">7,107</b><span class="u">פסקי דין והחלטות, ו־6,663 דיונים</span><h4 aria-level="3">מכריעה בין שכנים</h4><p>המפקחים על רישום מקרקעין שומעים את שני הצדדים ופוסקים.</p></li>
+          <li><b class="num">2,478</b><span class="u">תיקי פרצלציה</span><h4 aria-level="3">מעדכנת את המפה</h4><p>כשקרקע מתחלקת או מתאחדת, החלקות והזכויות נרשמות מחדש.</p></li>
+      </ul>
+      <p class="small muted">הנתונים לשנים 2024–2026, לפי מצגת הסיכום של הרשות. הם לא פורסמו ב־gov.il, ולא הוצלבו כאן עם מקור נוסף. נתונים רשמיים לפי שנה, עד 2023, נמצאים ב<a href="#view=insights" data-view="insights" data-anchor="#official">מפות ותובנות</a>.</p>
+    </section>
+
     <div class="tale">
       <article class="reveal">
         <h3 aria-level="2">חוזה הוא הבטחה. הרישום הוא הקניין.</h3>
@@ -294,9 +321,45 @@
         </ol></details>
     </div>
 
-    <h3 aria-level="2">הרשות היום</h3>
-    <p>בראש הרשות עומד עו"ד דוד שני, שמכהן גם כממונה על המרשם. הרשות פועלת בתחומי הרישום, הפיקוח על בתים משותפים, הסדר הזכויות ורישום התשתיות הלאומיות.</p>
-    <ul class="offices"><li>ירושלים</li><li>תל אביב</li><li>חיפה</li><li>פתח תקווה</li><li>נצרת</li><li>נתניה</li><li>באר שבע</li><li>חולון</li><li>רחובות</li><li class="br">שלוחת חדרה</li><li class="br">שלוחת אשדוד</li><li class="br">שלוחת עכו</li></ul>
+    <section class="lead" id="management" aria-labelledby="mgmt-title">
+      <h3 aria-level="2" id="mgmt-title">מי מוביל את הרשות</h3>
+      <article class="chief reveal">
+        <figure><img src="media/david-shani.webp" width="720" height="720" loading="lazy" decoding="async" alt="דיוקן מצויר של עו&quot;ד דוד שני, עם משקפיים במסגרת שחורה, על רקע חצר קריית משרד המשפטים"><figcaption>דיוקן שנוצר בבינה מלאכותית לפי תצלום</figcaption></figure>
+        <div>
+          <h4 aria-level="3">עו"ד דוד שני</h4>
+          <p class="role">ראש הרשות לרישום והסדר זכויות מקרקעין והממונה על המרשם</p>
+          <p>הממונה על המרשם וסגניו מכריעים בעררים על החלטות של רשמים ומפקחים. <button type="button" class="link" data-srcf="appeals">ההחלטות בעררים</button> נמצאות במאגר.</p>
+          <ol class="cv">
+            <li><span class="num">2021</span>ראש הרשות והממונה על המרשם, מדצמבר</li>
+            <li><span class="num">2019</span>משנה לראש הרשות וסגן הממונה על המרשם</li>
+            <li><span class="num">2016</span>מפקח על רישום מקרקעין ומנהל תחום מדיניות, ובהמשך גם יושב ראש מועצת שמאי המקרקעין</li>
+            <li><span class="num">2004</span>פרקליטות מחוז ירושלים, בתחום האזרחי</li>
+          </ol>
+          <p class="small muted">תואר ראשון ושני במשפטים מהאוניברסיטה העברית. מקורות: <a href="https://www.gov.il/he/pages/david-shani" target="_blank" rel="noopener">קורות החיים</a> ו<a href="https://www.gov.il/he/pages/word-from-director" target="_blank" rel="noopener">דבר ראש הרשות</a> (אוגוסט 2026).</p>
+        </div>
+      </article>
+      <ul class="team">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h9l4 4v12H6z"/><path d="M9 12h7M9 16h7"/></svg><div><b>עו"ד אביעד אמרוסי</b><span>משנה למנהל הרשות וסגן הממונה על המרשם</span><a class="small" href="https://oknesset.org/meetings/2/2/2232956.html" target="_blank" rel="noopener">פרוטוקול ועדה בכנסת, יולי 2025</a> <a class="small" href="https://www.gov.il/BlobFolder/dynamiccollectorresultitem/151-2026/he/appeals_151-2026.pdf" target="_blank" rel="noopener">החלטה בערר, אוקטובר 2026</a> <button type="button" class="link small" data-add="decider" data-v="אביעד אמרוסי">ההחלטות שלו במאגר</button></div></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7l-2.500 6a2.500 2.500 0 0 0 5 0zM19 7l-2.500 6a2.500 2.500 0 0 0 5 0z"/></svg><div><b>עו"ד ברק מימון</b><span>סגן הממונה על המרשם</span><a class="small" href="https://www.gov.il/BlobFolder/dynamiccollectorresultitem/153-2025/he/appeals_153-2025.pdf" target="_blank" rel="noopener">החלטה בערר, אוקטובר 2026</a> <button type="button" class="link small" data-add="decider" data-v="ברק מימון">ההחלטות שלו במאגר</button></div></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2z"/><path d="M9 4v14M15 6v14"/></svg><div><b>תמר אריאל־זילברברג</b><span>פקידת הסדר ומפקחת על רישום מקרקעין, מחוזות תל אביב והמרכז</span><a class="small" href="https://www.gov.il/BlobFolder/legalinfo/2025-033021/he/mirsham_2025-033021.pdf" target="_blank" rel="noopener">ילקוט הפרסומים, פברואר 2026</a></div></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2z"/><path d="M9 4v14M15 6v14"/></svg><div><b>שי מהצרי</b><span>פקיד הסדר המקרקעין, אזור הסדר ירושלים</span><a class="small" href="https://www.gov.il/BlobFolder/legalinfo/2025-033021/he/mirsham_2025-033021.pdf" target="_blank" rel="noopener">ילקוט הפרסומים, פברואר 2026</a></div></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M9 20h6M12 16v4"/></svg><div><b>מיטל בכר</b><span>מנהלת אגף טכנולוגיות</span><a class="small" href="https://portal.leshka.org.il/Print/424029" target="_blank" rel="noopener">יום עיון של לשכת עורכי הדין, ספטמבר 2024</a></div></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.6-5-2-8-1.6V18c3-.4 6 0 8 1.6 2-1.6 5-2 8-1.6V4.400C17 4 14 4.400 12 6zM12 6v13.600"/></svg><div><b>עשירה שיאחי</b><span>מנהלת תחום ניהול ידע ותמיכה</span><a class="small" href="https://portal.leshka.org.il/Print/424029" target="_blank" rel="noopener">יום עיון של לשכת עורכי הדין, ספטמבר 2024</a></div></li>
+      </ul>
+      <p class="small muted">לא נמצאה רשימה רשמית מלאה של ההנהלה. כאן מופיע מי ששמו ותפקידו נמצאו במסמך ציבורי, בתואר שכתוב בו. התאריך הוא תאריך המסמך, וייתכן שחלו שינויים מאז. למי שלא נמצאה תמונה רשמית לא צויר דיוקן.</p>
+    </section>
+
+    <section class="orgc" aria-labelledby="org-title">
+      <h3 aria-level="2" id="org-title">מבנה הרשות</h3>
+      <div class="oc-top"><b>הנהלת הרשות</b><ul aria-label="יחידות מטה"><li>אמרכלות</li><li>לוגיסטיקה</li><li>פניות ציבור ותקשורת</li><li>ניהול ידע ותמיכה</li></ul></div>
+      <div class="oc-arms">
+        <div><h4 aria-level="3">לשכות רישום המקרקעין</h4><p>בודקות ורושמות עסקאות, משכנתאות, ירושות והערות.</p><ul><li>נצרת <i>ושלוחת עכו</i></li><li>חיפה <i>ושלוחת חדרה</i></li><li>נתניה</li><li>תל אביב</li><li>חולון</li><li>פתח תקווה</li><li>ירושלים</li><li>רחובות <i>ושלוחות ראשון לציון ואשדוד</i></li><li>באר שבע</li></ul></div>
+        <div><h4 aria-level="3">המפקחים על רישום מקרקעין</h4><p>פוסקים בסכסוכים ורושמים בתים משותפים.</p><h5 aria-level="4">הליך שיפוטי</h5><ul><li>נצרת <i>ועכו</i></li><li>חיפה <i>וחדרה</i></li><li>נתניה</li><li>תל אביב</li><li>חולון</li><li>פתח תקווה</li><li>ירושלים</li><li>רחובות</li><li>אשדוד</li><li>באר שבע</li></ul><h5 aria-level="4">הליך מינהלי</h5><ul><li>מחוז צפון</li><li>מחוז תל אביב</li><li>מחוז מרכז ודרום</li></ul></div>
+        <div><h4 aria-level="3">לשכות ההסדר</h4><p>בודקות תביעות לזכויות בקרקע וקובעות גבולות.</p><ul><li>נצרת</li><li>חיפה</li><li>תל אביב והמרכז</li><li>ירושלים</li><li>דרום</li></ul></div>
+        <div><h4 aria-level="3">הלשכות הארציות</h4><p>מטפלות בתיקים מכל הארץ.</p><ul><li>תשתיות לאומיות ופרצלציות</li><li>רישום פרויקטים <i>(נוספה אחרי 2022)</i></li></ul></div>
+      </div>
+      <p class="small muted">לפי <a href="https://www.gov.il/BlobFolder/generalpage/organizational-structure-land-registration/he/organizational-structure-land-registration.pdf" target="_blank" rel="noopener">תרשים המבנה הארגוני של הרשות</a> מיולי 2022. הלשכה לרישום פרויקטים אינה בתרשים, והיא נזכרת בנוהל מפברואר 2025. שלוחת ראשון לציון מופיעה בתרשים אבל לא ב<a href="https://www.gov.il/he/pages/about_department" target="_blank" rel="noopener">עמוד הרשות</a> מ־2024.</p>
+    </section>
     <div class="contact">
       <div><h4 aria-level="3">יצירת קשר עם הרשות</h4>
         <p>טלפון <a class="num" href="tel:*8653" dir="ltr">*8653</a>, ימים א׳–ה׳, 8:00–16:00. מחו"ל <a class="num" href="tel:+97286831663" dir="ltr">+972-8-6831663</a>. וואטסאפ <span class="num" dir="ltr">073-3929983</span>.</p></div>
@@ -346,6 +409,9 @@
       <img src="media/building-front.webp" width="1500" height="981" loading="lazy" decoding="async" alt="איור בסגנון ציור של מגדל משרד המשפטים החדש ורחבת הכניסה">
       <img src="media/building-courtyard.webp" width="1500" height="1128" loading="lazy" decoding="async" alt="איור בסגנון ציור של חצר פנימית עם בריכת מים">
       <img src="media/building-aerial.webp" width="1392" height="1500" loading="lazy" decoding="async" alt="איור בסגנון ציור של החצר והגנים במבט מלמעלה">
+      <img src="media/moj-blue-hour.webp" width="1280" height="720" loading="lazy" decoding="async" alt="ציור של מגדל משרד המשפטים בשעת ערב, והחלונות מוארים">
+      <img src="media/moj-courtyard.webp" width="1280" height="720" loading="lazy" decoding="async" alt="ציור של חצר הקריה, בריכת המים והגשר שמחבר בין הבניינים">
+      <img src="media/moj-entrance.webp" width="1280" height="720" loading="lazy" decoding="async" alt="ציור של הכניסה לקריית משרד המשפטים">
     </div>
     <p class="small muted">איורים בסגנון ציור שנוצרו מתמונות והדמיות של קריית משרד המשפטים. ההדמיה החזיתית: אמיר מן–עמי שנער אדריכלים ומתכנני ערים.</p>
 
@@ -512,6 +578,6 @@
     </div>
   </div>
 </footer>
-<script type="module" src="js/main.js?v=5"></script>
+<script type="module" src="js/main.js?v=6"></script>
 </body>
 </html>
