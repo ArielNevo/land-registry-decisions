@@ -1,13 +1,20 @@
-/* The rulings on a map: each ruling at the parcel it dealt with. The idea, the block index and part of the places come from
-   topo-il, "מפה לעם" (https://omap.org.il, https://github.com/zomer-g/topo-il, MIT). Places and parcel outlines are files of
-   this site (scripts/05e_map.py). Only the background map comes from another server, OpenFreeMap, and only after this tab opens. */
-import {OUT_COLOR, OUTCOMES} from "./charts.js?v=9";
-import {parseParcel} from "./parcel.js?v=9";
+/* The rulings on a map: each ruling at the parcel it dealt with. Places, parcel outlines and the block index are files of this site
+   (scripts/05e_map.py, from the Survey of Israel). Only the background map comes from another server, OpenFreeMap, and only after
+   this tab opens. */
+import {OUT_COLOR, OUTCOMES} from "./charts.js?v=10";
+import {parseParcel} from "./parcel.js?v=10";
 
 const $ = (s, el = document) => el.querySelector(s);
 const ISRAEL = [[34.2, 29.45], [35.9, 33.35]], EMPTY = {type: "FeatureCollection", features: []};
 const STYLE = n => `https://tiles.openfreemap.org/styles/${n}`;
 const BASES = {positron: "בהיר", liberty: "מפורט", dark: "כהה"};
+// the light background in the site's own colours: warm paper, soft teal water, copper main roads
+const PAPER = {background: {"background-color": "#f4efe4"}, park: {"fill-color": "#e5e9d8"}, landcover_wood: {"fill-color": "#dfe5d2"}, water: {"fill-color": "#bdd7d3"},
+  waterway: {"line-color": "#a9cbc6"}, landuse_residential: {"fill-color": "#efe8da"}, building: {"fill-color": "#e8dfcd", "fill-outline-color": "#d8cab0"},
+  road_area_pier: {"fill-color": "#f4efe4"}, road_pier: {"line-color": "#f4efe4"}, highway_minor: {"line-color": "#fffaf1"}, highway_path: {"line-color": "#f8f1e4"},
+  highway_major_casing: {"line-color": "#e0d2b9"}, highway_major_inner: {"line-color": "#fffaf1"}, highway_motorway_casing: {"line-color": "#e3c29d"},
+  highway_motorway_inner: {"line-color": "#f8dfc2"}, highway_motorway_bridge_casing: {"line-color": "#e3c29d"}, highway_motorway_bridge_inner: {"line-color": "#f8dfc2"},
+  water_name_point_label: {"text-color": "#2f6f68"}, water_name_line_label: {"text-color": "#2f6f68"}};
 const YEARS = [[0, 2014, "עד 2014", "#d9b26f"], [2015, 2019, "2015–2019", "#8bb174"], [2020, 2022, "2020–2022", "#2f8a7d"], [2023, 9999, "מ־2023", "#2b4f9e"]];
 const HOT = "#d1495b", COLD = "#9097ab", OTHER = "שאר פסקי הדין";
 const town = t => String(t || "").replace(/\s*-\s*/g, "-");
@@ -20,7 +27,7 @@ export function createMap(c) {          // c: {REL, D, byId, esc, nf, fmtDate, o
   const {esc, nf} = c;
   let map = null, P = null, sites = new Map(), shown = [], sel = null, wait = null, blocks = null, start = null, firstFit = false;
   // how the points look: colour by outcome, by year, or one topic against the rest; the categories the visitor switched off; heat; background
-  const V = {mode: "out", issue: "", hide: new Set(), heat: false, lines: true, base: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "positron"};
+  const V = {mode: "out", issue: "", hide: new Set(), heat: true, lines: true, d3: false, base: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "positron"};
   let NAT = null;                        // the whole country, for comparison: computed once from every placed ruling
   const issuesOf = id => c.byId.get(id).issues || [];
   function cat(id) {                     // the legend category of one ruling
@@ -44,6 +51,10 @@ export function createMap(c) {          // c: {REL, D, byId, esc, nf, fmtDate, o
     for (const s of m.values()) s.ids.sort((a, b) => (c.byId.get(b).date || "").localeCompare(c.byId.get(a).date || ""));
     return m;
   }
+  function look(s) {
+    const hot = V.mode === "issue" ? s.ids.some(id => issuesOf(id).includes(V.issue)) : true;
+    return {hot, c: V.mode === "issue" ? (hot ? HOT : COLD) : catColor(cat(s.ids[0])), o: hot ? 1 : .45};
+  }
   function features() {
     return {type: "FeatureCollection", features: [...sites.values()].map(s => {
       const hot = V.mode === "issue" ? s.ids.some(id => issuesOf(id).includes(V.issue)) : true;
@@ -60,6 +71,11 @@ export function createMap(c) {          // c: {REL, D, byId, esc, nf, fmtDate, o
       const s = await fetch(STYLE(name), {signal: AbortSignal.timeout(9000)}).then(r => r.ok ? r.json() : Promise.reject(new Error(r.status)));
       s.layers = s.layers.filter(l => !/shield|natural_earth|ne2|boundary|label_country|label_state/.test(l.id));     // streets and towns only: borders and names of states are not this map's subject
       for (const l of s.layers) if (l.type === "symbol" && l.layout?.["text-field"]) l.layout["text-field"] = ["coalesce", ["get", "name:he"], ["get", "name"], ["get", "name_en"]];
+      if (name === "positron") for (const l of s.layers) {
+        if (PAPER[l.id]) l.paint = {...l.paint, ...PAPER[l.id]};
+        if (l.type === "symbol" && /^label_/.test(l.id)) l.paint = {...l.paint, "text-color": "#3b2f22", "text-halo-color": "#f4efe4"};
+        if (l.type === "symbol" && /^highway-name/.test(l.id)) l.paint = {...l.paint, "text-color": "#7a6a55", "text-halo-color": "#fffaf1"};
+      }
       return s;
     } catch (e) {                        // without the background the points, the outlines and the list still work
       console.warn("background map", e);
@@ -77,7 +93,7 @@ export function createMap(c) {          // c: {REL, D, byId, esc, nf, fmtDate, o
       locale: {"NavigationControl.ZoomIn": "התקרבות", "NavigationControl.ZoomOut": "התרחקות", "AttributionControl.ToggleAttribution": "מקורות המפה", "Map.Title": "מפת פסקי הדין"}});
     map.touchZoomRotate.disableRotation();
     map.addControl(new ml.NavigationControl({showCompass: false}), "top-left");
-    map.addControl(new ml.AttributionControl({compact: innerWidth < 700, customAttribution: 'חלקות: המרכז למיפוי ישראל, דרך <a href="https://www.over.org.il" target="_blank" rel="noopener">גרסאות לעם</a>'}), "bottom-left");
+    map.addControl(new ml.AttributionControl({compact: innerWidth < 700, customAttribution: 'גושים וחלקות: <a href="https://www.govmap.gov.il" target="_blank" rel="noopener">המרכז למיפוי ישראל</a>'}), "bottom-left");
     await new Promise(ok => map.once("load", ok));
     map.addControl(new ml.ScaleControl({unit: "metric"}), "bottom-right");
     document.querySelector("#mp .maplibregl-compact-show")?.classList.remove("maplibregl-compact-show");
@@ -95,12 +111,17 @@ export function createMap(c) {          // c: {REL, D, byId, esc, nf, fmtDate, o
   }
   function overlay(text) {               // our sources and layers, on top of whichever background
     const dk = V.base === "dark";
-    map.addSource("outlines", {type: "geojson", data: {type: "FeatureCollection", features: Object.keys(P.shapes).map(outline)}});
+    map.addSource("outlines", {type: "geojson", data: EMPTY});
     map.addSource("picked", {type: "geojson", data: EMPTY});
     map.addSource("heat", {type: "geojson", data: EMPTY});
     map.addSource("docs", {type: "geojson", data: EMPTY, cluster: true, clusterRadius: 44, clusterMaxZoom: 13, clusterProperties: {sum: ["+", ["get", "n"]], hot: ["+", ["get", "h"]]}});
     map.addLayer({id: "outlines", type: "line", source: "outlines", minzoom: 14, layout: {visibility: V.lines ? "visible" : "none"}, paint: {"line-color": dk ? "#7fd1c5" : "#0e6b63", "line-width": 1.2, "line-opacity": .6}});
+    map.addLayer({id: "parcels", type: "fill", source: "outlines", minzoom: 14.5, layout: {visibility: V.lines ? "visible" : "none"}, paint: {"fill-color": ["get", "c"], "fill-opacity": ["interpolate", ["linear"], ["zoom"], 14.5, 0, 15.5, ["*", .3, ["get", "o"]]]}}, "outlines");
+    const bsrc = Object.keys(map.getStyle().sources).find(k => map.getStyle().sources[k].type === "vector");
+    if (bsrc) map.addLayer({id: "b3d", type: "fill-extrusion", source: bsrc, "source-layer": "building", minzoom: 14, layout: {visibility: V.d3 ? "visible" : "none"},
+      paint: {"fill-extrusion-color": dk ? "#2d3550" : "#e4d9c4", "fill-extrusion-height": ["coalesce", ["get", "render_height"], 9], "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0], "fill-extrusion-opacity": .82}});
     map.addLayer({id: "picked-f", type: "fill", source: "picked", paint: {"fill-color": "#f2a65a", "fill-opacity": .28}});
+    map.addLayer({id: "picked-x", type: "fill-extrusion", source: "picked", layout: {visibility: V.d3 ? "visible" : "none"}, paint: {"fill-extrusion-color": "#e07b39", "fill-extrusion-height": 42, "fill-extrusion-opacity": .78}});
     map.addLayer({id: "picked-l", type: "line", source: "picked", paint: {"line-color": dk ? "#f2a65a" : "#b5521b", "line-width": 2.6}});
     map.addLayer({id: "heat", type: "heatmap", source: "heat", maxzoom: 15.5, layout: {visibility: V.heat ? "visible" : "none"}, paint: {
       "heatmap-weight": ["min", ["get", "w"], 3], "heatmap-intensity": ["interpolate", ["linear"], ["zoom"], 6, .22, 9, .45, 12, .9, 14, 1.6],
@@ -128,16 +149,22 @@ export function createMap(c) {          // c: {REL, D, byId, esc, nf, fmtDate, o
     for (const l of ["groups", "dots", "groups-n", "dots-n"]) if (map.getLayer(l)) map.setLayerZoomRange(l, V.heat ? 12.5 : 0, 24);
     if (map.getLayer("heat")) map.setLayoutProperty("heat", "visibility", V.heat ? "visible" : "none");
   }
+  function three() {                    // buildings stand up, and the parcel of the chosen ruling rises above them
+    for (const l of ["b3d", "picked-x"]) if (map.getLayer(l)) map.setLayoutProperty(l, "visibility", V.d3 ? "visible" : "none");
+    if (map.getLayer("picked-f")) map.setLayoutProperty("picked-f", "visibility", V.d3 ? "none" : "visible");
+    map.easeTo({pitch: V.d3 ? 55 : 0, zoom: V.d3 ? Math.max(map.getZoom(), 15.5) : map.getZoom(), animate: !c.reduce, duration: 900});
+  }
   async function background(name) {
     V.base = name; const st = await style(name), at = sel;
     map.setStyle(st, {diff: false}); await new Promise(ok => map.once("style.load", ok));
-    overlay(!!st.glyphs); draw(); if (at) pick(at, false);
+    overlay(!!st.glyphs); draw(); if (at) pick(at, false); if (V.d3) three();
     $("#mp-box").dataset.base = name;
   }
   function draw() {
     if (!map?.getSource("docs")) return;
     map.getSource("docs").setData(features());
     map.getSource("heat").setData(features());
+    map.getSource("outlines").setData({type: "FeatureCollection", features: [...sites.values()].filter(s => P.shapes[s.k]).map(s => ({type: "Feature", geometry: P.shapes[s.k], properties: {k: s.k, ...look(s)}}))});
   }
   const dist = (f, p) => { const q = map.project(f.geometry.coordinates); return Math.hypot(q.x - p.x, q.y - p.y); };
 
@@ -187,8 +214,7 @@ export function createMap(c) {          // c: {REL, D, byId, esc, nf, fmtDate, o
       <h2>${esc([p[5], d.city].filter(Boolean).join(", ") || "מיקום פסק הדין")}</h2>
       <p class="muted small">${s.g ? `גוש <bdi class="num">${s.g}</bdi>${s.h && exact ? ` חלקה <bdi class="num">${s.h}</bdi>` : ""}. ` : ""}${HOW[s.how]}.</p>
       <ol class="mp-docs">${s.ids.map(x => row(x, false)).join("")}</ol>
-      <div class="mp-links">${exact ? `<a class="btn small-btn" href="${omap(s)}" target="_blank" rel="noopener">החלקה ב"מפה לעם"</a>
-        <a class="btn small-btn" href="${govmap(s)}" target="_blank" rel="noopener">החלקה ב־GovMap, עם תצלום אוויר</a>` : ""}
+      <div class="mp-links">${exact ? `<a class="btn small-btn" href="${govmap(s)}" target="_blank" rel="noopener">החלקה ב־GovMap, עם תצלום אוויר</a>` : ""}
         <a class="btn small-btn" href="https://www.gov.il/he/service/land_registration_extract" target="_blank" rel="noopener">הזמנת נסח רישום</a></div>
       ${s.g && same(s) ? `<p class="small"><button type="button" class="link" data-mpgush="${s.g}">${same(s) === 1 ? "עוד פסק דין אחד" : `עוד ${nf(same(s))} פסקי דין`} באותו גוש</button></p>` : ""}`;
     box.hidden = false; box.scrollTop = 0;
@@ -196,7 +222,6 @@ export function createMap(c) {          // c: {REL, D, byId, esc, nf, fmtDate, o
   }
   const same = s => [...sites.values()].filter(x => x.g === s.g && x.k !== s.k).reduce((a, x) => a + x.ids.length, 0);
   const govmap = s => `https://www.govmap.gov.il/?q=${encodeURIComponent(`גוש ${s.g} חלקה ${s.h}`)}`;
-  const omap = s => `https://omap.org.il/?p=law&b=streets&buildings=p:${s.g}-${s.h}#map=17/${s.at[1]}/${s.at[0]}/0/0`;
 
   /* ---------- what the places say ---------- */
   const placed = () => Object.keys(P.pts).filter(id => P.pts[id][0] !== null && c.byId.has(id));
@@ -280,7 +305,7 @@ export function createMap(c) {          // c: {REL, D, byId, esc, nf, fmtDate, o
       const N = national(); box.innerHTML = [...N.iss].sort((a, b) => b[1] - a[1]).map(([i, k]) => `<option value="${esc(i)}">${esc(i)} (${nf(k)})</option>`).join("");
     }
     if (V.mode === "issue") { if (!V.issue) V.issue = box.options[0].value; box.value = V.issue; }
-    $("#mp-heat").checked = V.heat; $("#mp-lines").checked = V.lines; $("#mp-base").value = V.base;
+    $("#mp-heat").checked = V.heat; $("#mp-lines").checked = V.lines; $("#mp-3d").checked = V.d3; $("#mp-base").value = V.base;
   }
   function legend() {
     const n = new Map(); for (const id of c.hits().ids) if (P.pts[id]?.[0] != null) { const k = cat(id); n.set(k, (n.get(k) || 0) + 1); }
@@ -299,7 +324,7 @@ export function createMap(c) {          // c: {REL, D, byId, esc, nf, fmtDate, o
       if (!x.bare && c.hits().label && !(x.h && sites.has(`${x.g}/${x.h}`))) c.scope();             // the parcel may be outside the current search
       if (x.h && sites.has(`${x.g}/${x.h}`)) { pick(`${x.g}/${x.h}`); return; }
       const same = [...sites.values()].filter(s => s.g === x.g);
-      blocks ??= await fetch(`data/gush-index.json?${c.REL}`).then(r => r.json()).catch(() => null);
+      blocks ??= await fetch(`data/blocks.json?${c.REL}`).then(r => r.json()).catch(() => null);
       const b = blocks?.g.find(r => r[0] === x.g);
       pick(null);
       if (!b) { say(`גוש ${x.g} לא נמצא במפת הגושים.`); return; }
@@ -349,7 +374,8 @@ export function createMap(c) {          // c: {REL, D, byId, esc, nf, fmtDate, o
   });
   $("#mp-issue").onchange = e => { V.issue = e.target.value; restyle(); };
   $("#mp-heat").onchange = e => { V.heat = e.target.checked; if (map) heatZoom(); c.sync(); };
-  $("#mp-lines").onchange = e => { V.lines = e.target.checked; if (map?.getLayer("outlines")) map.setLayoutProperty("outlines", "visibility", V.lines ? "visible" : "none"); };
+  $("#mp-lines").onchange = e => { V.lines = e.target.checked; for (const l of ["outlines", "parcels"]) if (map?.getLayer(l)) map.setLayoutProperty(l, "visibility", V.lines ? "visible" : "none"); };
+  $("#mp-3d").onchange = e => { V.d3 = e.target.checked; if (map) three(); };
   $("#mp-base").innerHTML = Object.entries(BASES).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
   $("#mp-base").onchange = e => ready().then(() => background(e.target.value));
 
@@ -357,7 +383,7 @@ export function createMap(c) {          // c: {REL, D, byId, esc, nf, fmtDate, o
     update, parcel: () => P,
     async show({m, at} = {}) {
       const v = /^([\d.]+)\/([\d.]+)\/([\d.]+)((?:\/[^/]+)*)$/.exec(m || ""); if (v && !map) start = [+v[1], +v[3], +v[2]];
-      if (v) { const o = v[4].split("/").filter(Boolean); V.heat = o.includes("h"); const i = o.find(x => x.startsWith("i:")); V.mode = o.includes("y") ? "year" : i ? "issue" : "out"; V.issue = i ? i.slice(2) : ""; }
+      if (v) { const o = v[4].split("/").filter(Boolean); V.heat = !o.includes("h0"); const i = o.find(x => x.startsWith("i:")); V.mode = o.includes("y") ? "year" : i ? "issue" : "out"; V.issue = i ? i.slice(2) : ""; }
       try { await ready(); } catch (e) { console.error(e); $("#mp").innerHTML = `<p class="mp-fail">המפה לא נטענה. בדקו את החיבור לרשת ונסו שוב.</p>`; return; }
       $("#mp-box").dataset.base = V.base;
       controls(); heatZoom(); map.resize(); update();
@@ -366,6 +392,6 @@ export function createMap(c) {          // c: {REL, D, byId, esc, nf, fmtDate, o
       if (at) { const s = [...sites.values()].find(x => x.ids.includes(at)); if (s) pick(s.k); }
     },
     state: () => { if (!map || !firstFit) return ""; const p = map.getCenter();
-      return `${map.getZoom().toFixed(1)}/${p.lat.toFixed(4)}/${p.lng.toFixed(4)}` + (V.mode === "year" ? "/y" : V.mode === "issue" ? `/i:${V.issue}` : "") + (V.heat ? "/h" : ""); },
+      return `${map.getZoom().toFixed(1)}/${p.lat.toFixed(4)}/${p.lng.toFixed(4)}` + (V.mode === "year" ? "/y" : V.mode === "issue" ? `/i:${V.issue}` : "") + (V.heat ? "" : "/h0"); },
   };
 }

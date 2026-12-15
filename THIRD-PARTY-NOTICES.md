@@ -10,8 +10,8 @@
 | ONNX Runtime Web (WebAssembly) | `docs/vendor/transformers/` | MIT, Microsoft |
 | MapLibre GL JS 5.24.1 | `docs/vendor/maplibre/` | BSD-3-Clause |
 | mapbox-gl-rtl-text | `docs/vendor/maplibre/` | BSD-2-Clause, Mapbox |
-| topo-il, "מפה לעם", by Guy Zomer: the parser of block and parcel numbers, the index of blocks and the places of some rulings | `docs/js/parcel.js`, `docs/data/gush-index.json`, `docs/data/map.json` | MIT, see `docs/vendor/maplibre/topo-il-LICENSE.txt` |
-| Parcel outlines of the Survey of Israel, through the public service of over.org.il ("גרסאות לעם") | `docs/data/map.json` | Public data of the State of Israel |
+| Blocks, parcels and local authorities of the Survey of Israel (המרכז למיפוי ישראל), from the open feature service of GovMap | `docs/data/map.json`, `docs/data/blocks.json` | Open data of the State of Israel |
+| Places of street addresses, found in OpenStreetMap through Nominatim (build time only) | `docs/data/map.json` | © OpenStreetMap contributors, ODbL |
 | Background map, loaded from tiles.openfreemap.org only when the map tab opens | not included | OpenFreeMap (MIT), OpenMapTiles (CC BY 4.0), data © OpenStreetMap contributors (ODbL) |
 | Heebo, Frank Ruhl Libre, IBM Plex Mono | `docs/fonts/` | SIL Open Font License 1.1 |
 | Tesseract OCR with the Hebrew model (build time only) | not included | Apache-2.0 |

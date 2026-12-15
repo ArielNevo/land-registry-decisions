@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self' blob: data: https://tiles.openfreemap.org; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script src="js/release.js?v=9"></script>
+<script src="js/release.js?v=10"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>שאלו את הטאבו · פסקי דין, עררים, נהלים וחוקי מקרקעין</title>
 <meta name="description" content="מאגר פתוח של פסקי הדין של המפקחים על רישום מקרקעין, החלטות בעררים, נהלי הרישום וחוקי המקרקעין. חיפוש בשפה חופשית שרץ בדפדפן, סינון, מפות ותובנות. פרויקט של יחידת ה־CDO במשרד המשפטים.">
@@ -21,7 +21,7 @@
 <link rel="icon" href="media/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/frank-hebrew.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
@@ -168,7 +168,8 @@
       <div class="mp-seg" role="radiogroup" aria-label="צבע הנקודות לפי"><span aria-hidden="true">צבע לפי</span>
         <button type="button" role="radio" data-mpmode="out" aria-checked="true" class="on">תוצאה</button><button type="button" role="radio" data-mpmode="year" aria-checked="false">שנה</button><button type="button" role="radio" data-mpmode="issue" aria-checked="false">נושא</button></div>
       <label class="sr" for="mp-issue">הנושא שמודגש במפה</label><select id="mp-issue" hidden></select>
-      <label class="mp-tog"><input type="checkbox" id="mp-heat"> מפת חום</label>
+      <label class="mp-tog"><input type="checkbox" id="mp-heat" checked> מפת חום</label>
+      <label class="mp-tog"><input type="checkbox" id="mp-3d"> תלת־ממד</label>
       <label class="mp-tog"><input type="checkbox" id="mp-lines" checked> גבולות חלקות</label>
       <label class="mp-tog">רקע <select id="mp-base"></select></label>
     </div>
@@ -182,17 +183,18 @@
     <div id="mp-legend" class="mp-legend" role="group" aria-label="צבע הנקודה לפי תוצאת ההליך"></div>
     <section id="mp-towns" class="mp-insights" aria-labelledby="mp-towns-t"></section>
     <section class="mp-more" aria-labelledby="mp-more-t">
-      <h2 id="mp-more-t">עוד מידע משפטי על אותו מקום</h2>
-      <p>"מפה לעם" היא מפה פתוחה של גורם פרטי, והיא הבסיס לחלק מהמפה כאן. אפשר לראות בה שכבות נוספות. זה אינו אתר של משרד המשפטים.</p>
+      <h2 id="mp-more-t">עוד מקורות רשמיים על אותו מקום</h2>
+      <p>מאגרים של משרד המשפטים על מקרקעין, שאפשר לחפש בהם לפי יישוב ובחלקם גם לפי גוש וחלקה, ומפת הממשלה עם תצלומי אוויר ושכבות נוספות.</p>
       <ul>
-        <li><a href="https://omap.org.il/?p=law&amp;b=streets&amp;ov=i:govmap_238500_829613d4_ccac8d05#map=14/32.07/34.79/0/0" target="_blank" rel="noopener">שומות מכריעות</a></li>
-        <li><a href="https://omap.org.il/?p=law&amp;b=streets&amp;ov=i:govmap_242719_95a20aae_2abf506a.govmap_242721_e1ed53fd_256b7b0b.govmap_242720_701ca357_3b0a30ea#map=12/32.07/34.79/0/0" target="_blank" rel="noopener">השגות על שומות רמ"י</a></li>
-        <li><a href="https://omap.org.il/?p=law&amp;b=streets&amp;pl=on:tagit-tob#map=8/31.9/34.95/0/0" target="_blank" rel="noopener">פסקי דין בתכנון ובנייה</a></li>
-        <li><a href="https://omap.org.il/?p=law&amp;b=streets&amp;ov=i:govmap_215_a1837a6d_30cd114d.govmap_230790_a8083dee_ccdc7201.govmap_230702_9636e468_b42da659.govmap_29_239efc6d_9ddc3c4f.govmap_171_93f9480d_335fb6c1#map=7.5/31.6/34.9/0/0" target="_blank" rel="noopener">בתי משפט ותחומי שיפוט</a></li>
+        <li><a href="https://www.govmap.gov.il" target="_blank" rel="noopener">GovMap, המפה הממשלתית</a></li>
+        <li><a href="https://www.gov.il/he/departments/dynamiccollectors/decisive_appraisal_decisions" target="_blank" rel="noopener">החלטות שמאי מכריע</a></li>
+        <li><a href="https://www.gov.il/he/departments/dynamiccollectors/decisions_appeals_board" target="_blank" rel="noopener">השגות על שומות רשות מקרקעי ישראל</a></li>
+        <li><a href="https://www.gov.il/he/departments/dynamiccollectors/stockpile_expropriation_appeals_committee" target="_blank" rel="noopener">השגות לעניין פיצויי הפקעה</a></li>
+        <li><a href="https://www.gov.il/he/service/land_registration_extract" target="_blank" rel="noopener">הזמנת נסח רישום</a></li>
       </ul>
     </section>
     <details class="how"><summary>איך נקבע המיקום, ומה לא מופיע כאן</summary>
-      <p>המיקום נקבע לפי הגוש והחלקה שפורסמו ב־gov.il. כשהם חסרים, הוא נקבע לפי הגוש והחלקה שכתובים בפתח פסק הדין, ואם גם שם אין, לפי הכתובת. כשידוע רק הגוש, הנקודה נמצאת במרכזו. זו אינה מפה רשמית של גבולות, ואין להסתמך עליה לצורכי רישום או מדידה.</p>
+      <p>המיקום נקבע לפי הגוש והחלקה שפורסמו ב־gov.il. כשהם חסרים, הוא נקבע לפי הגוש והחלקה שכתובים בפתח פסק הדין, ואם גם שם אין, לפי הכתובת. כשידוע רק הגוש, הנקודה נמצאת במרכזו. הגושים, החלקות וגבולות הרשויות המקומיות הם של המרכז למיפוי ישראל, מהשירות הפתוח של GovMap. כתובת נמצאת ב־OpenStreetMap, ונקבעת רק אם היא בתוך היישוב שכתוב בפסק הדין. זו אינה מפה רשמית של גבולות, ואין להסתמך עליה לצורכי רישום או מדידה.</p>
       <p>הנושאים של פסקי הדין זוהו אוטומטית מתוך הטקסט, ופסק דין אחד יכול לעסוק בכמה נושאים. "מה מייחד כל עיר" משווה את חלקו של כל נושא בעיר לחלקו בכל הארץ, ומציג נושא רק כשההבדל גדול מכדי להיות מקרי (לפחות שתי סטיות תקן מעל הצפוי). הכול לפי פסקי הדין שפורסמו ויש להם מיקום, ולא לפי כל הסכסוכים.</p>
       <p>החלטות בעררים לא מופיעות במפה. לפי gov.il שונו בהן שמות ופרטים כדי להגן על הפרטיות, ולכן אי אפשר לסמוך על מספרי הגוש והחלקה שבהן.</p>
       <p>מפת הרקע נטענת מהשרת של <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> רק כשפותחים את הלשונית הזאת, והשרת רואה איזה אזור מוצג. החיפוש, פסקי הדין וגבולות החלקות נשמרים באתר. "סביבי" משתמש במיקום שלכם כדי להזיז את המפה, והאתר לא שומר אותו.</p>
@@ -475,7 +477,7 @@
         <p class="credit">הפרויקט פותח והובל על ידי יחידת ה־CDO, ברוח הגישה <span lang="en" dir="ltr">human-centered intelligence</span>: מנתונים לתובנה, מתובנה להחלטה ומהחלטה להשפעה.</p>
       </div>
     </div>
-    <p class="small muted" style="margin-top:20px">קוד המקור והנתונים נמצאים ב־<a href="https://github.com/ArielNevo/land-registry-decisions" target="_blank" rel="noopener">GitHub</a>. המפה נעזרת בקוד ובנתונים של <a href="https://github.com/zomer-g/topo-il" target="_blank" rel="noopener">"מפה לעם"</a> של גיא זומר, ברישיון MIT. גבולות החלקות: המרכז למיפוי ישראל, דרך <a href="https://www.over.org.il" target="_blank" rel="noopener">גרסאות לעם</a>. מפת הרקע: OpenStreetMap ו־OpenFreeMap. המאגר אינו מחליף את פרסומי הרשות.</p>
+    <p class="small muted" style="margin-top:20px">קוד המקור והנתונים נמצאים ב־<a href="https://github.com/ArielNevo/land-registry-decisions" target="_blank" rel="noopener">GitHub</a>. גושים, חלקות ורשויות מקומיות במפה: <a href="https://www.govmap.gov.il" target="_blank" rel="noopener">המרכז למיפוי ישראל</a>. כתובות ומפת הרקע: OpenStreetMap ו־OpenFreeMap. המאגר אינו מחליף את פרסומי הרשות.</p>
   </div>
 </section>
 
@@ -645,6 +647,6 @@
     </div>
   </div>
 </footer>
-<script type="module" src="js/main.js?v=9"></script>
+<script type="module" src="js/main.js?v=10"></script>
 </body>
 </html>
