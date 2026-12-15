@@ -19,6 +19,8 @@ $PY scripts/02f_procedure_units.py
 $PY scripts/05c_procedures.py      # stops if a quote in data/proc/analysis no longer stands in the source
 $PY scripts/05d_rules.py           # the same check for the single rules
 $GUARD --label "land registry: procedure vectors" -- $PY scripts/06b_proc_vectors.py
+$PY scripts/05f_appeal_lines.py   # stops if a chosen sentence no longer stands in its decision
+if [ -d .cache/topo-il ]; then $PY scripts/05e_map.py .cache/topo-il --fetch; fi      # git clone https://github.com/zomer-g/topo-il .cache/topo-il
 node tests/engine.test.mjs
 if [ -f .cache/proc_near.vec ]; then node tests/proc_near.mjs; fi
 $PY tests/check_site.py

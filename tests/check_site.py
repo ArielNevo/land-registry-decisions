@@ -64,6 +64,15 @@ check(all(r in pu for u in pu.values() for k in ("r", "b", "see", "x", "af") for
 check(all(u["g"] for u in pu.values() if u["s"] == "valid"), "every section in force and every directive has an explanation")
 check(all(t in mj for t in (f"וכתב {len(PR['qa'])} שאלות ותשובות", f"{PR['facts']['complex']} מהן נשענות", f"{PR['facts']['updates']} הודעות והוראות")), "the quality page gives the same numbers of answers and directives")
 check(not [c for x in PR["qa"] for p in x["a"] for c in p["c"] if pu[c["u"]]["s"] == "cancelled"], "no answer rests on a cancelled section")
+MP, AL, GI = load("map.json"), load("appeal-lines.json"), load("gush-index.json")
+by = {d["id"]: d for d in D}
+check(all(by[i]["src"] == "verdicts" for i in MP["pts"]), f"{len(MP['pts'])} rulings with a place or a parcel, and no appeal among them")
+check(all(p[0] is None or (34.1 < p[0] < 35.95 and 29.4 < p[1] < 33.4) for p in MP["pts"].values()), "every place is inside the country")
+check(all(f"{p[3]}/{p[4]}" in MP["shapes"] or p[0] for p in MP["pts"].values() if p[2] in ("p", "t")), f"{len(MP['shapes'])} parcel outlines belong to rulings")
+check(sum(Q["map"].values()) == n["verdicts"] and sum(p[2] != "" for p in MP["pts"].values()) == n["verdicts"] - Q["map"]["none"], "the quality page counts every ruling once")
+text = lambda i: re.sub(r"\s+", " ", open(os.path.join(DATA, "t", i + ".txt"), encoding="utf-8").read())
+check(all(re.sub(r"\s+", " ", x).strip() in text(i) for i, v in AL.items() for x in v if x), f"{sum(bool(x) for v in AL.values() for x in v)} sentences of {len(AL)} appeals stand word for word in the decision")
+check(all(len(r) == 6 and r[1] <= r[3] and r[2] <= r[4] for r in GI["g"]), f"{len(GI['g'])} blocks in the index")
 years = {y["year"]: y for y in O["years"]}
 check(len(years) == len(O["years"]) >= 20, f"official figures for {len(years)} years")
 print("\n" + (f"{fails} failed" if fails else "all passed"))

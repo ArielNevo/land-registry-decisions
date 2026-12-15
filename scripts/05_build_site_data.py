@@ -12,6 +12,7 @@ The texts themselves are written by 05b_build_index.py, one file per document.
 import csv
 import json
 import os
+import re
 from collections import Counter, defaultdict
 
 import networkx as nx
@@ -60,7 +61,7 @@ def main():
     for r in rows:
         t = tags[r["id"]]
         s = r["summary"] or ""
-        d = {"id": r["id"], "src": r["source"], "kind": r["kind"], "title": r["title"], "case": r["case_no"] or "", "date": r["date"] or "",
+        d = {"id": r["id"], "src": r["source"], "kind": r["kind"], "title": r["title"], "case": re.sub(r"\s+עו?\"ד\s.*$", "", r["case_no"] or ""), "date": r["date"] or "",
              "year": r["year"], "office": r["office"], "decider": r["decider"], "city": r["city"], "outcome": r["outcome"] if r["source"] in ("verdicts", "appeals") else "",
              "summary": s if len(s) <= CUT else s[:s.rfind(" ", 0, CUT)] + "…", "sk": r["summary_kind"], "crumb": r["crumb"],
              "issues": t["issues"], "laws": t["laws"], "topic": t["community"], "url": r["url"], "pages": r["pages"], "law": r.get("law", ""),

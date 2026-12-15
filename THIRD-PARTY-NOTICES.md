@@ -8,6 +8,11 @@
 | multilingual-e5-large (vectors only) | `rag/` | MIT, intfloat / Microsoft |
 | transformers.js 3.8.1 | `docs/vendor/transformers/` | Apache-2.0, Hugging Face. Modified: in `transformers.min.js` the default download address was replaced by the local folder, so the site never loads code from another server |
 | ONNX Runtime Web (WebAssembly) | `docs/vendor/transformers/` | MIT, Microsoft |
+| MapLibre GL JS 5.24.1 | `docs/vendor/maplibre/` | BSD-3-Clause |
+| mapbox-gl-rtl-text | `docs/vendor/maplibre/` | BSD-2-Clause, Mapbox |
+| topo-il, "מפה לעם", by Guy Zomer: the parser of block and parcel numbers, the index of blocks and the places of some rulings | `docs/js/parcel.js`, `docs/data/gush-index.json`, `docs/data/map.json` | MIT, see `docs/vendor/maplibre/topo-il-LICENSE.txt` |
+| Parcel outlines of the Survey of Israel, through the public service of over.org.il ("גרסאות לעם") | `docs/data/map.json` | Public data of the State of Israel |
+| Background map, loaded from tiles.openfreemap.org only when the map tab opens | not included | OpenFreeMap (MIT), OpenMapTiles (CC BY 4.0), data © OpenStreetMap contributors (ODbL) |
 | Heebo, Frank Ruhl Libre, IBM Plex Mono | `docs/fonts/` | SIL Open Font License 1.1 |
 | Tesseract OCR with the Hebrew model (build time only) | not included | Apache-2.0 |
 | PyMuPDF (build time only) | not included | AGPL-3.0 or commercial |

@@ -2,9 +2,9 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self' blob: data: https://tiles.openfreemap.org; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script src="js/release.js?v=7"></script>
+<script src="js/release.js?v=8"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>שאלו את הטאבו · פסקי דין, עררים, נהלים וחוקי מקרקעין</title>
 <meta name="description" content="מאגר פתוח של פסקי הדין של המפקחים על רישום מקרקעין, החלטות בעררים, נהלי הרישום וחוקי המקרקעין. חיפוש בשפה חופשית שרץ בדפדפן, סינון, מפות ותובנות. פרויקט של יחידת ה־CDO במשרד המשפטים.">
@@ -21,7 +21,7 @@
 <link rel="icon" href="media/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/frank-hebrew.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
@@ -34,6 +34,7 @@
     </a>
     <nav class="nav" aria-label="ניווט ראשי">
       <button type="button" data-view="search" class="on">חיפוש</button>
+      <button type="button" data-view="map">על המפה</button>
       <button type="button" data-view="procedures">נהלים</button>
       <button type="button" data-view="insights">מפות ותובנות</button>
       <button type="button" data-view="topics">נושאים</button>
@@ -71,6 +72,7 @@
           <button type="button" role="radio" aria-checked="false" data-mode="exact" tabindex="-1">מילים מדויקות</button>
         </div>
         <button type="button" id="morph-btn" class="morph on" aria-pressed="true" title="מוצא גם צורות אחרות של המילה: הנזילה, בנזילה, נזילות"><i aria-hidden="true"></i>חיפוש מורפולוגי</button>
+        <button type="button" id="mine-btn" class="guide-btn" aria-haspopup="dialog">החיפושים שלי <span class="count" id="mine-n" hidden>0</span></button>
         <button type="button" id="syntax-btn" class="guide-btn" aria-haspopup="dialog">מדריך החיפוש</button>
         <button type="button" data-howvid class="guide-btn">סרטון הדרכה</button>
         <span id="model-state" class="model-state" aria-live="polite"><i class="dot"></i><span>המודל ייטען בחיפוש הראשון</span><span class="bar-mini" hidden><i></i></span></span>
@@ -93,12 +95,13 @@
     </aside>
 
     <section class="convo" aria-label="תוצאות">
-      <div id="history" class="history" hidden></div>
       <div id="turn" aria-live="polite"></div>
       <div class="toolbar">
         <b id="count" class="count-line" role="status"></b>
         <span class="grow"></span>
-        <button type="button" class="chipbtn" id="open-filters">סינון מתקדם <span class="count" id="fcount" hidden>0</span></button>
+        <button type="button" class="chipbtn" id="open-filters">סינון <span class="count" id="fcount" hidden>0</span></button>
+        <button type="button" class="chipbtn" id="save" aria-pressed="false" hidden><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg><span>שמירת החיפוש</span></button>
+        <button type="button" class="chipbtn" id="to-map">על המפה</button>
         <select id="opt-sort" aria-label="מיון">
           <option value="rel">לפי רלוונטיות</option>
           <option value="new">מהחדש לישן</option>
@@ -106,6 +109,7 @@
         </select>
         <button type="button" class="link" id="export">ייצוא התוצאות</button>
       </div>
+      <div id="quick" class="quick" role="group" aria-label="סוג המסמך"></div>
       <div id="active" class="active"></div>
       <div id="notice"></div>
       <ol id="list" class="list"></ol>
@@ -143,6 +147,46 @@
         <details class="how" data-vtt="media/search-guide.he.vtt"><summary>תיאור מילולי של הסרטון</summary><div class="small"></div></details>
       </div>
     </section>
+  </div>
+</section>
+
+<!-- ======================= MAP ======================= -->
+<section id="view-map" class="view" hidden>
+  <div class="wrap">
+    <div class="sec-head"><h1>מה נפסק ברחוב שלכם</h1>
+      <p>כל נקודה היא מקום שעליו נתנו המפקחים על רישום מקרקעין פסק דין. לוחצים על נקודה כדי לקרוא על מה היה הסכסוך ואיך הוא נגמר. החיפוש והסינון הנוכחיים חלים גם כאן.</p></div>
+    <form id="mform" class="mp-bar" autocomplete="off" role="search">
+      <label for="mq" class="sr">יישוב, רחוב, או גוש וחלקה</label>
+      <input id="mq" type="search" placeholder="יישוב, רחוב, או גוש וחלקה" enterkeyhint="search">
+      <button class="btn primary" type="submit">חיפוש במפה</button>
+      <button class="btn" type="button" id="mp-near">סביבי</button>
+      <button class="btn" type="button" id="mp-home">כל הארץ</button>
+    </form>
+    <p id="mp-scope" class="mp-scope"></p>
+    <p id="mp-note" class="mp-note" role="status"></p>
+    <div class="mp-grid">
+      <div class="mp-box">
+        <div id="mp" role="region" aria-label="מפת פסקי הדין. אותם פסקי דין מופיעים גם כרשימה"></div>
+        <div id="mp-card" class="mp-card" role="region" aria-label="פסקי הדין בנקודה שנבחרה" hidden></div>
+      </div>
+      <div class="mp-side"><h2 id="mp-count">המפה נטענת…</h2><ol id="mp-list" class="mp-docs"></ol></div>
+    </div>
+    <div id="mp-legend" class="mp-legend" role="group" aria-label="צבע הנקודה לפי תוצאת ההליך"></div>
+    <section class="mp-more" aria-labelledby="mp-more-t">
+      <h2 id="mp-more-t">עוד מידע משפטי על אותו מקום</h2>
+      <p>"מפה לעם" היא מפה פתוחה של גורם פרטי, והיא הבסיס לחלק מהמפה כאן. אפשר לראות בה שכבות נוספות. זה אינו אתר של משרד המשפטים.</p>
+      <ul>
+        <li><a href="https://omap.org.il/?p=law&amp;b=streets&amp;ov=i:govmap_238500_829613d4_ccac8d05#map=14/32.07/34.79/0/0" target="_blank" rel="noopener">שומות מכריעות</a></li>
+        <li><a href="https://omap.org.il/?p=law&amp;b=streets&amp;ov=i:govmap_242719_95a20aae_2abf506a.govmap_242721_e1ed53fd_256b7b0b.govmap_242720_701ca357_3b0a30ea#map=12/32.07/34.79/0/0" target="_blank" rel="noopener">השגות על שומות רמ"י</a></li>
+        <li><a href="https://omap.org.il/?p=law&amp;b=streets&amp;pl=on:tagit-tob#map=8/31.9/34.95/0/0" target="_blank" rel="noopener">פסקי דין בתכנון ובנייה</a></li>
+        <li><a href="https://omap.org.il/?p=law&amp;b=streets&amp;ov=i:govmap_215_a1837a6d_30cd114d.govmap_230790_a8083dee_ccdc7201.govmap_230702_9636e468_b42da659.govmap_29_239efc6d_9ddc3c4f.govmap_171_93f9480d_335fb6c1#map=7.5/31.6/34.9/0/0" target="_blank" rel="noopener">בתי משפט ותחומי שיפוט</a></li>
+      </ul>
+    </section>
+    <details class="how"><summary>איך נקבע המיקום, ומה לא מופיע כאן</summary>
+      <p>המיקום נקבע לפי הגוש והחלקה שפורסמו ב־gov.il. כשהם חסרים, הוא נקבע לפי הגוש והחלקה שכתובים בפתח פסק הדין, ואם גם שם אין, לפי הכתובת. כשידוע רק הגוש, הנקודה נמצאת במרכזו. זו אינה מפה רשמית של גבולות, ואין להסתמך עליה לצורכי רישום או מדידה.</p>
+      <p>החלטות בעררים לא מופיעות במפה. לפי gov.il שונו בהן שמות ופרטים כדי להגן על הפרטיות, ולכן אי אפשר לסמוך על מספרי הגוש והחלקה שבהן.</p>
+      <p>מפת הרקע נטענת מהשרת של <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> רק כשפותחים את הלשונית הזאת, והשרת רואה איזה אזור מוצג. החיפוש, פסקי הדין וגבולות החלקות נשמרים באתר. "סביבי" משתמש במיקום שלכם כדי להזיז את המפה, והאתר לא שומר אותו.</p>
+    </details>
   </div>
 </section>
 
@@ -421,7 +465,7 @@
         <p class="credit">הפרויקט פותח והובל על ידי יחידת ה־CDO, ברוח הגישה <span lang="en" dir="ltr">human-centered intelligence</span>: מנתונים לתובנה, מתובנה להחלטה ומהחלטה להשפעה.</p>
       </div>
     </div>
-    <p class="small muted" style="margin-top:20px">קוד המקור והנתונים נמצאים ב־<a href="https://github.com/ArielNevo/land-registry-decisions" target="_blank" rel="noopener">GitHub</a>. המאגר אינו מחליף את פרסומי הרשות.</p>
+    <p class="small muted" style="margin-top:20px">קוד המקור והנתונים נמצאים ב־<a href="https://github.com/ArielNevo/land-registry-decisions" target="_blank" rel="noopener">GitHub</a>. המפה נעזרת בקוד ובנתונים של <a href="https://github.com/zomer-g/topo-il" target="_blank" rel="noopener">"מפה לעם"</a> של גיא זומר, ברישיון MIT. גבולות החלקות: המרכז למיפוי ישראל, דרך <a href="https://www.over.org.il" target="_blank" rel="noopener">גרסאות לעם</a>. מפת הרקע: OpenStreetMap ו־OpenFreeMap. המאגר אינו מחליף את פרסומי הרשות.</p>
   </div>
 </section>
 
@@ -441,12 +485,13 @@
 <div class="drawer" id="drawer" hidden>
   <div class="scrim" data-close-drawer></div>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title" tabindex="-1">
-    <div class="fhead"><h2 id="drawer-title">סינון מתקדם</h2><button class="x" type="button" data-close-drawer aria-label="סגירה">✕</button></div>
+    <div class="fhead"><h2 id="drawer-title">סינון</h2><button class="x" type="button" data-close-drawer aria-label="סגירה">✕</button></div>
     <fieldset><legend>שנה</legend>
       <div class="years"><label>מ־<select id="y-from"></select></label><label>עד <select id="y-to"></select></label></div>
       <div id="year-hist" class="hist" role="group" aria-label="מספר מסמכים לפי שנה. לחיצה בוחרת שנה"></div>
       <div class="hist-axis" id="hist-axis"></div>
     </fieldset>
+    <p class="small muted" id="facet-note" hidden>בשאלה חופשית מוצגים המסמכים הקרובים ביותר לשאלה. כל בחירה מחפשת אותם מחדש בתוך מה שנבחר. לכן המספר ליד כל אפשרות הוא מה שיוצג אחרי הבחירה, והמספרים לא מסתכמים לסך הכול.</p>
     <fieldset><legend>סוג מסמך</legend><div id="f-src" class="facet"></div></fieldset>
     <fieldset><legend>סוגיה</legend><div id="f-issue" class="facet scroll"></div></fieldset>
     <fieldset><legend>תוצאה</legend><div id="f-outcome" class="facet"></div></fieldset>
@@ -467,6 +512,18 @@
     <div class="drawer-foot"><button class="btn primary" type="button" data-close-drawer id="show-results">הצגת התוצאות</button><button class="btn" type="button" id="clear">ניקוי הכול</button></div>
   </div>
 </div>
+
+<!-- MY SEARCHES -->
+<dialog id="mine" class="guide mine" aria-labelledby="mine-title">
+  <div class="guide-in">
+    <div class="doc-head"><h2 id="mine-title" tabindex="-1">החיפושים שלי</h2><button class="x" type="button" data-close-mine aria-label="סגירה">✕</button></div>
+    <div class="guide-body">
+      <section><h3>שמורים</h3><ol id="mine-saved" class="mine-list"></ol></section>
+      <section id="mine-recent-box" hidden><h3>אחרונים</h3><ol id="mine-recent" class="mine-list"></ol></section>
+      <p class="small muted">הרשימה נשמרת בדפדפן הזה בלבד, ולא נשלחת לשום מקום. החיפושים האחרונים נמחקים כשסוגרים את הלשונית. כדי לפתוח חיפוש במכשיר אחר, העתיקו את הקישור שלו.</p>
+    </div>
+  </div>
+</dialog>
 
 <!-- SEARCH GUIDE -->
 <dialog id="guide" class="guide" aria-labelledby="guide-title">
@@ -549,7 +606,7 @@
       <div class="doc-main">
         <div id="doc-summary" class="summary"></div>
         <div class="findbar" role="search">
-          <input type="search" id="find-in" placeholder="חיפוש בתוך המסמך" aria-label="חיפוש בתוך המסמך">
+          <input type="search" id="find-in" placeholder="חיפוש במסמך" aria-label="חיפוש בתוך המסמך">
           <span id="find-count" class="num" aria-live="polite"></span>
           <button type="button" id="find-prev" aria-label="ההופעה הקודמת">▲</button>
           <button type="button" id="find-next" aria-label="ההופעה הבאה">▼</button>
@@ -578,6 +635,6 @@
     </div>
   </div>
 </footer>
-<script type="module" src="js/main.js?v=7"></script>
+<script type="module" src="js/main.js?v=8"></script>
 </body>
 </html>

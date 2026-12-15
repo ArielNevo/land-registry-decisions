@@ -3,7 +3,7 @@
       an answer is shown only when the visitor picks its question, or typed one of its wordings.
    2. Independently, sections are ranked by words (BM25, all inflections) and by meaning (vectors of their text and of their plain-language gist).
    3. A question about several things is split: every part, and every party / action / document it names, must be covered by some section. */
-import {tokenize} from "./engine.js?v=7";
+import {tokenize} from "./engine.js?v=8";
 
 const DIM = 384;
 const rx = s => new RegExp(`(?:^|[^א-ת])(?:[והבלמשכ]{0,3})(?:${s})`);
