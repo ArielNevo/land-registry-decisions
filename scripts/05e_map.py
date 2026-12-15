@@ -105,9 +105,24 @@ def main():
         st = re.sub(r"\s+", " ", str(M.get(d["id"], {}).get("street") or "")).strip(" 0")
         pts[d["id"]] = [round(place[0], 5) if place else None, round(place[1], 5) if place else None, place[2] if place else "", r[0] if r else 0, (r[1] or 0) if r else 0] + ([st] if st else [])
     print(dict(stat)); print("city differs:", len(far), far[:15])
+    # the town of every point, for the insights of the map: the block's town when the block is known (one spelling for all),
+    # otherwise the town that the ruling names
+    key = lambda t: re.sub(r"[^א-ת]", "", t or "").replace("יי", "י").replace("וו", "ו")
+    loc = json.loads((topo / "static/data/gush-index.json").read_text("utf-8"))["loc"]; canon = {key(t): t for t in loc}
+    towns, tw = [], {}
+    for d in D:
+        v = pts.get(d["id"])
+        if not v or v[0] is None: continue
+        t = loc[gi[v[3]][5]] if v[3] in gi and v[2] != "a" else canon.get(key(d.get("city")), d.get("city"))
+        if not t:
+            f = by_doc.get(d.get("url", "").split("/Tabu/")[-1]); t = f and canon.get(key(f["properties"].get("city")), f["properties"].get("city"))
+        if not t: continue
+        if t not in towns: towns.append(t)
+        tw[d["id"]] = towns.index(t)
+    print("towns", len(towns), "points with a town", len(tw))
     used = {f"{v[3]}/{v[4]}" for v in pts.values() if v[2] in ("p", "t")}
     def rnd(c): return [round(c[0], 5), round(c[1], 5)] if isinstance(c[0], (int, float)) else [rnd(x) for x in c]
-    out = {"v": 1, "pts": pts, "shapes": {k: {"type": g["type"], "coordinates": rnd(g["coordinates"])} for k, g in shapes.items() if k in used}}
+    out = {"v": 1, "pts": pts, "towns": towns, "tw": tw, "shapes": {k: {"type": g["type"], "coordinates": rnd(g["coordinates"])} for k, g in shapes.items() if k in used}}
     f = ROOT / "docs/data/map.json"; f.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), "utf-8")
     q = ROOT / "docs/data/quality.json"; Q = json.loads(q.read_text("utf-8")); Q["map"] = {k: stat[k] for k in ("p", "t", "a", "g", "none")}      # for the quality page
     q.write_text(json.dumps(Q, ensure_ascii=False, indent=1), "utf-8")
