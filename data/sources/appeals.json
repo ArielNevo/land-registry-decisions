@@ -4833,5 +4833,23 @@
 "i": 3,
 "Data": {},
 "UrlName": "72-2021"
+},
+{
+"skip": 0,
+"i": 0,
+"Data": {
+"date": "2026-12-13T22:00:00Z",
+"file": [
+{
+"FileName": "appeals_307-2025.pdf",
+"FileMime": "application/pdf",
+"Extension": "pdf",
+"DisplayName": "לעיון בהחלטה"
+}
+],
+"number": "307-2025 עו\"ד אביעד אמרוסי",
+"sub": "זיהוי"
+},
+"UrlName": "307-2025"
 }
 ]

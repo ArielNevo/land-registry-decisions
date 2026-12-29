@@ -18,7 +18,10 @@ BOILER = re.compile("|".join([
 CONTACT_LINE = re.compile(r"(?:טל(?:פון)?['׳]?\s*[:.]|טלפקס|פקס(?:ימיליה)?['׳]?\s*[:.]?|דוא[\"״]?ל\s*[:.]|דואר אלקטרוני|נייד\s*[:.]|e-?mail)", re.I)
 PHONE = re.compile(r"(?<!\d)0(?:5\d|7\d|[23489])[-\s]?\d{3}[-\s]?\d{4}(?!\d)")
 EMAIL = re.compile(r"[\w.+-]+\s?@\s?[\w.-]+", re.A)
-IDNUM = re.compile(r"((?:ת\.?\s?ז\.?|תעודת זהות|ת[\"״]ז|מספר זהות|זהות)\s*(?:מס['׳.]?|מספר)?\s*:?\s*)\d[\d\-]{6,9}")
+IDNUM = re.compile(r"((?:ת\s?\.?\s?ז\s?\.?|(?<![A-Za-z])[XYZ](?=\s\d{7,9}(?!\d))|תעודת זהות|ת[\"״]ז|(?:ה)?מספר (?:ה)?זהות|זהות)\s*(?:מס['׳.]?|מספר)?\s*:?\s*)\d[\d\-]{6,9}")
+
+
+ID_LATER = re.compile(r"((?:מספר (?:ה)?זהות|תעודת (?:ה)?זהות|ת\s?\.\s?ז\s?\.?|ת\"ז)[^\d\n]{0,60})(\d{8,9})(?!\d)")     # "מספר הזהות אשר נרשם … 012345678"
 
 
 def _margin_numbers(texts):
@@ -64,13 +67,32 @@ def fix_numbering(text):
     nums = re.findall(r"(?m)^(\d{2})\s*[.)]", text)
     mirrored = sum(int(a[::-1]) + 1 == int(b[::-1]) for a, b in zip(nums, nums[1:]))
     straight = sum(int(a) + 1 == int(b) for a, b in zip(nums, nums[1:]))
-    return re.sub(r"(?m)^(\d)(\d)(?=\s*[.)])", r"\2\1", text) if mirrored > straight and mirrored >= 2 else text
+    return re.sub(r"(?m)^(\d)(\d)(?=[^\S\n]*[.)][^\S\n]*\S)", r"\2\1", text) if mirrored > straight and mirrored >= 2 else text
 
 
 def scrub(text):
     text = IDNUM.sub(lambda m: m.group(1) + "[הוסר]", text)
+    text = ID_LATER.sub(lambda m: m[1] + "[הוסר]" if valid_id(m[2]) and not re.search("ע\"ר|ח\"פ|עמות|חברה", m[1]) else m[0], text)
     text = PHONE.sub("[הוסר]", text)
     return EMAIL.sub("[הוסר]", text)
+
+
+def valid_id(n):
+    """the check digit of an Israeli ID number"""
+    return sum(sum(divmod(int(c) * (1 + i % 2), 10)) for i, c in enumerate(n.zfill(9))) % 10 == 0
+
+
+PARTY_ID = re.compile(r"(?m)^([^\d\n]*(?:\d{1,2}\s*[.)]?\s*)?[א-ת][א-ת \"'\-]+ )(\d{8,9})(?=\s*(?:\(|\)|$))")
+# "<name>, אחר 01234567": the court system's label for an identity number that is not a regular one (a passport, a short number)
+PARTY_OTHER = re.compile(r"(,\s*(?:אחר|בעל דין|דרכון)\s*:?\s*)[A-Z]{0,2}\d{5,10}(?!\d)")
+HEAD = 6000                                        # some headings list dozens of parties
+
+
+def hide_party_ids(text):
+    """"2. <name> 012345678" among the parties at the top: an ID number without the words ת.ז. beside it"""
+    top, rest = text[:HEAD], text[HEAD:]
+    top = PARTY_ID.sub(lambda m: m[0] if re.search("בע\"?מ|ח\"פ|חברה|חברת|עמות|מספר|מס'", m[1]) or not valid_id(m[2]) else m[1] + "[הוסר]", top)
+    return PARTY_OTHER.sub(lambda m: m[1] + "[הוסר]", top) + rest
 
 
 def reflow(lines):
@@ -111,6 +133,7 @@ def pdf_clean(path, vocab=None):
             alt, alt_table = pdftext.resolve(pdftext.pdf_lines(path, un2)[0], vocab, {chr(0xE000 + n): ch for (_, ch), n in un2.ids.items()})
             if final(alt) > 1.2 * final(pages): pages, table = alt, alt_table
     text, head, info = clean_pages([[t for _, _, t in pg] for pg in pages], n)
+    text = hide_party_ids(text)
     if un.ids:
         info["unmapped"] = len(un.ids)
         info["restored"] = "".join(sorted(v for v in table.values() if v))

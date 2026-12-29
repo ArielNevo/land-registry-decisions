@@ -2,9 +2,9 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self' blob: data: https://tiles.openfreemap.org; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self' blob: data: https://tiles.openfreemap.org https://tabu-counter.ai-storytelling.workers.dev/n; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script src="js/release.js?v=10"></script>
+<script src="js/release.js?v=11"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>שאלו את הטאבו · פסקי דין, עררים, נהלים וחוקי מקרקעין</title>
 <meta name="description" content="מאגר פתוח של פסקי הדין של המפקחים על רישום מקרקעין, החלטות בעררים, נהלי הרישום וחוקי המקרקעין. חיפוש בשפה חופשית שרץ בדפדפן, סינון, מפות ותובנות. פרויקט של יחידת ה־CDO במשרד המשפטים.">
@@ -21,7 +21,7 @@
 <link rel="icon" href="media/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/frank-hebrew.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
@@ -36,11 +36,7 @@
       <button type="button" data-view="search" class="on">חיפוש</button>
       <button type="button" data-view="procedures">נהלים</button>
       <button type="button" data-view="map">על המפה</button>
-      <button type="button" data-view="insights">מפות ותובנות</button>
-      <button type="button" data-view="topics">נושאים</button>
-      <button type="button" data-view="authority">על הרשות</button>
-      <button type="button" data-view="about">אודות</button>
-      <button type="button" data-view="quality">איכות הנתונים</button>
+      <button type="button" data-view="insights">נתונים ורקע</button>
     </nav>
     <a class="cobrand" href="#" data-view="about" aria-label="פרויקט של יחידת ה־CDO, משרד המשפטים">
       <span>פרויקט של<br><b>יחידת ה־CDO</b></span>
@@ -48,6 +44,15 @@
     </a>
   </div>
 </header>
+<div class="subbar" id="subbar" hidden>
+  <nav class="wrap" aria-label="נתונים ורקע">
+    <a href="#view=insights" data-view="insights">מפות ותובנות</a>
+    <a href="#view=topics" data-view="topics">נושאים</a>
+    <a href="#view=authority" data-view="authority">על הרשות</a>
+    <a href="#view=about" data-view="about">אודות</a>
+    <a href="#view=quality" data-view="quality">איכות הנתונים</a>
+  </nav>
+</div>
 
 <main id="main">
 <!-- ======================= SEARCH ======================= -->
@@ -83,6 +88,10 @@
   </div>
 
   <div class="wrap">
+    <section class="situ" id="situ" aria-labelledby="situ-t">
+      <h2 id="situ-t">מה קרה אצלכם?</h2>
+      <div class="pa-cards" id="situ-cards"></div>
+    </section>
     <aside class="dyk" aria-label="הידעת?">
       <div class="dyk-card">
         <div class="dyk-tag">הידעת?</div>
@@ -150,21 +159,32 @@
   </div>
 </section>
 
+<!-- ======================= PATHS BY SITUATION ======================= -->
+<section id="view-paths" class="view" hidden>
+  <div class="wrap pa-wrap">
+    <div class="sec-head"><h1 id="pa-title">מה קרה אצלכם?</h1><p id="pa-sub"></p></div>
+    <div id="pa-page"></div>
+    <h2 class="pa-h" id="pa-more" hidden>מצבים אחרים</h2>
+    <div class="pa-cards" id="pa-cards"></div>
+  </div>
+</section>
+
 <!-- ======================= MAP ======================= -->
 <section id="view-map" class="view" hidden>
   <div class="wrap">
     <div class="sec-head"><h1>מה נפסק ברחוב שלכם</h1>
-      <p>כל נקודה היא מקום שעליו נתנו המפקחים על רישום מקרקעין פסק דין. לוחצים על נקודה כדי לקרוא על מה היה הסכסוך ואיך הוא נגמר. החיפוש והסינון הנוכחיים חלים גם כאן.</p></div>
+      <p>כל נקודה היא מקום שניתן עליו פסק דין. לוחצים עליה וקוראים מה היה הסכסוך ואיך הוא נגמר.<span class="wide"> החיפוש והסינון הנוכחיים חלים גם כאן.</span></p></div>
     <form id="mform" class="mp-bar" autocomplete="off" role="search">
       <label for="mq" class="sr">יישוב, רחוב, או גוש וחלקה</label>
       <input id="mq" type="search" placeholder="יישוב, רחוב, או גוש וחלקה" enterkeyhint="search">
-      <button class="btn primary" type="submit">חיפוש במפה</button>
+      <button class="btn primary" type="submit">חיפוש<span class="wide"> במפה</span></button>
       <button class="btn" type="button" id="mp-near">סביבי</button>
       <button class="btn" type="button" id="mp-home">כל הארץ</button>
+      <button class="btn" type="button" id="mp-opts" aria-expanded="false" aria-controls="mp-tools">תצוגת המפה</button>
     </form>
     <p id="mp-scope" class="mp-scope"></p>
     <p id="mp-note" class="mp-note" role="status"></p>
-    <div class="mp-tools">
+    <div class="mp-tools" id="mp-tools">
       <div class="mp-seg" role="radiogroup" aria-label="צבע הנקודות לפי"><span aria-hidden="true">צבע לפי</span>
         <button type="button" role="radio" data-mpmode="out" aria-checked="true" class="on">תוצאה</button><button type="button" role="radio" data-mpmode="year" aria-checked="false">שנה</button><button type="button" role="radio" data-mpmode="issue" aria-checked="false">נושא</button></div>
       <label class="sr" for="mp-issue">הנושא שמודגש במפה</label><select id="mp-issue" hidden></select>
@@ -437,8 +457,23 @@
       <img src="media/cdo-logo-sm.png" width="354" height="360" loading="lazy" alt="לוגו יחידת ה־CDO, משרד המשפטים: DATA. AI. IMPACT.">
       <div>
         <h3 aria-level="2">יחידת ה־CDO · משרד המשפטים</h3>
-        <p>יחידת ה־CDO, ראשי תיבות של <span lang="en" dir="ltr">Chief Data Officer</span>, אחראית במשרד המשפטים על תחום הנתונים והבינה המלאכותית. הנושאים המרכזיים שהיחידה מובילה הם ניהול מבוסס נתונים, מדידה, אנליטיקה מתקדמת ובינה מלאכותית. מטרתה המרכזית של יחידת ה־CDO היא לסייע בהגנה על הזכויות של אזרחי מדינת ישראל תוך שימוש בדאטה וב־AI, ובהתמקדות ביצירת אימפקט.</p>
+        <p>יחידת ה־CDO מובילה את תחומי הנתונים והבינה המלאכותית במשרד המשפטים, במטרה לרתום את כוחם להגנה על זכויות אזרחי מדינת ישראל ולשיפור השירות לציבור.</p>
+        <p>היחידה פועלת לקידום ניהול וקבלת החלטות מבוססי נתונים, מדידה והערכת אפקטיביות, אנליטיקה מתקדמת ויישומי בינה מלאכותית, תוך התמקדות ביצירת ערך ציבורי והשפעה ממשית ומדידה.</p>
+        <p>תפיסת הפעולה מבוססת <span lang="en" dir="ltr">Human-Centered Intelligence</span>: מנתונים לתובנות, מתובנות להחלטות, ומהחלטות להשפעה.</p>
       </div>
+    </div>
+    <h4 aria-level="3" class="proj-t">עוד פרויקטים שמנגישים מידע לציבור</h4>
+    <p class="small muted">כולם פיילוטים פתוחים של היחידה, שנבנו מפרסומים פומביים. הם אינם אתרים רשמיים.</p>
+    <ul class="proj">
+      <li><a href="https://arielnevo.github.io/freedom-of-information-360/" target="_blank" rel="noopener"><b>חופש המידע 360</b><span>כמה בקשות מידע הוגשו לכל רשות, כמה נענו בזמן וכמה נדחו, עם השוואה ומפה.</span></a></li>
+      <li><a href="https://arielnevo.github.io/justice-atlas-public/" target="_blank" rel="noopener"><b>משרד המשפטים בנתונים</b><span>מה המשרד עושה, ממי הוא בנוי וכמה הוא מטפל בכל שנה, עם מקור ליד כל מספר.</span></a></li>
+      <li><a href="https://arielnevo.github.io/legal-counsel-legislation/" target="_blank" rel="noopener"><b>ייעוץ וחקיקה</b><span>הנחיות, תזכירים, עמדות בבתי המשפט ומבחני תמיכה, בחיפוש אחד.</span></a></li>
+      <li><a href="https://arielnevo.github.io/government-appraiser-decisions/" target="_blank" rel="noopener"><b>מאגר השמאי הממשלתי</b><span>הכרעות, מקדמים, קווים מנחים וסקרים של השמאי הממשלתי, עם חיפוש ומפה.</span></a></li>
+      <li><a href="https://arielnevo.github.io/judges-ombudsman-decisions/" target="_blank" rel="noopener"><b>שאלו את הנציבות</b><span>החלטות, חוות דעת ודוחות שנתיים של נציבות תלונות הציבור על שופטים.</span></a></li>
+    </ul>
+    <div class="contact">
+      <div><h4 aria-level="3">יש לכם רעיון, שאלה או נתון שכדאי להנגיש?</h4><p>אפשר לפנות למנהל היחידה, ד״ר אריאל נבו. שאלות על תיק או על בקשה לרישום מופנות לרשות עצמה, במוקד 8653*.</p></div>
+      <a class="btn primary" href="mailto:ArielNev@justice.gov.il"><span dir="ltr">ArielNev@justice.gov.il</span></a>
     </div>
 
     <h3 aria-level="2">מה יש כאן שאין באתר הרשמי</h3>
@@ -459,6 +494,11 @@
       <li><b>נהלים.</b> בלשונית <a href="#view=procedures" data-view="procedures">נהלים</a> זה אחרת: שם יש תשובות שמודל שפה ניסח מראש, אחרי קריאה של כל סעיפי הנהלים וההוראות שפורסמו אחריהם. כל שלב בתשובה נשען על ציטוט, וכל תשובה נבדקה בקריאה נפרדת שניסתה להפריך אותה. בשאלה עם כמה נסיבות מוצגים גם הכללים שחלים על כל אחת מהן, עם ציטוט. גם הבדיקה נעשתה בידי מודל שפה, ולא בידי עובדי הרשות.</li>
       <li><b>לצוותי פיתוח.</b> בקוד יש גם חיפוש <span lang="en" dir="ltr">RAG</span> ו־<span lang="en" dir="ltr">GraphRAG</span> מקומי ושרת <span lang="en" dir="ltr">MCP</span>, לחיבור למודלי שפה גדולים.</li>
     </ul>
+    <p>הפרויקט נבנה בסיוע מודלי שפה מתקדמים, ולכן מוצע לתקף כל נתון במסמך המקורי.</p>
+
+    <h3 aria-level="2" id="privacy">פרטיות</h3>
+    <p>השאלות שלכם והחיפושים ששמרתם נשארים בדפדפן. האתר סופר שימוש במספרים כוללים בלבד: כמה ביקורים וחיפושים היו ביום וכמה זמן נמשך ביקור. אין עוגיות.</p>
+    <details class="how"><summary>איך סופרים בלי לזהות</summary><p>הדפדפן שולח רק שמות של פעולות ומספרים, למשל "חיפוש: 3", אם הכניסה מטלפון או ממחשב, ומאיזה אתר הגעתם. השאלות ושמות המסמכים לא נשלחים לספירה. כדי לא לספור אותו מכשיר פעמיים, הדפדפן שלכם זוכר את היום של הביקור האחרון. אצלנו נשמרים רק סיכומים יומיים, בלי כתובת רשת ובלי קוד מזהה. מי שהפעיל בדפדפן בקשה שלא יעקבו אחריו לא נספר.</p><p>כמו בכל אתר, השרתים שמהם נטענים הדפים רואים בקשות לקבצים: GitHub, שמאחסן את האתר והמסמכים, ו־OpenFreeMap, ששולח את רקע המפה.</p></details>
 
     <h3 aria-level="2">הבית החדש של משרד המשפטים</h3>
     <div class="gallery reveal">
@@ -474,7 +514,7 @@
     <div class="org person reveal">
       <div class="logo-anim" id="an-logo" role="img" aria-label="לוגו Ariel Nevo: Data, Insight, Decision, Impact"></div>
       <div>
-        <p class="credit">הפרויקט פותח והובל על ידי יחידת ה־CDO, ברוח הגישה <span lang="en" dir="ltr">human-centered intelligence</span>: מנתונים לתובנה, מתובנה להחלטה ומהחלטה להשפעה.</p>
+        <p class="credit">הפרויקט פותח והובל על ידי יחידת ה־CDO, לפי תפיסת <span lang="en" dir="ltr">Human-Centered Intelligence</span>: מנתונים לתובנות, מתובנות להחלטות, ומהחלטות להשפעה.</p>
       </div>
     </div>
     <p class="small muted" style="margin-top:20px">קוד המקור והנתונים נמצאים ב־<a href="https://github.com/ArielNevo/land-registry-decisions" target="_blank" rel="noopener">GitHub</a>. גושים, חלקות ורשויות מקומיות במפה: <a href="https://www.govmap.gov.il" target="_blank" rel="noopener">המרכז למיפוי ישראל</a>. כתובות ומפת הרקע: OpenStreetMap ו־OpenFreeMap. המאגר אינו מחליף את פרסומי הרשות.</p>
@@ -634,19 +674,21 @@
   <div class="foot-in">
     <div>
       <b class="display" style="font-size:1.3rem;color:#fff">שאלו את הטאבו</b>
-      <p>מאגר לא רשמי, על בסיס הפרסומים של הרשות לרישום והסדר זכויות מקרקעין באתר gov.il. הנוסח המחייב הוא המסמך המקורי.</p>
+      <p>מאגר לא רשמי, על בסיס הפרסומים של הרשות לרישום והסדר זכויות מקרקעין באתר gov.il. הנוסח המחייב הוא המסמך המקורי. המאגר אינו ייעוץ משפטי.</p>
     </div>
     <div>
       <img src="media/cdo-logo-sm.png" width="354" height="360" loading="lazy" alt="יחידת ה־CDO, משרד המשפטים">
-      <small>פיילוט של יחידת ה־CDO, משרד המשפטים</small>
+      <small>הפרויקט פותח והובל על ידי יחידת ה־CDO, לפי תפיסת <span lang="en" dir="ltr">Human-Centered Intelligence</span>: מנתונים לתובנות, מתובנות להחלטות, ומהחלטות להשפעה.</small>
     </div>
     <div class="foot-links">
+      <a href="#view=paths" data-view="paths">מה קרה אצלכם?</a>
+      <a href="#view=about" data-view="about">על המאגר ופרטיות</a>
       <a href="https://github.com/ArielNevo/land-registry-decisions" target="_blank" rel="noopener">קוד המקור והנתונים</a>
       <a href="data/decisions.csv" download>כל הרשומות ב־CSV</a>
       <a href="accessibility.html">הצהרת נגישות</a>
     </div>
   </div>
 </footer>
-<script type="module" src="js/main.js?v=10"></script>
+<script type="module" src="js/main.js?v=11"></script>
 </body>
 </html>

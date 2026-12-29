@@ -62680,5 +62680,259 @@
 "DescriptionHtmlString": "תקנון מוסכם,התקנת מעלית,התקנת דוד שמש"
 }
 }
+},
+{
+"skip": 0,
+"i": 0,
+"Data": {
+"FolderNum": "6/683/2023",
+"Office": "פתח תקווה",
+"Supervisor": "מאיר פורת",
+"Block": 6712,
+"Plot": 628,
+"Municipality": "פתח תקווה",
+"Street": "האחים יטקובסקי",
+"House": "36",
+"Prosecuters": "גרינבלט נעמי",
+"Defendants": "לוי מנשה",
+"Representatives": "",
+"PsakDinType": "פסק דין",
+"PsakDinDate": "2026-12-22T00:00:00+02:00",
+"Document": [
+{
+"FileName": "https://free-justice.openapi.gov.il/free/moj/portal/rest/searchpredefinedapi/v1/SearchPredefinedApi/Documents/Tabu/PBeqc2BmgBd6uVa+cZKL5qukzE9SlfP+jGj8FeReyo8=",
+"DisplayName": "6-683-2023",
+"Extension": "pdf"
+},
+{
+"FileName": "https://free-justice.openapi.gov.il/free/moj/portal/rest/searchpredefinedapi/v1/SearchPredefinedApi/Documents/TabuSrc/PBeqc2BmgBd6uVa+cZKL5qukzE9SlfP+jGj8FeReyo8=",
+"DisplayName": "6-683-2023",
+"Extension": "docx"
+}
+],
+"DocSummary": {
+"DescriptionHtmlString": "סכסוך שכנים על רקע קירוי מרפסת - זוהי, בקליפת אגוז, המחלוקת המונחת לפתחי. במוקד הדיון ניצבות שתי מרפסות בבית משותף בפתח תקווה: מרפסתו של הנתבע בקומה השביעית, שמעליה הותקן קירוי על גבי קורות בטון, ומרפסתה של התובעת בקומה השמינית, אשר אותו קירוי נשקף כיום לעברה.\r\nומכאן לשאלה העומדת להכרעה: האם מדובר במימוש לגיטימי של קניינו, או לכל הפחות בשימוש סביר ברכוש המשותף, או שמא בהפרה של התקנון, המצוי והמוסכם, המצדיקה את הסרת הקירוי?"
+}
+}
+},
+{
+"skip": 0,
+"i": 0,
+"Data": {
+"FolderNum": "7/309/2026",
+"Office": "נתניה",
+"Supervisor": "ארז שטיינברג",
+"Block": 6422,
+"Plot": 220,
+"Municipality": "הרצליה",
+"Street": "גדעון האוזנר",
+"House": "4",
+"Prosecuters": "ליאור אבוט ואח'",
+"Defendants": "אביגור אדי ואח'",
+"Representatives": "עו\"ד פרידלנדר אלעד; עו\"ד כנפי נמרוד; עו\"ד סמורזיק הילה; עו\"ד בלכר רועי",
+"PsakDinType": "החלטה",
+"PsakDinDate": "2026-12-16T00:00:00+02:00",
+"Document": [
+{
+"FileName": "https://free-justice.openapi.gov.il/free/moj/portal/rest/searchpredefinedapi/v1/SearchPredefinedApi/Documents/Tabu/PBeqc2BmgBd6uVa+cZKL5mI5xMZmTplcOdC9Cy1A7Hg=",
+"DisplayName": "7-309-2026",
+"Extension": "pdf"
+},
+{
+"FileName": "https://free-justice.openapi.gov.il/free/moj/portal/rest/searchpredefinedapi/v1/SearchPredefinedApi/Documents/TabuSrc/PBeqc2BmgBd6uVa+cZKL5mI5xMZmTplcOdC9Cy1A7Hg=",
+"DisplayName": "7-309-2026",
+"Extension": "docx"
+}
+],
+"DocSummary": {
+"DescriptionHtmlString": "בקשה למתן צו מניעה זמני, האוסר על המשיבים ועל מי מטעמם, לרשום תקנון בית משותף הכולל הוראה המחייבת את כלל בעלי הדירות לשאת בהוצאות אחזקת מכפילי חניה המוצמדים לדירות מסוימות."
+}
+}
+},
+{
+"skip": 0,
+"i": 0,
+"Data": {
+"FolderNum": "5/1270/2025",
+"Office": "תל אביב",
+"Supervisor": "אושרת ארפי מוראי",
+"Block": 100422,
+"Plot": 22,
+"Municipality": "עין בוקק",
+"Street": "",
+"House": "",
+"Prosecuters": "רז די אס מינרל בע\"מ",
+"Defendants": "סופר מול מיקס מרקט בע\"מ",
+"Representatives": "עו\"ד עידן עדני אמיר",
+"PsakDinType": "החלטה",
+"PsakDinDate": "2026-11-26T00:00:00+02:00",
+"Document": [
+{
+"FileName": "https://free-justice.openapi.gov.il/free/moj/portal/rest/searchpredefinedapi/v1/SearchPredefinedApi/Documents/Tabu/PBeqc2BmgBd6uVa+cZKL5jRmtF7cVY7Pq76E0kCKZb8=",
+"DisplayName": "5-1270-2025",
+"Extension": "pdf"
+},
+{
+"FileName": "https://free-justice.openapi.gov.il/free/moj/portal/rest/searchpredefinedapi/v1/SearchPredefinedApi/Documents/TabuSrc/PBeqc2BmgBd6uVa+cZKL5jRmtF7cVY7Pq76E0kCKZb8=",
+"DisplayName": "5-1270-2025",
+"Extension": "docx"
+}
+]
+}
+},
+{
+"skip": 0,
+"i": 0,
+"Data": {
+"FolderNum": "5/214/2021",
+"Office": "תל אביב",
+"Supervisor": "אושרת ארפי מוראי",
+"Block": 7016,
+"Plot": 45,
+"Municipality": "תל אביב - יפו",
+"Street": "דרך שלמה",
+"House": "7",
+"Prosecuters": "ישראלי חנה",
+"Defendants": "לחוביץ מרים; לוי פליקס אשר; כהן מיקס; גלבהואר מרדכי; גלבהואר יעקב; גלבהואר בנימין; הבלר דב; מכטינגר משה",
+"Representatives": "",
+"PsakDinType": "פסק דין",
+"PsakDinDate": "2026-11-08T00:00:00+02:00",
+"Document": [
+{
+"FileName": "https://free-justice.openapi.gov.il/free/moj/portal/rest/searchpredefinedapi/v1/SearchPredefinedApi/Documents/Tabu/PBeqc2BmgBd6uVa+cZKL5p1+3cmikHAcnn1fqv6hyM0=",
+"DisplayName": "5-214-2021",
+"Extension": "pdf"
+},
+{
+"FileName": "https://free-justice.openapi.gov.il/free/moj/portal/rest/searchpredefinedapi/v1/SearchPredefinedApi/Documents/TabuSrc/PBeqc2BmgBd6uVa+cZKL5p1+3cmikHAcnn1fqv6hyM0=",
+"DisplayName": "5-214-2021",
+"Extension": "docx"
+}
+]
+}
+},
+{
+"skip": 0,
+"i": 0,
+"Data": {
+"FolderNum": "5/1358/2026",
+"Office": "תל אביב",
+"Supervisor": "אושרת ארפי מוראי",
+"Block": 7221,
+"Plot": 20,
+"Municipality": "תל אביב - יפו",
+"Street": "לוי אשכול",
+"House": "50",
+"Prosecuters": "נציגות הבית המשותף ברחוב לוי אשכול, 50 תל אביב יפו",
+"Defendants": "עזאטולמלק מונטחאב; סלע אבי; כהן רוני",
+"Representatives": "",
+"PsakDinType": "החלטה",
+"PsakDinDate": "2026-11-02T00:00:00+02:00",
+"Document": [
+{
+"FileName": "https://free-justice.openapi.gov.il/free/moj/portal/rest/searchpredefinedapi/v1/SearchPredefinedApi/Documents/Tabu/PBeqc2BmgBd6uVa+cZKL5igeL~qE1aRPIOq1drodMf4=",
+"DisplayName": "5-1358-2026",
+"Extension": "pdf"
+},
+{
+"FileName": "https://free-justice.openapi.gov.il/free/moj/portal/rest/searchpredefinedapi/v1/SearchPredefinedApi/Documents/TabuSrc/PBeqc2BmgBd6uVa+cZKL5igeL~qE1aRPIOq1drodMf4=",
+"DisplayName": "5-1358-2026",
+"Extension": "docx"
+}
+]
+}
+},
+{
+"skip": 0,
+"i": 0,
+"Data": {
+"FolderNum": "5/1170/2026",
+"Office": "תל אביב",
+"Supervisor": "אושרת ארפי מוראי",
+"Block": 7434,
+"Plot": 7,
+"Municipality": "תל אביב - יפו",
+"Street": "המגיד",
+"House": "10",
+"Prosecuters": "אלקבץ יצחק",
+"Defendants": "זילבר יוסף מרדכי",
+"Representatives": "",
+"PsakDinType": "החלטה",
+"PsakDinDate": "2026-09-22T00:00:00+03:00",
+"Document": [
+{
+"FileName": "https://free-justice.openapi.gov.il/free/moj/portal/rest/searchpredefinedapi/v1/SearchPredefinedApi/Documents/Tabu/PBeqc2BmgBd6uVa+cZKL5vHv0g57lYLVOTCoSlgRD9Y=",
+"DisplayName": "5-1170-2026",
+"Extension": "pdf"
+},
+{
+"FileName": "https://free-justice.openapi.gov.il/free/moj/portal/rest/searchpredefinedapi/v1/SearchPredefinedApi/Documents/TabuSrc/PBeqc2BmgBd6uVa+cZKL5vHv0g57lYLVOTCoSlgRD9Y=",
+"DisplayName": "5-1170-2026",
+"Extension": "docx"
+}
+]
+}
+},
+{
+"skip": 0,
+"i": 0,
+"Data": {
+"FolderNum": "5/674/2024",
+"Office": "תל אביב",
+"Supervisor": "אושרת ארפי מוראי",
+"Block": 6954,
+"Plot": 93,
+"Municipality": "תל אביב - יפו",
+"Street": "בן גוריון",
+"House": "49",
+"Prosecuters": "נציגות הבית המשותף ב רחוב בן גוריון ,49 תל אביב",
+"Defendants": "ברבי מאי",
+"Representatives": "עו\"ד שוב שמואל; עו\"ד בדש עומרי",
+"PsakDinType": "פסק דין",
+"PsakDinDate": "2026-08-20T00:00:00+03:00",
+"Document": [
+{
+"FileName": "https://free-justice.openapi.gov.il/free/moj/portal/rest/searchpredefinedapi/v1/SearchPredefinedApi/Documents/Tabu/PBeqc2BmgBd6uVa+cZKL5j~TK~UUe6WD1yA1r2ak0Wo=",
+"DisplayName": "5-674-2024",
+"Extension": "pdf"
+},
+{
+"FileName": "https://free-justice.openapi.gov.il/free/moj/portal/rest/searchpredefinedapi/v1/SearchPredefinedApi/Documents/TabuSrc/PBeqc2BmgBd6uVa+cZKL5j~TK~UUe6WD1yA1r2ak0Wo=",
+"DisplayName": "5-674-2024",
+"Extension": "docx"
+}
+]
+}
+},
+{
+"skip": 0,
+"i": 0,
+"Data": {
+"FolderNum": "5/1005/2026",
+"Office": "תל אביב",
+"Supervisor": "אושרת ארפי מוראי",
+"Block": 7037,
+"Plot": 4,
+"Municipality": "תל אביב - יפו",
+"Street": "העליה",
+"House": "1,2,3",
+"Prosecuters": "תור רבקה",
+"Defendants": "דניאל קאופמן; ברנרד שוואק; נציגות הבית המשותף ברחוב העליה השניה 1 , 3 ו - 5 וברחוב נתיב המזלות 2 תל אביב יפו",
+"Representatives": "",
+"PsakDinType": "החלטה",
+"PsakDinDate": "2026-08-18T00:00:00+03:00",
+"Document": [
+{
+"FileName": "https://free-justice.openapi.gov.il/free/moj/portal/rest/searchpredefinedapi/v1/SearchPredefinedApi/Documents/Tabu/PBeqc2BmgBd6uVa+cZKL5orJ9paJ~RCVG2cq4OZp1pk=",
+"DisplayName": "5-1005-2026",
+"Extension": "pdf"
+},
+{
+"FileName": "https://free-justice.openapi.gov.il/free/moj/portal/rest/searchpredefinedapi/v1/SearchPredefinedApi/Documents/TabuSrc/PBeqc2BmgBd6uVa+cZKL5orJ9paJ~RCVG2cq4OZp1pk=",
+"DisplayName": "5-1005-2026",
+"Extension": "docx"
+}
+]
+}
 }
 ]

@@ -1,8 +1,9 @@
 /* The rulings on a map: each ruling at the parcel it dealt with. Places, parcel outlines and the block index are files of this site
    (scripts/05e_map.py, from the Survey of Israel). Only the background map comes from another server, OpenFreeMap, and only after
    this tab opens. */
-import {OUT_COLOR, OUTCOMES} from "./charts.js?v=10";
-import {parseParcel} from "./parcel.js?v=10";
+import {count} from "./count.js?v=11";
+import {OUT_COLOR, OUTCOMES} from "./charts.js?v=11";
+import {parseParcel} from "./parcel.js?v=11";
 
 const $ = (s, el = document) => el.querySelector(s);
 const ISRAEL = [[34.2, 29.45], [35.9, 33.35]], EMPTY = {type: "FeatureCollection", features: []};
@@ -357,7 +358,7 @@ export function createMap(c) {          // c: {REL, D, byId, esc, nf, fmtDate, o
   }
 
   /* ---------- events ---------- */
-  $("#mform").addEventListener("submit", e => { e.preventDefault(); ready().then(() => go($("#mq").value)); });
+  $("#mform").addEventListener("submit", e => { e.preventDefault(); if ($("#mq").value.trim()) count("map"); ready().then(() => go($("#mq").value)); });
   $("#mp-near").onclick = () => ready().then(near);
   $("#mp-home").onclick = () => ready().then(() => { pick(null); say(""); map.fitBounds(ISRAEL, {padding: 10, animate: !c.reduce}); });
   $("#view-map").addEventListener("click", e => {

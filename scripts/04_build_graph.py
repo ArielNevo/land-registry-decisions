@@ -129,6 +129,11 @@ def curate(comms, knn):
             loose |= set().union(*same)
         else:
             comms.append(set().union(*same))
+    return place(comms, loose, knn)
+
+
+def place(comms, loose, knn):
+    """each loose decision goes to the topic of its neighbours"""
     of = {d: i for i, c in enumerate(comms) for d in c}
     while loose:
         votes = {}
@@ -187,8 +192,14 @@ def main():
     # Sharpen weights so Louvain separates topics rather than one giant blob.
     for a, b, e in knn.edges(data=True):
         e["w2"] = max(e["weight"] - 0.75, 0.001) ** 2
-    comms = nx.community.louvain_communities(knn, weight="w2", resolution=1.25, seed=42)
-    comms = sorted(curate(comms, knn), key=len, reverse=True)
+    # The grouping is unstable: a few corrected digits are enough to merge or split topics. --keep-topics keeps the groups of
+    # rag/communities.json, and only decisions that are new there are placed, with the topic of their neighbours.
+    if "--keep-topics" in sys.argv:
+        kept = [set(r["members"]) & set(ids) for r in json.load(open(os.path.join(RAG, "communities.json"), encoding="utf-8"))]
+        comms = place([c for c in kept if c], set(ids) - set().union(*kept), knn)
+    else:
+        comms = curate(nx.community.louvain_communities(knn, weight="w2", resolution=1.25, seed=42), knn)
+    comms = sorted(comms, key=len, reverse=True)
     comm_of = {d: ci for ci, c in enumerate(comms) for d in c}
 
     stemmer = Stemmer([r["title"] + " " + (r.get("text") or "") for r in rows])

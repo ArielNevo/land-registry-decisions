@@ -27,3 +27,9 @@ raw/
 # The texts themselves are in docs/data/t/, the metadata in docs/data/decisions.csv
 data/decisions.jsonl
 data/corpus.jsonl
+
+# the counter's live settings and working files (made by counter/deploy.sh)
+counter/wrangler.live.jsonc
+counter/.d1.json
+counter/.wrangler/
+usage.html

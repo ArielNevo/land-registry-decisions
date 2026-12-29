@@ -1,6 +1,7 @@
 /* Semantic search in the browser: a trimmed, int8 multilingual-e5-small stored in this repo (docs/models),
    run with transformers.js and onnxruntime-web (WASM), both served from this site (docs/vendor). No server, no API key. */
-const REL = "v=10";   // bump on each release (also in index.html and the import URLs)
+import {heavy} from "./heavy.js?v=11";
+const REL = "v=11";   // bump on each release (also in index.html and the import URLs)
 const LIB = new URL("../vendor/transformers/", import.meta.url).href;
 const MODEL = "e5-small-he", DIM = 384;
 
@@ -10,7 +11,7 @@ export class Semantic {
   /** passage table and 4-bit vectors, unpacked to one signed byte per dimension */
   async loadVectors() {
     if (this.P) return;
-    const get = f => fetch(`data/${f}?${REL}`).then(r => { if (!r.ok) throw new Error(f); return r.arrayBuffer(); });
+    const get = f => heavy("data/" + f);
     const [meta, i4, sc, mean] = await Promise.all(["passages.bin", "passages.i4", "passages.scale.f32", "passages.mean.f32"].map(get));
     const U = new Uint8Array(i4), V = new Int8Array(U.length * 2);
     for (let i = 0; i < U.length; i++) { V[2 * i] = (U[i] >> 4) - 8; V[2 * i + 1] = (U[i] & 15) - 8; }

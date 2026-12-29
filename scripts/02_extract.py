@@ -324,6 +324,10 @@ def main():
                     signed_at.setdefault((rec["office"], rec["case_no"], rec["source"], end), []).append((rec, s))
         if key and key in seen:
             keep = seen[key]
+            end = signed_on(rec["body"])                        # one text under two dates: gov.il's date that is nearer to the day of the ruling
+            if end and rec["date"] and keep["date"] and (keep["office"], keep["case_no"]) == (rec["office"], rec["case_no"]):
+                if abs((date.fromisoformat(rec["date"]) - end).days) < abs((date.fromisoformat(keep["date"]) - end).days):
+                    keep["date"] = rec["date"]
             keep.setdefault("aliases", []).append(rec["id"])
             if rec["id"] in manual:
                 manual.setdefault(keep["id"], manual[rec["id"]])

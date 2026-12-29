@@ -10,7 +10,7 @@ $PY scripts/02c_rules_laws.py
 $PY scripts/02d_reports.py
 $PY scripts/02e_corpus.py
 $GUARD --label "land registry: e5-large" -- "$HOME/AI-Studio/.venv/bin/python" scripts/03_build_rag.py
-$PY scripts/04_build_graph.py
+$PY scripts/04_build_graph.py --keep-topics   # without the flag the topics are formed anew: read them and update rag/topic_names.json
 $PY scripts/05a_official_stats.py
 $PY scripts/05_build_site_data.py
 $PY scripts/05b_build_index.py
@@ -20,7 +20,12 @@ $PY scripts/05c_procedures.py      # stops if a quote in data/proc/analysis no l
 $PY scripts/05d_rules.py           # the same check for the single rules
 $GUARD --label "land registry: procedure vectors" -- $PY scripts/06b_proc_vectors.py
 $PY scripts/05f_appeal_lines.py   # stops if a chosen sentence no longer stands in its decision
+$PY scripts/05g_paths.py          # stops if a quotation in data/paths.json no longer stands in its ruling
 $PY scripts/05e_map.py --fetch     # official blocks and parcels (GovMap), fetched once into raw/govmap/
+python3 scripts/hash_files.py      # content ids of the large files, so browsers keep the ones that did not change
 node tests/engine.test.mjs
+node tests/paths.test.mjs
+node tests/counter.test.mjs
+node tests/heavy.test.mjs
 if [ -f .cache/proc_near.vec ]; then node tests/proc_near.mjs; fi
 $PY tests/check_site.py

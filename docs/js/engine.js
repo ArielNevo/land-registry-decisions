@@ -3,7 +3,7 @@
    (דייר → הדיירים, לדיירת), "=word" for one exact form only; exact phrases, OR / NOT, wildcard, fuzzy.
    Every query term reports the forms it matched (hl.forms), so the UI can show them. */
 export const PREFIXES = ["וכש","וש","וה","וב","ול","ומ","וכ","שה","שב","של","שמ","מה","בה","לה","כש","כה","ו","ה","ב","ל","מ","ש","כ"];
-const STOP = new Set("של על את עם אל אם כי לא גם או אך רק זה זו זאת הוא היא הם הן כל כמו בין לפי אשר היה היתה יש אין כך כן עוד מה מי איך האם למה".split(" "));
+const STOP = new Set("של על את עם אל אם כי לא גם או אך רק זה זו זאת הוא היא הם הן כל כמו בין לפי אשר היה היתה יש אין כך כן עוד מה מי איך האם למה לי לנו לו שלי שלנו שלו שלה אני אנחנו אותי אותו אותה אבל כדי הזה הזאת".split(" "));
 const TOKEN_RE = /[א-תa-z0-9]+(?:["'][א-ת]+)?/g;
 export const LETTER = "[\\u05D0-\\u05EAa-zA-Z0-9]";
 const FIELD_W = [3.0, 1.6, 1.0];

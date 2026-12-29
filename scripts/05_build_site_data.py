@@ -39,6 +39,26 @@ def dump(name, obj, **kw):
     json.dump(obj, open(os.path.join(OUT, name), "w", encoding="utf-8"), ensure_ascii=False, **kw)
 
 
+CASE_ONLY = re.compile(r"^תיק \S+ · לשכת ")
+
+
+def subject(r, issues):
+    """A ruling published without the parties' names used to be listed as "תיק 7/337/2018 · לשכת נתניה". Its title is taken from the
+    authority's own summary (first sentence, cut at a word), or from its issues when there is no usable summary. The case number stays beside it."""
+    s = re.sub(r"\s+", " ", r["official_summary"] or "").strip(" .;,")
+    s = re.split(r"(?<=[א-ת\"')])[.;](?:\s|$)|\?(?=\s)", s)[0].strip(" ,") + ("?" if re.match(r"(?:האם|על מי|מי|מה|כיצד|מתי) ", s) else "") if s else ""
+    s = re.sub(r"\s*,\s*", ", ", s).replace("??", "?")
+    letters = re.sub(r"[^א-ת]", "", s)
+    names = r["decider"] and all(w in s for w in r["decider"].split())                  # "147/09 נתניה <supervisor>": a file name, not a summary
+    if len(letters) < 8 or names or re.match(r"(?:תיק|תביעה מס)\s*\d", s) or re.search(r"\(להלן", s[:110]) or re.search(r" (?:כנגד|נגד|של|על|את|עם)$", s):
+        s = " · ".join(issues[:2])
+    if len(s) > 110:
+        cut = s[:110]
+        k = max(cut.rfind(", "), cut.rfind(" - "))
+        s = cut[:k] if k > 55 else cut[:cut.rfind(" ")] + "…"
+    return s or r["title"]
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     rows = [json.loads(l) for l in open(os.path.join(ROOT, "data", "corpus.jsonl"), encoding="utf-8")]
@@ -61,6 +81,8 @@ def main():
     for r in rows:
         t = tags[r["id"]]
         s = r["summary"] or ""
+        if CASE_ONLY.match(r["title"]):
+            r["title"] = subject(r, t["issues"])
         d = {"id": r["id"], "src": r["source"], "kind": r["kind"], "title": r["title"], "case": re.sub(r"\s+עו?\"ד\s.*$", "", r["case_no"] or ""), "date": r["date"] or "",
              "year": r["year"], "office": r["office"], "decider": r["decider"], "city": r["city"], "outcome": r["outcome"] if r["source"] in ("verdicts", "appeals") else "",
              "summary": s if len(s) <= CUT else s[:s.rfind(" ", 0, CUT)] + "…", "sk": r["summary_kind"], "crumb": r["crumb"],

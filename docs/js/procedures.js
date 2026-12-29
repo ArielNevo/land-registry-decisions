@@ -1,7 +1,9 @@
 /* The procedures tab: a question of principle → a prepared, cited answer and the sections that decide it; a map of the book; new directives; findings. */
-import {Engine} from "./engine.js?v=10";
-import {ProcSearch, Vectors, bestLine, differ} from "./procsearch.js?v=10";
-import {CaseRules} from "./caserules.js?v=10";
+import {heavy} from "./heavy.js?v=11";
+import {count as tally} from "./count.js?v=11";
+import {Engine} from "./engine.js?v=11";
+import {ProcSearch, Vectors, bestLine, differ} from "./procsearch.js?v=11";
+import {CaseRules} from "./caserules.js?v=11";
 
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c]));
@@ -88,14 +90,24 @@ let rulesP = null;
 const rules = () => rulesP ??= Promise.all([get("rules.json", "json"), get("rules.vec", "arrayBuffer")]).then(([d, v]) => K = new CaseRules(d, new Vectors(v))).catch(e => { console.warn(e); rulesP = null; return null; });
 let vecP = null;
 /** the language model and the vectors of the sections; false when they cannot be loaded (the answer then rests on words alone) */
-const semantic = onP => vecP ??= Promise.all([C.SEM.loadModel(onP), get("proc.vec", "arrayBuffer")])
+const semantic = onP => vecP ??= Promise.all([C.SEM.loadModel(onP), heavy("data/proc.vec")])
   .then(([m, b]) => { if (!m) throw new Error("model"); S.vec = new Vectors(b); return true; })
   .catch(e => { console.warn(e); vecP = null; return false; });
+
+/** for the search tab: up to three prepared questions close to this one, with their short answers. own: the visitor typed that very question */
+export async function similar(q, embed) {
+  await load();
+  if (embed && !S.vec) S.vec = new Vectors(await heavy("data/proc.vec"));
+  const r = await S.ask(q, embed);
+  if (r.sure) return [{q: P.qa[r.prepared[0].i].q, s: P.qa[r.prepared[0].i].s, own: true}];
+  return r.level === "weak" || r.doubt ? [] : r.prepared.slice(0, 3).map(p => ({q: P.qa[p.i].q, s: P.qa[p.i].s}));
+}
 
 /* ================= question → answer ================= */
 async function ask(q, push = true) {
   q = q.trim().slice(0, 600); if (!q) { $("#pq").focus(); return; }
   const me = ++run, box = $("#p-answer");
+  if (st.counted !== q) { st.counted = q; tally("proc"); }                 // that a question was asked, never what it says
   st.q = q; if (push) C.sync();
   box.innerHTML = `<div class="turn"><div class="bubble-user"><div>${esc(q)}</div></div><div class="answer"><div class="answer-head"><span class="orb" aria-hidden="true">✦</span><b id="p-wait">מחפשים בנהלים…</b></div><div class="typing" aria-hidden="true"><span></span><span></span><span></span></div></div></div>`;
   box.scrollIntoView({behavior: C.reduce ? "auto" : "smooth", block: "start"});

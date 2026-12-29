@@ -3,5 +3,5 @@
   "dim": 1024,
   "query_prefix": "query: ",
   "passage_prefix": "passage: ",
-  "n_passages": 40550
+  "n_passages": 40668
 }

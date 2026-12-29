@@ -1,13 +1,17 @@
 /* שאלו את הטאבו · UI. Search runs in the browser: BM25 over a prebuilt index (engine.js) + a small local semantic model (semantic.js).
    Loading: the page opens with light metadata only. The word index loads on the first sign of a search, the phrase
    positions only for a phrase, the language model only for a smart search, and each text only when it is shown. */
-import {Engine, tokenize, hlRegex, reEsc, normalize} from "./engine.js?v=10";
-import {Semantic, sentences} from "./semantic.js?v=10";
-import {PERSPECTIVES, draw, OUT_COLOR, OUTCOMES} from "./charts.js?v=10";
-import {renderOfficial} from "./official.js?v=10";
-import {initProcedures, showProcedures, procState} from "./procedures.js?v=10";
-import {parseParcel} from "./parcel.js?v=10";
-const REL = "v=10";   // bump on each release (also in index.html, semantic.js and the import URLs)
+import {Engine, tokenize, hlRegex, reEsc, normalize} from "./engine.js?v=11";
+import {Semantic, sentences} from "./semantic.js?v=11";
+import {PERSPECTIVES, draw, OUT_COLOR, OUTCOMES} from "./charts.js?v=11";
+import {renderOfficial} from "./official.js?v=11";
+import {initProcedures, showProcedures, procState, similar} from "./procedures.js?v=11";
+import {parseParcel} from "./parcel.js?v=11";
+import {createPaths, match} from "./paths.js?v=11";
+import {stance} from "./stance.js?v=11";
+import {count} from "./count.js?v=11";
+import {heavy} from "./heavy.js?v=11";
+const REL = "v=11";   // bump on each release (also in index.html, semantic.js and the import URLs)
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -63,7 +67,7 @@ function getText(id) {
   return texts.get(id);
 }
 let idxP = null, posP = null, moreP = null;
-const buf = f => fetch(`data/${f}?${REL}`).then(r => { if (!r.ok) throw new Error(f); return r.arrayBuffer(); });
+const buf = f => heavy("data/" + f);
 const ensureIndex = () => idxP ??= buf("index.bin").then(b => ENG.open(b)).catch(e => { idxP = null; throw e; });
 const ensurePositions = () => posP ??= buf("pos.bin").then(b => ENG.openPositions(b)).catch(e => { posP = null; throw e; });
 let placesP = null, linesP = null, LINES = null, MAP = null;
@@ -149,7 +153,7 @@ function renderFacets(fresh = false) {
 }
 function openDrawer(on) {
   $("#drawer").hidden = !on;
-  $$("header.top, #main, body > footer").forEach(x => { x.inert = on; });     // the page behind an open panel is out of reach
+  $$("header.top, #subbar, #main, body > footer").forEach(x => { x.inert = on; });     // the page behind an open panel is out of reach
   if (on) { renderFacets(true); $("#drawer .panel").focus(); } else { $("#open-filters").focus({preventScroll: true}); if (openDrawer.stale) { openDrawer.stale = false; show(); } }
 }
 
@@ -172,17 +176,21 @@ let raw = null;                     // the last question with all its candidates
 
 async function search({keepPage = false, calm = false} = {}) {
   const me = ++run, q = $("#q").value.trim();
+  if (q && q !== search.counted) { search.counted = q; count("search"); if (state.mode === "exact") count("search_exact"); }
   state.q = q; state.sort = $("#opt-sort").value;
+  asked();
   if (!keepPage) state.shown = PAGE;
   const m = q.match(/^#(\S+)$/);
   if (m && byId.has(m[1])) { openDoc(m[1]); return; }
   const key = JSON.stringify([q, state.mode, opts(), SEM.state]);
   if (raw?.key !== key) {
-    const x = await ask(q, me); if (!x || me !== run) return;
+    const [x] = await Promise.all([ask(q, me), match(q) && PATHS.load().catch(() => {})]); if (!x || me !== run) return;
     raw = {...x, key: JSON.stringify([q, state.mode, opts(), SEM.state])};
   }
   await show({calm, me});
 }
+/** with a question or a filter, the answer stands right under the box */
+const asked = () => document.body.classList.toggle("asked", !!state.q || !!nFilters());
 /** a filter was changed: choose again among the same candidates. Several quick taps are answered once. */
 let tapT = 0;
 function refilter() {
@@ -234,9 +242,9 @@ async function ask(q, me) {
     return {q, exact, empty, hl, notice, scores};
   }
   if (SEM.state !== "ready" && SEM.state !== "failed") {
-    if (saveData() && SEM.state === "idle") notice = `הדפדפן במצב חיסכון בנתונים, ולכן החיפוש הוא לפי מילים. <button class="link" data-loadmodel="1">טעינת מודל השפה (כ־50MB)</button>`;
+    if (saveData() && SEM.state === "idle") notice = `הדפדפן במצב חיסכון בנתונים, ולכן החיפוש הוא לפי מילים. <button class="link" data-loadmodel="1">טעינת מודל השפה (כ־40MB)</button>`;
     else {
-      notice = "אלה תוצאות לפי מילים. מודל השפה נטען ברקע (פעם אחת, כ־50MB), והתוצאות יסודרו מחדש לפי משמעות כשיהיה מוכן.";
+      notice = "אלה תוצאות לפי מילים. מודל השפה נטען ברקע (פעם אחת, כ־40MB), והתוצאות יסודרו מחדש לפי משמעות כשיהיה מוכן.";
       if (!search.pending) { search.pending = true; ensureModel().then(() => { search.pending = false; if (state.q && state.mode === "smart") search({keepPage: true, calm: true}); }); }
     }
   } else if (SEM.state === "failed") notice = "מודל השפה לא נטען בדפדפן הזה, ולכן החיפוש הוא לפי מילים בלבד.";
@@ -259,6 +267,8 @@ function scope() {
   lex.forEach((d, r) => add(d, 1 / (60 + r)));
   for (const [d, sc] of strict) add(d, raw.shortQ ? (sc > .2 ? .06 : .03) : .01);
   sem.forEach((x, r) => add(x.d, 1.2 / (60 + r)));
+  const about = PATHS.get(match(raw.q)), it = new Set(about?.issues), from = about?.src || "verdicts";                 // the question tells of a known situation: rulings about it come a little earlier
+  if (it.size) for (const d of fused.keys()) if (D[d].src === from && D[d].issues?.some(i => it.has(i))) add(d, .008);
   const keep = new Set([...strict.keys(), ...lex.slice(0, LEX), ...sem.slice(0, NEAR).map(x => x.d)]), used = sem.filter(x => keep.has(x.d) || all);
   return {scores: fused, list: [...fused.keys()].filter(d => keep.has(d)), exactHits: strict.size,
     near: new Map(used.map(x => [x.d, x.near])), sem: new Map(used.map(x => [x.d, x.s])), passages: new Map(used.map(x => [x.d, x.p]))};
@@ -272,7 +282,7 @@ async function show({calm = false, me = run} = {}) {
   else list.sort((a, b) => scores.get(b) - scores.get(a) || byDate(a, b));
   last = {list, hl: raw.empty ? null : raw.hl, sem, passages, near, exact: raw.exact, q, exactHits, found: !!raw.found, parcel: raw.parcel};
   renderFacets();
-  writeHash();
+  writeHash(); asked();
   if (!$("#drawer").hidden) { openDrawer.stale = true; return; }            // the panel covers the results: they are drawn when it closes
   $("#notice").innerHTML = raw.notice.trim() ? `<div class="notice" role="status">${raw.notice}</div>` : "";
   $("#count").textContent = q || nFilters() ? docs(list.length) : `${docs(D.length)}, מהחדש לישן`;
@@ -280,6 +290,7 @@ async function show({calm = false, me = run} = {}) {
   $("#list").classList.toggle("calm", calm);
   renderList();
   rememberSearch();
+  if (q && !list.length) count("search_none");
   if (state.view === "insights") drawPerspective();
   if (state.view === "map") MAP?.update();
   await renderTurn(me);
@@ -313,6 +324,24 @@ function coverage() {
 }
 
 /* ---- the "assistant" turn: extracted sentences with citations ---- */
+/** what is already prepared for this question: the path of the situation, and answered questions from the procedures.
+    A prepared answer opens only when the visitor picks its question, because one different fact can turn the answer round. */
+const REGISTER = new Set(["heir", "oldnote", "refused", "unreg"]);
+async function renderLead(me) {
+  const q = state.q, id = match(q), words = tokenize(q).length;
+  if (last.found || last.exact || last.parcel || nFilters() || words < 2) return;
+  const parts = ["", ""], draw = () => { const b = $("#lead"); if (b && me === run) b.innerHTML = parts.join(""); };
+  const near = async l => { if (SEM.state !== "ready") { const T = new Set(tokenize(q)); return l.map((t, i) => [tokenize(t).filter(w => T.has(w)).length, -i]).sort((a, b) => b[0] - a[0] || b[1] - a[1]).map(x => -x[1]); }
+    const v = await SEM.one(q, "query: "), s = []; for (const t of l) { const u = await SEM.one(t, "passage: "); s.push(u.reduce((a, x, j) => a + x * v[j], 0)); } return s.map((x, i) => i).sort((a, b) => s[b] - s[a]); };
+  if (id) { try { await PATHS.load(); parts[0] = await PATHS.brief(id, near, q); draw(); } catch (e) { console.warn(e); } }
+  if (words < 3 && !REGISTER.has(id)) return;
+  if (!REGISTER.has(id) && !(!id && last.list.slice(0, 8).some(d => D[d].src === "procedures"))) return;      // a dispute between neighbours has its rulings; the procedures say nothing about it
+  const r = await similar(q, SEM.state === "ready" ? a => Promise.all(a.map(t => SEM.one(t, "query: "))) : null).catch(e => { console.warn(e); return null; });
+  if (!r?.length) return;
+  parts[1] = `<section class="ready" aria-label="תשובות מוכנות מהנהלים"><h3>${r[0].own ? "התשובה לפי הנהלים" : "יש תשובה מוכנה לשאלות האלה"}</h3>${r[0].own ? "" : `<p class="small muted">פותחים את השאלה שמתארת בדיוק את המקרה שלכם. פרט אחד שונה יכול להפוך את התשובה.</p>`}
+    ${r.map(x => `<details${x.own ? " open" : ""}><summary>${esc(x.q)}</summary><p>${esc(x.s)}</p><button type="button" class="link" data-pask="${esc(x.q)}">התשובה המלאה, עם הציטוטים</button></details>`).join("")}<p class="extract-note">מודל שפה ניסח את התשובות מראש לפי הנהלים, ועובדי הרשות לא בדקו אותן.</p></section>`;
+  draw();
+}
 async function renderTurn(me) {
   const box = $("#turn");
   if (!state.q) { box.innerHTML = ""; return; }
@@ -321,8 +350,11 @@ async function renderTurn(me) {
   const exactLine = !last.exact && last.exactHits !== null && tokenize(q).length <= 3
     ? `<div class="exact-line">${last.exactHits ? `המילים עצמן מופיעות ב־<b>${nf(last.exactHits)}</b> ${last.exactHits === 1 ? "מסמך" : "מסמכים"}, כולל צורות ונטיות. <button class="link" data-exactonly="1">הצגת המסמכים האלה בלבד</button>` : "המילים עצמן לא מופיעות באף מסמך. התוצאות קרובות במשמעות."}</div>` : "";
   const tag = last.found ? "לפי מספר תיק" : last.exact ? "חיפוש מילים" : SEM.state === "ready" ? "משמעות + מילים" : "חיפוש מילים";
-  const shell = body => `<div class="turn"><div class="bubble-user"><div>${esc(q)}</div></div><div class="answer"><div class="answer-head"><span class="orb" aria-hidden="true"></span><b>${head()}</b><span class="tag">${tag}</span></div>${exactLine}${formsLine()}<div id="picks">${body}</div>${top.some(d => D[d].src === "procedures") ? `<p class="p-call">שואלים איך לפעול מול הלשכה? <button type="button" class="link" data-view="procedures" data-pgo="1">לתשובה לפי הנהלים</button></p>` : ""}</div></div>`;
+  const shell = body => `<div class="turn"><div class="bubble-user"><div>${esc(q)}</div></div><div class="answer"><div class="answer-head"><span class="orb" aria-hidden="true"></span><b>${head()}</b><span class="tag">${tag}</span></div>${exactLine}<div id="lead"></div><div id="picks">${body}</div>${top.some(d => D[d].src === "procedures") ? `<p class="p-call">שואלים איך לפעול מול הלשכה? <button type="button" class="link" data-view="procedures" data-pgo="1">לתשובה לפי הנהלים</button></p>` : ""}</div></div>`;
+  const kept0 = $("#lead")?.dataset.q === q ? $("#lead").innerHTML : "";                     // the same question again (the model arrived, a filter was removed): nothing jumps
   box.innerHTML = shell(top.length ? `<div class="typing" aria-hidden="true"><span></span><span></span><span></span></div>` : "");
+  $("#lead").dataset.q = q; if (!nFilters()) $("#lead").innerHTML = kept0;
+  renderLead(me);
   if (!top.length) return;
   const srcs = await Promise.all(top.map(sentencesOf)); if (me !== run) return;
   const cov = coverage(), cands = top.flatMap((d, i) => srcs[i].map(s => ({d, s, cov: cov(s) - .03 * i})));
@@ -334,17 +366,18 @@ async function renderTurn(me) {
     const qv = await SEM.one(q, "query: ");
     for (const c of uniq) {
       const v = await SEM.one(c.s, "passage: "); if (me !== run) return;                       // a newer choice does not wait for this one
-      let s = 0; for (let j = 0; j < qv.length; j++) s += qv[j] * v[j]; c.score = s + .05 * c.cov - .003 * top.indexOf(c.d);
+      let s = 0; for (let j = 0; j < qv.length; j++) s += qv[j] * v[j]; c.score = s + .05 * c.cov - .003 * top.indexOf(c.d) + stance(c.s, D[c.d].src);
     }
   } else {
     const qt = new Set(tokenize(q));
-    uniq.forEach(c => { const ts = tokenize(c.s), hit = re ? (c.s.match(re) || []).length : 0; c.score = (ts.filter(t => qt.has(t)).length + Math.min(3, hit)) / Math.sqrt(ts.length + 4) - .01 * top.indexOf(c.d); c.hit = hit; });
+    uniq.forEach(c => { const ts = tokenize(c.s), hit = re ? (c.s.match(re) || []).length : 0; c.score = (ts.filter(t => qt.has(t)).length + Math.min(3, hit)) / Math.sqrt(ts.length + 4) - .01 * top.indexOf(c.d) + 5 * stance(c.s, D[c.d].src); c.hit = hit; });
     if (re) for (let i = uniq.length; i--;) if (!uniq[i].hit) uniq.splice(i, 1);
   }
   uniq.sort((a, b) => b.score - a.score);
+  if (!last.exact && match(q) && $("#lead .pa-brief")) for (let i = uniq.length; i--;) if (stance(uniq[i].s, D[uniq[i].d].src) <= 0 || ((REGISTER.has(match(q)) || match(q) === "claim") && D[uniq[i].d].src === "verdicts")) uniq.splice(i, 1);        // the short answer stands above: only what was ruled adds to it, nor do disputes between neighbours to a question about registration
   const picks = [], used = new Map();
   for (const c of uniq) { const n = used.get(c.d) || 0; if (n >= 2 || (n >= 1 && picks.length < 2)) continue; picks.push(c); used.set(c.d, n + 1); if (picks.length === 3) break; }
-  $("#picks").innerHTML = picks.length ? `<p class="picks-head">אלה המשפטים הקרובים ביותר לשאלה:</p><div class="extract">${picks.map(c => `<p>"${highlight(c.s, re)}"<button class="cite" data-open="${esc(D[c.d].id)}" aria-label="פתיחת תוצאה ${list.indexOf(c.d) + 1}: ${esc(D[c.d].title)}" title="${esc(D[c.d].title)}">${list.indexOf(c.d) + 1}</button></p>`).join("")}</div>
+  $("#picks").innerHTML = picks.length ? `<h3 class="picks-head">מה כתוב במסמכים</h3><div class="extract">${picks.map(c => `<p>"${highlight(c.s, re)}"<button class="cite" data-open="${esc(D[c.d].id)}" aria-label="פתיחת תוצאה ${list.indexOf(c.d) + 1}: ${esc(D[c.d].title)}" title="${esc(D[c.d].title)}">${list.indexOf(c.d) + 1}</button></p>`).join("")}</div>
     <div class="extract-note">המשפטים מועתקים כלשונם מהמסמכים, בלי ניסוח של מודל שפה. משפט מתוך פסק דין יכול להיות גם טענה של צד, ולכן כדאי לפתוח את המסמך. המספר מפנה לתוצאה ברשימה.</div>` : "";
 }
 
@@ -439,6 +472,7 @@ function renderSave() {
   b.hidden = !any; b.setAttribute("aria-pressed", on); b.classList.toggle("on", on); $("span", b).textContent = on ? "החיפוש נשמר" : "שמירת החיפוש";
 }
 function toggleSave() {
+  count("save");
   const x = current(), all = store.get(...SAVED), had = all.some(o => o.h === x.h);
   if (!store.set(...SAVED, had ? all.filter(o => o.h !== x.h) : [x, ...all].slice(0, 50))) { toast("הדפדפן לא מאפשר שמירה. אפשר לשמור את כתובת העמוד במקום."); return; }
   renderMine(); toast(had ? "החיפוש הוסר מהרשימה" : 'נשמר. חוזרים אליו מהכפתור "החיפושים שלי"', 4200);
@@ -455,17 +489,20 @@ function renderQuick() {
 
 /* ================= document ================= */
 let docCur = {doc: null, marks: [], i: 0, text: ""};
+/** a letter to the unit, opened in the visitor's own mail program: nothing is sent from the site */
+const report = d => `mailto:ArielNev@justice.gov.il?subject=${encodeURIComponent("טעות במאגר הטאבו: " + (d.case || d.title).slice(0, 80))}&body=${encodeURIComponent(`המסמך: ${d.title}\n${linkTo(d.id)}\n\nמה לא נכון:\n`)}`;
 const WARN = `<div class="warn">הטקסט חולץ אוטומטית מהקובץ שפורסם, וייתכנו בו שיבושים. הנוסח המחייב הוא המסמך המקורי.</div>`;
 const WARN_OCR = `<div class="warn">המסמך פורסם כתמונה סרוקה, והטקסט כאן הוא תוצאה של זיהוי תווים אוטומטי. ייתכנו בו שגיאות קריאה. הנוסח המחייב הוא המסמך המקורי.</div>`;
 const warnOf = d => d.src === "laws" ? WARN_LAW : MORE?.[d.id]?.ocr ? WARN_OCR : WARN;
 const WARN_LAW = `<div class="warn">נוסח נוח לקריאה מתוך ספר החוקים הפתוח בוויקיטקסט. הנוסח המחייב הוא זה שפורסם ברשומות.</div>`;
-async function openDoc(id, push = true, focusSimilar = false) {
+async function openDoc(id, push = true, focusSimilar = false, quote = "") {
   const doc = byId.get(id); if (!doc) return;
+  if (docCur.doc !== doc) count("doc");
   const re = hlRegex(last.hl), dlg = $("#doc");
   $("#doc-title").innerHTML = highlight(doc.title, re);
   $("#doc-meta").innerHTML = metaLine(doc, true) + (doc.pages ? `<span>${nf(doc.pages)} עמ'</span>` : "") + (doc.crumb ? `<span class="crumb">${esc(doc.crumb)}</span>` : "");
   $("#doc-actions").innerHTML = `<a class="main" href="${esc(doc.url)}" target="_blank" rel="noopener">${doc.src === "laws" ? "הנוסח בוויקיטקסט" : doc.src === "procedures" ? "הנוהל ב־gov.il" : "המסמך המקורי"}</a>${doc.src === "procedures" ? `<button type="button" data-view="procedures" data-psec="${esc(doc.id)}">הסבר וסעיפים קשורים</button>` : ""}`
-    + `<button type="button" data-tofacts="1" class="phone">פרטים וקישורים</button>${doc.src === "verdicts" ? `<button type="button" data-docmap="${esc(doc.id)}" id="doc-map" hidden>על המפה</button>` : ""}<button type="button" data-cite="${esc(doc.id)}">העתקת ציטוט</button><button type="button" data-copy="${esc(doc.id)}">העתקת קישור</button>`;
+    + `<button type="button" data-tofacts="1" class="phone">פרטים וקישורים</button>${doc.src === "verdicts" ? `<button type="button" data-docmap="${esc(doc.id)}" id="doc-map" hidden>על המפה</button>` : ""}<button type="button" data-cite="${esc(doc.id)}">העתקת ציטוט</button><button type="button" data-copy="${esc(doc.id)}">העתקת קישור</button><a href="${esc(report(doc))}" data-count="report">מצאתי טעות</a>`;
   const sum = s => ["verdicts", "appeals"].includes(doc.src) && s ? `<b>${esc(doc.sk || "תקציר")}</b>${highlight(s, re)}` : "";
   $("#doc-summary").innerHTML = sum(doc.summary);
   $("#doc-text").innerHTML = doc.n ? `<p class="muted">הטקסט נטען…</p>` : `<p class="muted">לא היה אפשר לחלץ טקסט מהמסמך הזה. אפשר לקרוא אותו במקור הרשמי.</p>`;
@@ -483,8 +520,10 @@ async function openDoc(id, push = true, focusSimilar = false) {
   $("#doc-summary").innerHTML = LINES?.[doc.id] ? appealLines(doc, re, false) + `<p class="small muted">שני המשפטים מועתקים מההחלטה. מודל שפה בחר אותם.</p>` : sum(m.summary || doc.summary);
   docCur.text = txt;
   if (m.ocr) $("#doc-meta").insertAdjacentHTML("beforeend", `<span class="ocr">טקסט מזיהוי תווים</span>`);
-  if (txt) $("#doc-text").innerHTML = warnOf(doc) + paragraphs(txt, re);
+  const at = quote && txt ? txt.match(new RegExp(quote.split(/\s+/).map(reEsc).join("\\s+"))) : null;
+  if (txt) $("#doc-text").innerHTML = warnOf(doc) + (at ? paragraphs(txt.slice(0, at.index)) + `<div class="said-here" id="said-here">${paragraphs(at[0])}</div>` + paragraphs(txt.slice(at.index + at[0].length)) : paragraphs(txt, re));
   renderSide(doc, m);
+  if (at) { docCur.marks = []; $("#find-count").textContent = ""; setTimeout(() => $("#said-here")?.scrollIntoView({block: "center"}), 60); return; }
   collectMarks(!focusSimilar && !!state.q && innerWidth > 860);
   if (focusSimilar) $("#doc-similar")?.scrollIntoView({block: "nearest"});
 }
@@ -531,17 +570,23 @@ function citation(d) {
 }
 
 /* ================= views ================= */
-const TITLES = {search: "שאלו את הטאבו", map: "על המפה", procedures: "נהלים", insights: "מפות ותובנות", topics: "נושאים", authority: "על הרשות", about: "אודות", quality: "איכות הנתונים"};
+const TAB = {paths: "search", topics: "insights", authority: "insights", about: "insights", quality: "insights"};      // which of the four main tabs a page belongs to
+const TITLES = {search: "שאלו את הטאבו", paths: "מה קרה אצלכם", map: "על המפה", procedures: "נהלים", insights: "מפות ותובנות", topics: "נושאים", authority: "על הרשות", about: "אודות", quality: "איכות הנתונים"};
 function setView(v, push = true, anchor = null) {
   if (!TITLES[v]) v = "search";
   const same = state.view === v;
   state.view = v;
-  $$(".nav button").forEach(b => { const on = b.dataset.view === v; b.classList.toggle("on", on); on ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"); if (on && b.parentElement.scrollWidth > b.parentElement.clientWidth) b.parentElement.scrollLeft += b.getBoundingClientRect().left + b.offsetWidth / 2 - innerWidth / 2; });
+  const tab = TAB[v] || v, here = (b, on, cur) => { b.classList.toggle("on", on); cur ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"); };
+  $$(".nav button").forEach(b => here(b, b.dataset.view === tab, b.dataset.view === v || (b.dataset.view === tab && tab === "insights")));
+  $("#subbar").hidden = tab !== "insights";
+  $$("#subbar a").forEach(b => { const on = b.dataset.view === v, r = b.parentElement; here(b, on, on); if (on && r.scrollWidth > r.clientWidth) r.scrollLeft += b.getBoundingClientRect().left + b.offsetWidth / 2 - innerWidth / 2; });
+  if (!same) count("view_" + v);
   document.title = v === "search" ? "שאלו את הטאבו · פסקי דין, עררים, נהלים וחוקי מקרקעין" : `${TITLES[v]} · שאלו את הטאבו`;
   const show = () => {
     $$(".view").forEach(s => s.hidden = s.id !== "view-" + v);
     if (v === "insights") { drawPerspective(); if (!$("#official").childElementCount) renderOfficial($("#official"), REL, {open: openDoc}).catch(e => console.error(e)); }
     if (v === "map") showMap();
+    if (v === "paths") PATHS.show(pathArg).then(p => { if (p) document.title = `${p.title} · שאלו את הטאבו`; }).catch(e => { console.error(e); $("#pa-page").innerHTML = `<p class="notice">העמוד לא נטען. רעננו ונסו שוב.</p>`; });
     if (v === "procedures") showProcedures(procArgs).catch(e => console.error(e));
     if (v === "quality") renderQuality().catch(e => console.error(e));
     if (v === "about") playLogo();
@@ -551,6 +596,12 @@ function setView(v, push = true, anchor = null) {
   show();
   if (push) { nav = nav || !same; writeHash(); }
 }
+
+/* ---- paths by situation ---- */
+let pathArg = "";
+const PATHS = createPaths({json, esc, nf, title: id => byId.get(id)?.title || ""});
+function openPath(id) { closeDoc(); pathArg = id; count("path"); nav = true; state.view = ""; setView("paths"); }
+function pathAll(id) { const p = PATHS.get(id); clearFilters(); $("#q").value = ""; state.f.issue = new Set(p.issues); state.f.src = new Set([p.src || "verdicts"]); nav = true; setView("search"); search(); toResults(); }
 
 /* ---- the map: loaded when its tab first opens ---- */
 let mapArgs = {};
@@ -643,7 +694,7 @@ async function renderQuality() {
       <li><b>השיעורים מתארים את מה שפורסם.</b> מספר ההחלטות שפורסמו קטן בהרבה ממספר התביעות שנפתחות בכל שנה (הפירוט בלשונית <a href="#" data-view="insights" data-anchor="#official">מפות ותובנות</a>), ולכן אין ללמוד מהן על הסיכוי של תביעה.</li>
       <li><b>מה חסר.</b> חמישה קבצים לא ירדו, כי הקישורים אליהם באתר gov.il שבורים, ולשלושה עררים אין שם קובץ. קובץ נוסף הוא טופס דינמי בלי טקסט. כולם מופיעים במאגר עם הפרטים שפורסמו.</li>
       <li><b>קבצים סרוקים וישנים.</b> 21 מסמכים פורסמו כתמונה, והטקסט שלהם הוא תוצאה של זיהוי תווים אוטומטי. הם מסומנים "טקסט מזיהוי תווים". ב־102 פסקי דין ישנים הגופן איבד את האותיות הסופיות, ושחזרנו אותן לפי המילים שהן משלימות.</li>
-      <li><b>הטקסט חולץ אוטומטית.</b> כותרות חוזרות, מספרי עמודים ופרטי קשר של הלשכה הוסרו. טלפונים, כתובות דואר אלקטרוני ומספרי זהות הוסרו מהטקסט שמוצג כאן.</li>
+      <li><b>הטקסט חולץ אוטומטית.</b> כותרות חוזרות, מספרי עמודים ופרטי קשר של הלשכה הוסרו. טלפונים, כתובות דואר אלקטרוני ומספרי זהות הוסרו מהטקסט שמוצג כאן, בזיהוי אוטומטי. אם נשאר פרט כזה, נשמח שתכתבו לנו ונסיר אותו.</li>
       <li><b>התאריך ב־gov.il הוא לפעמים מועד הפרסום.</b> המיון והסינון הם לפי התאריך שברשימה של gov.il. ב־${nf(Q.signed.verdicts.differs + Q.signed.appeals.differs)} מסמכים התאריך שבסוף המסמך רחוק ממנו ביותר משבוע, וב־${nf(Q.signed.verdicts.over_60 + Q.signed.appeals.over_60)} מהם ביותר מחודשיים. במסמכים האלה מופיעים שני התאריכים.</li>
       <li><b>השמות מופיעים כפי שפורסמו.</b> פסקי הדין פומביים ומתפרסמים ב־gov.il עם שמות הצדדים. גם כאן אפשר לחפש לפיהם.</li>
       <li><b>החקיקה.</b> נוסח נוח לקריאה ולא נוסח רשמי. ייתכן עיכוב בעדכון תיקוני חקיקה.</li>
@@ -671,9 +722,11 @@ async function renderQuality() {
     <div class="tw"><table class="q"><thead><tr><th scope="col">לפי מה</th><th scope="col">פסקי דין</th></tr></thead><tbody>${[["p", "הגוש והחלקה שפורסמו ב־gov.il"], ["t", "הגוש והחלקה שכתובים בפתח פסק הדין"], ["a", "הכתובת"], ["g", "מרכז הגוש, כי החלקה לא אותרה או לא ידועה"], ["none", "אין מיקום, ופסק הדין לא מופיע במפה"]].map(([k, t]) => `<tr><th scope="row">${t}</th><td class="num">${nf(Q.map[k])}</td></tr>`).join("")}</tbody></table></div>
     <p>גבולות החלקות הם של המרכז למיפוי ישראל, כפי שהיו בדצמבר 2026. מספרי חלקות משתנים עם השנים, ולכן בפסק דין ישן הסימון יכול להתייחס לחלקה אחרת באותו גוש. החלטות בעררים לא מופיעות במפה, כי הפרטים בהן שונו לפני הפרסום.</p>` : ""}
     <h3 aria-level="2">שני המשפטים שמסכמים כל ערר</h3>
-    <p>ברשימת העררים מופיע משפט אחד שאומר על מה הערר ומשפט אחד שאומר למה הוכרע כך. שניהם מועתקים מילה במילה מההחלטה. מודל שפה קרא כל החלטה ובחר אותם, והבחירה לא נבדקה בידי משפטנים. ב־8 מ־242 ההחלטות חסר לפחות אחד המשפטים, בדרך כלל כי אין בהן טקסט או נימוק.</p>
+    <p>ברשימת העררים מופיע משפט אחד שאומר על מה הערר ומשפט אחד שאומר למה הוכרע כך. שניהם מועתקים מילה במילה מההחלטה. מודל שפה קרא כל החלטה ובחר אותם, והבחירה לא נבדקה בידי משפטנים. ב־8 מ־243 ההחלטות חסר לפחות אחד המשפטים, בדרך כלל כי אין בהן טקסט או נימוק.</p>
+    <h3 aria-level="2">איך נבנו העמודים לפי מצב</h3>
+    <p>מודל שפה ניסח את ההסברים לפי סעיפי החוק ובחר את הציטוטים. תוכנה בדקה שכל ציטוט נמצא מילה במילה במסמך. בבדיקה של 40 שאלות של אזרחים, קורא אחד, גם הוא מודל שפה, השווה את התשובה החדשה לתשובה של הגרסה הקודמת בלי לדעת מהי איזו: ב־33 שאלות הוא העדיף את החדשה, ב־4 את הקודמת, וב־3 הן היו שקולות. אחרי הבדיקה תוקנו המקרים שבהם התשובה לא התאימה לשאלה. משפטנים לא בדקו את העמודים.</p>
     <h3 aria-level="2">יומן עדכונים</h3>
-    <ul class="small"><li><b>דצמבר 2026, גרסה 10:</b> הגושים, החלקות והיישובים במפה נלקחים ישירות מהמרכז למיפוי ישראל, וכתובות מ־OpenStreetMap. מפת החום מוצגת מההתחלה, למפה צבעים משלה, החלקות נצבעות לפי פסק הדין, ואפשר לראות את הבניינים בתלת־ממד. מתחת למפה יש קישורים למאגרים רשמיים של משרד המשפטים על מקרקעין.</li><li><b>דצמבר 2026, גרסה 9:</b> במפה אפשר לצבוע את הנקודות לפי תוצאה, לפי שנה או לפי נושא אחד, להציג מפת חום ולבחור רקע כהה או מפורט. ליד המפה מוצג סיכום של האזור שרואים, ומתחתיה מה מייחד כל עיר ובאילו בניינים היו כמה הליכים. מכל חלקה יש קישור ל־GovMap ולהזמנת נסח רישום. לשונית המפה עברה למקום השלישי.</li><li><b>דצמבר 2026, גרסה 8:</b> מפה של פסקי הדין לפי חלקה, וחיפוש לפי גוש וחלקה. סינון מהיר יותר, שמוצא את המסמכים הקרובים ביותר בתוך הסוג שנבחר. בכל ערר מוצגים משפט שאומר על מה הוא ומשפט שמנמק את ההכרעה. אפשר לשמור חיפושים ולחזור אליהם, וכפתור החזרה של הטלפון חוזר לצעד הקודם. חלון המסמך בנייד תופס את כל המסך.</li><li><b>דצמבר 2026, גרסה 7:</b> החיפוש מזהה יחיד, רבים ונסמך גם כשסיומת המילה מתחלפת. למשל, "נזילה" מוצא עכשיו גם מסמכים שכתוב בהם רק "נזילות".</li><li><b>דצמבר 2026, גרסה 6:</b> בעמוד הרשות נוספו הגנת הקניין עם נתוני 2024–2026, סרטון, בעלי תפקידים בכירים ותרשים המבנה הארגוני. לדף האודות נוספו ציורים של קריית המשרד.</li><li><b>דצמבר 2026, גרסה 5:</b> בדיקת תיק בלשונית הנהלים: זיהוי הפעולה והנסיבות, הכללים שחלים עליהן עם ציטוט, וכללים נוספים מאותם סעיפים. העתקה מלאה יותר לעוזר AI. טבלאות בנהלים מוצגות שורה אחר שורה, ותוקנה טבלת החתימה מחדש בהנחיה המשותפת עם רמ"י.</li>
+    <ul class="small"><li><b>דצמבר 2026, גרסה 11:</b> מתחת לחיפוש יש 14 מצבים נפוצים, כמו נזילה, ירושה או בנייה של שכן, ולכל אחד עמוד עם הוראות החוק, ציטוטים מפסקי דין והצעדים הבאים. גם תשובה לחיפוש נפתחת בתקציר כזה כשהמצב מזוהה. הציטוטים מעדיפים את דברי המפקח על פני טענות הצדדים. התפריט קוצר לארבעה חלקים. תוקנו ספרות שנקראו לא נכון ב־153 מסמכים ורווחים וסימני פיסוק בכ־1,100, והוסרו מספרי זהות נוספים. נוספו שישה פסקי דין והחלטה אחת בערר. 254 פסקי דין שהופיעו רק במספר תיק קיבלו כותרת שמתארת את הסכסוך. נוספו כפתור לדיווח על טעות וספירת שימוש בלי עוגיות.</li><li><b>דצמבר 2026, גרסה 10:</b> הגושים, החלקות והיישובים במפה נלקחים ישירות מהמרכז למיפוי ישראל, וכתובות מ־OpenStreetMap. מפת החום מוצגת מההתחלה, למפה צבעים משלה, החלקות נצבעות לפי פסק הדין, ואפשר לראות את הבניינים בתלת־ממד. מתחת למפה יש קישורים למאגרים רשמיים של משרד המשפטים על מקרקעין.</li><li><b>דצמבר 2026, גרסה 9:</b> במפה אפשר לצבוע את הנקודות לפי תוצאה, לפי שנה או לפי נושא אחד, להציג מפת חום ולבחור רקע כהה או מפורט. ליד המפה מוצג סיכום של האזור שרואים, ומתחתיה מה מייחד כל עיר ובאילו בניינים היו כמה הליכים. מכל חלקה יש קישור ל־GovMap ולהזמנת נסח רישום. לשונית המפה עברה למקום השלישי.</li><li><b>דצמבר 2026, גרסה 8:</b> מפה של פסקי הדין לפי חלקה, וחיפוש לפי גוש וחלקה. סינון מהיר יותר, שמוצא את המסמכים הקרובים ביותר בתוך הסוג שנבחר. בכל ערר מוצגים משפט שאומר על מה הוא ומשפט שמנמק את ההכרעה. אפשר לשמור חיפושים ולחזור אליהם, וכפתור החזרה של הטלפון חוזר לצעד הקודם. חלון המסמך בנייד תופס את כל המסך.</li><li><b>דצמבר 2026, גרסה 7:</b> החיפוש מזהה יחיד, רבים ונסמך גם כשסיומת המילה מתחלפת. למשל, "נזילה" מוצא עכשיו גם מסמכים שכתוב בהם רק "נזילות".</li><li><b>דצמבר 2026, גרסה 6:</b> בעמוד הרשות נוספו הגנת הקניין עם נתוני 2024–2026, סרטון, בעלי תפקידים בכירים ותרשים המבנה הארגוני. לדף האודות נוספו ציורים של קריית המשרד.</li><li><b>דצמבר 2026, גרסה 5:</b> בדיקת תיק בלשונית הנהלים: זיהוי הפעולה והנסיבות, הכללים שחלים עליהן עם ציטוט, וכללים נוספים מאותם סעיפים. העתקה מלאה יותר לעוזר AI. טבלאות בנהלים מוצגות שורה אחר שורה, ותוקנה טבלת החתימה מחדש בהנחיה המשותפת עם רמ"י.</li>
       <li><b>דצמבר 2026, גרסה 3:</b> לשונית נהלים: תשובות מצוטטות לשאלות עקרוניות, מפה של הנהלים לפי פעולה, צדדים ומסמכים, הוראות שפורסמו מחוץ לקובץ ונקודות שכדאי להבהיר. תוקנו כותרות של ארבעה סעיפים (1.1.54 ו־4.3.2 עד 4.3.4) שהיו שגויות כאן בגלל מספור כפול או חסר במקור.</li>
       <li><b>דצמבר 2026, גרסה 1:</b> המאגר הראשון: חמישה מקורות, חיפוש לפי מילים ולפי משמעות, קישור בין פסקי דין לסעיפי חוק, שש נקודות מבט ונתוני הרישום הרשמיים.</li></ul>`;
 }
@@ -796,6 +849,7 @@ function writeHash(docId = $("#doc").open && docCur.doc ? docCur.doc.id : null) 
   if (state.view !== "search") p.set("view", state.view);
   if (state.view === "insights" && state.persp !== "map") p.set("p", state.persp);
   if (state.view === "map" && MAP?.state()) p.set("m", MAP.state());
+  if (state.view === "paths" && pathArg) p.set("c", pathArg);
   if (state.view === "procedures") { const x = procState(); if (x.pq) p.set("pq", x.pq); if (x.pane !== "map") p.set("pane", x.pane); if (x.s) p.set("s", x.s); }
   if (docId) p.set("doc", docId);
   const h = p.toString(), push = nav; nav = false;
@@ -813,6 +867,7 @@ function readHash() {
   state.persp = PERSPECTIVES.some(x => x.id === p.get("p")) ? p.get("p") : "map";
   procArgs = {pq: p.get("pq") || "", s: p.get("s"), pane: p.get("pane")};
   mapArgs = {m: p.get("m")};
+  pathArg = p.get("c") || "";
   state.q = $("#q").value.trim(); state.sort = $("#opt-sort").value;
   return {view: p.get("view") || "search", doc: p.get("doc")};
 }
@@ -862,20 +917,25 @@ function bind() {
   });
   $("#clear").onclick = () => { clearFilters(); refilter(); };
   $("#more").onclick = () => { const n = state.shown; state.shown += PAGE; renderList(); $$("#list .item h3 a")[n]?.focus({preventScroll: true}); };
-  $("#export").onclick = exportCsv;
+  $("#export").onclick = () => { count("export"); exportCsv(); };
+  const tools = $("#mp-opts"); tools.onclick = () => { const on = tools.getAttribute("aria-expanded") !== "true"; tools.setAttribute("aria-expanded", on); $("#mp-tools").classList.toggle("open", on); };
+  document.addEventListener("click", e => { if (e.target.closest("[data-pask]")) count("answer"); const a = e.target.closest("a[href^='https://www.gov.il']"); if (a) count("source"); });
   $("#dyk-prev").onclick = () => dyk(-1); $("#dyk-next").onclick = () => dyk(1);
   const hold = on => () => { dyk.held = on; clearTimeout(dykTimer); if (!on && !reduce) dykTimer = setTimeout(() => dyk(1), 6000); };
   for (const [e, v] of [["pointerenter", true], ["focusin", true], ["pointerleave", false], ["focusout", false]]) $(".dyk").addEventListener(e, hold(v));
   document.addEventListener("click", e => {
-    const el = e.target.closest("[data-open],[data-add],[data-rm],[data-q],[data-topic],[data-copy],[data-cite],[data-view],[data-ask],[data-dyk],[data-persp],[data-suggest],[data-exactonly],[data-srcf],[data-kind],[data-go],[data-keep],[data-forget],[data-sharesaved],[data-onmap],[data-docmap],[data-tofacts],[data-clear],[data-loadmodel]");
+    const el = e.target.closest("[data-open],[data-add],[data-rm],[data-q],[data-topic],[data-copy],[data-cite],[data-view],[data-ask],[data-dyk],[data-persp],[data-suggest],[data-exactonly],[data-srcf],[data-kind],[data-go],[data-keep],[data-forget],[data-sharesaved],[data-onmap],[data-docmap],[data-tofacts],[data-clear],[data-loadmodel],[data-path],[data-pathall],[data-count]");
     if (!el || e.metaKey || e.ctrlKey) return;
     const s = el.dataset;
-    if (s.open) { e.preventDefault(); openDoc(s.open, true, !!s.similar); }
+    if (s.count) count(s.count);
+    else if (s.path) openPath(s.path);
+    else if (s.pathall) pathAll(s.pathall);
+    else if (s.open) { e.preventDefault(); openDoc(s.open, true, !!s.similar, s.mark || ""); }
     else if (s.add) { state.f[s.add] = new Set([...state.f[s.add], s.v]); closeDoc(); if (s.add === "sec") { $("#q").value = ""; } setView("search"); nav = true; search(); toResults(); }
     else if (s.rm) { if (s.rm === "years") { state.y1 = state.y2 = null; syncYears(); } else state.f[s.rm].delete(s.v); refilter(); }
     else if (s.q) { $("#q").value = s.q; closeDoc(); setView("search"); submit(); }
     else if (s.topic) { clearFilters(); $("#q").value = ""; state.f.topic = new Set([s.topic]); setView("search"); nav = true; search(); toResults(); }
-    else if (s.copy) copy(linkTo(s.copy), "הקישור הועתק");
+    else if (s.copy) { count("share"); copy(linkTo(s.copy), "הקישור הועתק"); }
     else if (s.cite) copy(citation(byId.get(s.cite)), "הציטוט הועתק");
     else if (s.view) { e.preventDefault(); closeDoc(); if (s.view === "procedures") procArgs = {s: s.psec, pq: s.pgo ? state.q : ""}; setView(s.view, true, s.anchor || null); }
     else if (s.ask) { $("#q").value = s.ask; setMode("smart", false); submit(); }
@@ -916,7 +976,7 @@ function bind() {
   addEventListener("hashchange", () => {
     const was = searchHash(), {view, doc} = readHash(); docSteps = doc ? Math.max(0, docSteps - 1) : 0;
     if (searchHash() !== was) search({calm: true});
-    if (view !== state.view || view === "procedures" || (view === "map" && mapArgs.m && !$("#doc").open)) setView(view, false);
+    if (view !== state.view || view === "procedures" || view === "paths" || (view === "map" && mapArgs.m && !$("#doc").open)) setView(view, false);
     if (!doc || !byId.has(doc)) closeDoc(); else if (docCur.doc?.id !== doc) openDoc(doc, false);
   });
   if (!CSS.supports("overflow-anchor: auto")) {                           // Safari: keep the place when the answer above the list changes its height
@@ -937,6 +997,11 @@ function exportCsv() {
 }
 
 /* ================= boot ================= */
+/** a link to a document that was since merged with its twin opens the twin */
+async function openLinked(id) {
+  if (!byId.has(id)) id = Object.entries(await ensureMore().catch(() => ({}))).find(([, m]) => m.aliases?.includes(id))?.[0];
+  if (id) openDoc(id, false); else toast("המסמך שבקישור לא נמצא במאגר", 5000);
+}
 async function boot() {
   heroParcels();
   const site = json("site.json").catch(() => ({}));
@@ -952,8 +1017,11 @@ async function boot() {
   const {view, doc} = readHash();
   setView(view, false);
   renderMine();
-  await search();
-  if (doc) openDoc(doc, false);
+  PATHS.home($("#situ-cards")).catch(() => { $("#situ").hidden = true; });
+  if (doc) openLinked(doc);
+  const first = search();
+  if (view === "search" && !doc && (state.q || nFilters())) $(".convo").scrollIntoView({behavior: "instant", block: "start"});      // a shared search opens at its answer
+  await first;
 }
 boot().catch(e => {
   console.error(e);

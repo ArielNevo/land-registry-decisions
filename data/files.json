@@ -12399,6 +12399,62 @@
 "size": 61509,
 "sha": "22f8baaa3ef98017"
 },
+"v-6-683-2023": {
+"kind": "verdicts",
+"url": "https://free-justice.openapi.gov.il/free/moj/portal/rest/searchpredefinedapi/v1/SearchPredefinedApi/Documents/Tabu/PBeqc2BmgBd6uVa+cZKL5qukzE9SlfP+jGj8FeReyo8=",
+"file": "raw/verdicts/v-6-683-2023.pdf",
+"size": 3784114,
+"sha": "e4baed84d30fd3cb"
+},
+"v-7-309-2026": {
+"kind": "verdicts",
+"url": "https://free-justice.openapi.gov.il/free/moj/portal/rest/searchpredefinedapi/v1/SearchPredefinedApi/Documents/Tabu/PBeqc2BmgBd6uVa+cZKL5mI5xMZmTplcOdC9Cy1A7Hg=",
+"file": "raw/verdicts/v-7-309-2026.pdf",
+"size": 224821,
+"sha": "75f232f9190c0c3c"
+},
+"v-5-1270-2025": {
+"kind": "verdicts",
+"url": "https://free-justice.openapi.gov.il/free/moj/portal/rest/searchpredefinedapi/v1/SearchPredefinedApi/Documents/Tabu/PBeqc2BmgBd6uVa+cZKL5jRmtF7cVY7Pq76E0kCKZb8=",
+"file": "raw/verdicts/v-5-1270-2025.pdf",
+"size": 105372,
+"sha": "b981775e24a588cc"
+},
+"v-5-214-2021": {
+"kind": "verdicts",
+"url": "https://free-justice.openapi.gov.il/free/moj/portal/rest/searchpredefinedapi/v1/SearchPredefinedApi/Documents/Tabu/PBeqc2BmgBd6uVa+cZKL5p1+3cmikHAcnn1fqv6hyM0=",
+"file": "raw/verdicts/v-5-214-2021.pdf",
+"size": 207599,
+"sha": "3b2204b0c592a9e1"
+},
+"v-5-1358-2026": {
+"kind": "verdicts",
+"url": "https://free-justice.openapi.gov.il/free/moj/portal/rest/searchpredefinedapi/v1/SearchPredefinedApi/Documents/Tabu/PBeqc2BmgBd6uVa+cZKL5igeL~qE1aRPIOq1drodMf4=",
+"file": "raw/verdicts/v-5-1358-2026.pdf",
+"size": 109454,
+"sha": "c9ebdbab4e7f67ad"
+},
+"v-5-1170-2026": {
+"kind": "verdicts",
+"url": "https://free-justice.openapi.gov.il/free/moj/portal/rest/searchpredefinedapi/v1/SearchPredefinedApi/Documents/Tabu/PBeqc2BmgBd6uVa+cZKL5vHv0g57lYLVOTCoSlgRD9Y=",
+"file": "raw/verdicts/v-5-1170-2026.pdf",
+"size": 113489,
+"sha": "dff10618e9d05498"
+},
+"v-5-674-2024": {
+"kind": "verdicts",
+"url": "https://free-justice.openapi.gov.il/free/moj/portal/rest/searchpredefinedapi/v1/SearchPredefinedApi/Documents/Tabu/PBeqc2BmgBd6uVa+cZKL5j~TK~UUe6WD1yA1r2ak0Wo=",
+"file": "raw/verdicts/v-5-674-2024.pdf",
+"size": 165428,
+"sha": "8221f5eed428f11f"
+},
+"v-5-1005-2026": {
+"kind": "verdicts",
+"url": "https://free-justice.openapi.gov.il/free/moj/portal/rest/searchpredefinedapi/v1/SearchPredefinedApi/Documents/Tabu/PBeqc2BmgBd6uVa+cZKL5orJ9paJ~RCVG2cq4OZp1pk=",
+"file": "raw/verdicts/v-5-1005-2026.pdf",
+"size": 96204,
+"sha": "aaf50083056afc7c"
+},
 "a-151-2026": {
 "kind": "appeals",
 "url": "https://www.gov.il/BlobFolder/dynamiccollectorresultitem/151-2026/he/appeals_151-2026.pdf",
@@ -14072,6 +14128,13 @@
 "file": "raw/appeals/a-266-2025.pdf",
 "size": 188571,
 "sha": "a47b62361a926e0b"
+},
+"a-307-2025": {
+"kind": "appeals",
+"url": "https://www.gov.il/BlobFolder/dynamiccollectorresultitem/307-2025/he/appeals_307-2025.pdf",
+"file": "raw/appeals/a-307-2025.pdf",
+"size": 100035,
+"sha": "51fb8f257a7603f5"
 },
 "r-activity-report-tabu-2023": {
 "kind": "reports",

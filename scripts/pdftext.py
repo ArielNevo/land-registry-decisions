@@ -9,6 +9,8 @@ import statistics
 
 import pymupdf
 
+import digits
+
 HEB = re.compile(r"[֐-׿]")
 LTR = re.compile(r"[0-9A-Za-z]")
 # punctuation that sits between digits inside a number/date and travels with the LTR run
@@ -23,8 +25,8 @@ def _line_text(chars):
     chars = [c for c in chars if c[2] not in ("‏", "‎")]
     if not chars:
         return ""
-    # Hebrew documents: any Hebrew letter makes the line right-to-left.
-    is_rtl = any(HEB.match(c[2]) for c in chars)
+    # Hebrew documents: a line runs right to left, also one that holds only numbers; only Latin text runs left to right.
+    is_rtl = any(HEB.match(c[2]) for c in chars) or not any("A" <= c[2].upper() <= "Z" for c in chars)
     chars.sort(key=lambda c: -c[0] if is_rtl else c[0])
     out = []
     prev = None
@@ -44,8 +46,13 @@ def _line_text(chars):
             # space glyphs on top of the next letter, which splits words ("החלט ה")
             if (pending_space and gap > 0.35 * pending_space) or gap > GAP * size:
                 out.append(" ")
+            # a footnote mark is printed small and close to the word or number before it: "2022" + 1 is not "20221"
+            elif (ch.isdigit() and (HEB.match(prev[3]) or prev[3].isdigit() or prev[3] == "%") or prev[3].isdigit() and HEB.match(ch)) and min(size, prev[2]) < 0.78 * max(size, prev[2]):
+                out.append(" ")
+            elif ch == "%" and prev[3].isdigit() and size > 1.28 * prev[2]:
+                out.append(" ")
         out.append(ch)
-        prev = (x0, x1)
+        prev = (x0, x1, size, ch)
         pending_space = 0.0
     s = "".join(out)
     if not is_rtl:
@@ -53,7 +60,7 @@ def _line_text(chars):
     # In RTL reading order, LTR runs (numbers, Latin) came out reversed: flip them back.
     def flip(m):
         return m.group(0)[::-1]
-    s = re.sub(r"[0-9A-Za-z](?:[0-9A-Za-z./:\-,%]*[0-9A-Za-z%])?", flip, s)
+    s = re.sub(r"%?[0-9A-Za-z](?:[0-9A-Za-z./:\-,%]*[0-9A-Za-z%])?", flip, s)
     return s
 
 
@@ -85,6 +92,7 @@ class Unmapped:
     """Some files of 2001-2011 keep the final letters (and the shekel sign, dashes, quotes) in a second font whose codes mean
     nothing: "ההליכי\\x1d". Each code gets a placeholder here, and resolve() finds the letter from the words it completes."""
     def __init__(self, spaces=False):
+        self.repaired = False                                          # set by pdf_lines: the file had wrong digits
         self.ids, self.spaces = {}, spaces                             # spaces: in a few files even the final mem is stored as a space
 
     def mark(self, font, ch):
@@ -174,9 +182,12 @@ def page_lines(page, digit_fixes=None, unmapped=None):
                     if legacy:
                         ch = _legacy_char(ch) or ch
                         ch = {"(": ")", ")": "("}.get(ch, ch)   # that font draws brackets mirrored
-                    if digit_fixes and ch.isdigit():
-                        ch = digit_fixes.get((round(x0, 1), round(y0, 1)), ch)
-                    if unmapped is not None and not HEB.match(ch) and (unmapped.spaces or ch not in " \xa0") and (SUBST.search(sp["font"]) or (ord(ch) < 32 and ch not in "\t\n\r")):
+                    new = None
+                    if digit_fixes:                            # a font whose table gives another digit than the one printed
+                        old, new = digit_fixes.get((round(c["origin"][0], 1), round(c["origin"][1], 1)), (None, None))
+                        new = new if old == c["c"] else None
+                        ch = new or ch
+                    if unmapped is not None and not new and not HEB.match(ch) and (unmapped.spaces or ch not in " \xa0") and (SUBST.search(sp["font"]) or (ord(ch) < 32 and ch not in "\t\n\r")):
                         ch = unmapped.mark(sp["font"], ch)
                     if ord(ch) < 32:
                         ch = " "                                   # legacy fonts use control codes as word spaces
@@ -200,40 +211,9 @@ def page_lines(page, digit_fixes=None, unmapped=None):
     return out
 
 
-def _broken_digit_fonts(doc):
-    """Fonts whose ToUnicode table maps digits inconsistently (one digit -> several glyphs). Seen in the
-    2003 interim report: "2003" came out as "3002". In those subset fonts the glyph ids are the standard
-    ones ('0' = 19 ... '9' = 28), so the digit can be read from the glyph id instead."""
-    from collections import defaultdict
-    seen = defaultdict(lambda: defaultdict(set))
-    for page in doc:
-        for sp in page.get_texttrace():
-            for ch in sp["chars"]:
-                if 48 <= ch[0] <= 57:
-                    seen[sp["font"]][ch[0]].add(ch[1])
-    broken = set()
-    for font, m in seen.items():
-        gids = [g for v in m.values() for g in v]
-        if any(len(v) > 1 for v in m.values()) and sum(17 <= g <= 28 for g in gids) >= 0.9 * len(gids):
-            broken.add(font)
-    return broken
-
-
-def _gid_digit_fixes(page, broken):
-    fixes = {}
-    for sp in page.get_texttrace():
-        if sp["font"] not in broken:
-            continue
-        for ch in sp["chars"]:
-            if 48 <= ch[0] <= 57 and 17 <= ch[1] <= 28:      # standard order: . / 0 1 ... 9
-                fixes[(round(ch[3][0], 1), round(ch[3][1], 1))] = "./0123456789"[ch[1] - 17]
-    return fixes
-
-
 def pdf_lines(path, unmapped=None):
     doc = pymupdf.open(path)
-    broken = _broken_digit_fonts(doc)
-    pages = []
-    for p in doc:
-        pages.append(page_lines(p, _gid_digit_fixes(p, broken) if broken else None, unmapped))
-    return pages, doc.page_count
+    fixes = digits.fixes(path, SUBST)
+    if unmapped is not None:
+        unmapped.repaired = any(old != c for f in fixes for old, c in f.values())
+    return [page_lines(p, f, unmapped) for p, f in zip(doc, fixes)], doc.page_count

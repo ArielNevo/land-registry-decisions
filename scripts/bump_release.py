@@ -15,6 +15,7 @@ import argparse
 import json
 import pathlib
 import re
+import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -54,6 +55,8 @@ def main():
     old = current()
     if a.check:
         bad = check(old)
+        if subprocess.run([sys.executable, str(ROOT / "scripts/hash_files.py"), "--check"]).returncode:
+            bad.append("docs/js/hashes.js")
         print(f"release {old}: " + ("all places agree" if not bad else f"{len(bad)} mismatches"))
         for b in bad:
             print("  ", b)
