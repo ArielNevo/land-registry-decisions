@@ -1,17 +1,18 @@
 /* שאלו את הטאבו · UI. Search runs in the browser: BM25 over a prebuilt index (engine.js) + a small local semantic model (semantic.js).
    Loading: the page opens with light metadata only. The word index loads on the first sign of a search, the phrase
    positions only for a phrase, the language model only for a smart search, and each text only when it is shown. */
-import {Engine, tokenize, hlRegex, reEsc, normalize} from "./engine.js?v=11";
-import {Semantic, sentences} from "./semantic.js?v=11";
-import {PERSPECTIVES, draw, OUT_COLOR, OUTCOMES} from "./charts.js?v=11";
-import {renderOfficial} from "./official.js?v=11";
-import {initProcedures, showProcedures, procState, similar} from "./procedures.js?v=11";
-import {parseParcel} from "./parcel.js?v=11";
-import {createPaths, match} from "./paths.js?v=11";
-import {stance} from "./stance.js?v=11";
-import {count} from "./count.js?v=11";
-import {heavy} from "./heavy.js?v=11";
-const REL = "v=11";   // bump on each release (also in index.html, semantic.js and the import URLs)
+import {Engine, tokenize, hlRegex, reEsc, normalize} from "./engine.js?v=12";
+import {Semantic, sentences} from "./semantic.js?v=12";
+import {PERSPECTIVES, draw, OUT_COLOR, OUTCOMES} from "./charts.js?v=12";
+import {renderOfficial} from "./official.js?v=12";
+import {initProcedures, showProcedures, procState, similar} from "./procedures.js?v=12";
+import {parseParcel} from "./parcel.js?v=12";
+import {createPaths, match} from "./paths.js?v=12";
+import {stance} from "./stance.js?v=12";
+import {count} from "./count.js?v=12";
+import {heavy} from "./heavy.js?v=12";
+import {candidates, fuse, order, LEX, NEAR} from "./rank.js?v=12";
+const REL = "v=12";   // bump on each release (also in index.html, semantic.js and the import URLs)
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -171,21 +172,21 @@ function lookup(q) {
   return hit.length ? hit.map(x => x[1]) : null;
 }
 
-const LEX = 25, NEAR = 40;          // a search by meaning keeps the closest documents: so many by words, so many by meaning
 let raw = null;                     // the last question with all its candidates, before any filter
 
 async function search({keepPage = false, calm = false} = {}) {
-  const me = ++run, q = $("#q").value.trim();
+  const me = ++run, q = $("#q").value.trim().slice(0, 1000);
+  $("#better")?.remove(); if (q !== state.q) touched = "";
   if (q && q !== search.counted) { search.counted = q; count("search"); if (state.mode === "exact") count("search_exact"); }
   state.q = q; state.sort = $("#opt-sort").value;
   asked();
   if (!keepPage) state.shown = PAGE;
   const m = q.match(/^#(\S+)$/);
   if (m && byId.has(m[1])) { openDoc(m[1]); return; }
-  const key = JSON.stringify([q, state.mode, opts(), SEM.state]);
+  const key = JSON.stringify([q, state.mode, opts(), $("#opt-syn").checked, SEM.state]);
   if (raw?.key !== key) {
     const [x] = await Promise.all([ask(q, me), match(q) && PATHS.load().catch(() => {})]); if (!x || me !== run) return;
-    raw = {...x, key: JSON.stringify([q, state.mode, opts(), SEM.state])};
+    raw = {...x, key: JSON.stringify([q, state.mode, opts(), $("#opt-syn").checked, SEM.state])};
   }
   await show({calm, me});
 }
@@ -214,6 +215,15 @@ function inParcel(q) {
       : `לא מצאנו פסק דין בעניין ${name}.${other > 0 ? " המספרים מופיעים במסמכים שלמטה." : ""}`) + (x.h && block > own.length ? ` <button class="link" data-q="גוש ${x.g}">כל פסקי הדין בגוש ${x.g} (${nf(block)})</button>` : "");
     return {...x, notice, scores, hl: more.hl};
   })();
+}
+/** the language model arrived while the visitor already reads the list by words: nothing moves under their eyes, the better list is offered */
+let touched = "";
+const reading = () => state.view === "search" && (touched === state.q || !$("#drawer").hidden || $("#doc").open || $("#list").getBoundingClientRect().top < innerHeight * .35);
+function offerBetter() {
+  $("#better")?.remove();
+  const b = document.createElement("div"); b.id = "better"; b.setAttribute("role", "status");
+  b.innerHTML = `<span>מודל השפה מוכן. אפשר לסדר את התוצאות לפי המשמעות.</span><button type="button" data-better="1">להציג</button><button type="button" data-better="0" aria-label="להשאיר את הרשימה כמו שהיא">✕</button>`;
+  document.body.append(b);
 }
 /** all the candidates for a question; null when a newer question has started */
 async function ask(q, me) {
@@ -245,33 +255,20 @@ async function ask(q, me) {
     if (saveData() && SEM.state === "idle") notice = `הדפדפן במצב חיסכון בנתונים, ולכן החיפוש הוא לפי מילים. <button class="link" data-loadmodel="1">טעינת מודל השפה (כ־40MB)</button>`;
     else {
       notice = "אלה תוצאות לפי מילים. מודל השפה נטען ברקע (פעם אחת, כ־40MB), והתוצאות יסודרו מחדש לפי משמעות כשיהיה מוכן.";
-      if (!search.pending) { search.pending = true; ensureModel().then(() => { search.pending = false; if (state.q && state.mode === "smart") search({keepPage: true, calm: true}); }); }
+      if (!search.pending) { search.pending = true; ensureModel().then(() => { search.pending = false; if (state.q && state.mode === "smart") SEM.state === "ready" && reading() ? offerBetter() : search({keepPage: true, calm: true}); }); }
     }
   } else if (SEM.state === "failed") notice = "מודל השפה לא נטען בדפדפן הזה, ולכן החיפוש הוא לפי מילים בלבד.";
-  const strict = ENG.run(q, {...opts(), substring: true}), loose = ENG.runLoose(q, opts()), hl = loose.hl;
-  (strict.hl.subs || []).forEach(x => hl.subs.push(x));
-  const lex = [...loose.scores.entries()].sort((a, b) => b[1] - a[1]).map(x => x[0]);
-  let sem = [];
-  if (SEM.state === "ready") { const qv = await SEM.one(q, "query: "); if (me !== run) return null; sem = SEM.rank(qv); }
-  if (!lex.length) notice = (typo(q) || "") + " " + notice;
-  // one or two words: the user is looking for where they appear
-  return {q, exact, smart: true, hl, notice, strict: strict.scores, lex, sem, shortQ: tokenize(q).length <= 2};
+  const x = await candidates(ENG, SEM.state === "ready" ? SEM : null, q, {...opts(), syn: $("#opt-syn").checked}); if (me !== run) return null;
+  if (!x.lex.length) notice = (typo(q) || "") + " " + notice;
+  return {q, exact, smart: true, notice, ...x};
 }
 /** The documents of the current filter, with their scores. In a search by meaning the filter comes first and the closest
     documents are chosen inside it: choosing "appeals" brings the closest appeals, not the few that made the general list. */
 function scope() {
   const fits = d => passYears(D[d]) && passFacets(D[d]);
   if (!raw.smart) return {scores: raw.scores, list: [...raw.scores.keys()].filter(fits), near: new Map(), sem: new Map(), passages: new Map(), exactHits: null};
-  const all = !nFilters(), lex = all ? raw.lex : raw.lex.filter(fits), sem = raw.sem.filter(x => all ? x.top : fits(x.d)), strict = all ? raw.strict : new Map([...raw.strict].filter(([d]) => fits(d)));
-  const fused = new Map(), add = (d, s) => fused.set(d, (fused.get(d) || 0) + s);
-  lex.forEach((d, r) => add(d, 1 / (60 + r)));
-  for (const [d, sc] of strict) add(d, raw.shortQ ? (sc > .2 ? .06 : .03) : .01);
-  sem.forEach((x, r) => add(x.d, 1.2 / (60 + r)));
   const about = PATHS.get(match(raw.q)), it = new Set(about?.issues), from = about?.src || "verdicts";                 // the question tells of a known situation: rulings about it come a little earlier
-  if (it.size) for (const d of fused.keys()) if (D[d].src === from && D[d].issues?.some(i => it.has(i))) add(d, .008);
-  const keep = new Set([...strict.keys(), ...lex.slice(0, LEX), ...sem.slice(0, NEAR).map(x => x.d)]), used = sem.filter(x => keep.has(x.d) || all);
-  return {scores: fused, list: [...fused.keys()].filter(d => keep.has(d)), exactHits: strict.size,
-    near: new Map(used.map(x => [x.d, x.near])), sem: new Map(used.map(x => [x.d, x.s])), passages: new Map(used.map(x => [x.d, x.p]))};
+  return fuse(raw, nFilters() ? fits : null, it.size ? d => D[d].src === from && D[d].issues?.some(i => it.has(i)) : null);
 }
 /** sort, count and draw the current filter */
 async function show({calm = false, me = run} = {}) {
@@ -279,7 +276,7 @@ async function show({calm = false, me = run} = {}) {
   const byDate = (a, b) => (D[b].date || "").localeCompare(D[a].date || "") || a - b;
   if (state.sort === "new" || (state.sort === "rel" && raw.empty)) list.sort(byDate);
   else if (state.sort === "old") list.sort((a, b) => (D[a].date || "9").localeCompare(D[b].date || "9") || a - b);
-  else list.sort((a, b) => scores.get(b) - scores.get(a) || byDate(a, b));
+  else order(D, scores, list);
   last = {list, hl: raw.empty ? null : raw.hl, sem, passages, near, exact: raw.exact, q, exactHits, found: !!raw.found, parcel: raw.parcel};
   renderFacets();
   writeHash(); asked();
@@ -350,14 +347,14 @@ async function renderTurn(me) {
   const exactLine = !last.exact && last.exactHits !== null && tokenize(q).length <= 3
     ? `<div class="exact-line">${last.exactHits ? `המילים עצמן מופיעות ב־<b>${nf(last.exactHits)}</b> ${last.exactHits === 1 ? "מסמך" : "מסמכים"}, כולל צורות ונטיות. <button class="link" data-exactonly="1">הצגת המסמכים האלה בלבד</button>` : "המילים עצמן לא מופיעות באף מסמך. התוצאות קרובות במשמעות."}</div>` : "";
   const tag = last.found ? "לפי מספר תיק" : last.exact ? "חיפוש מילים" : SEM.state === "ready" ? "משמעות + מילים" : "חיפוש מילים";
-  const shell = body => `<div class="turn"><div class="bubble-user"><div>${esc(q)}</div></div><div class="answer"><div class="answer-head"><span class="orb" aria-hidden="true"></span><b>${head()}</b><span class="tag">${tag}</span></div>${exactLine}<div id="lead"></div><div id="picks">${body}</div>${top.some(d => D[d].src === "procedures") ? `<p class="p-call">שואלים איך לפעול מול הלשכה? <button type="button" class="link" data-view="procedures" data-pgo="1">לתשובה לפי הנהלים</button></p>` : ""}</div></div>`;
+  const shell = body => `<div class="turn"><div class="bubble-user"><div>${esc(q)}</div></div><div class="answer"><div class="answer-head"><span class="orb" aria-hidden="true"></span><b>${head()}</b><span class="tag">${tag}</span></div>${exactLine}<div id="lead"></div><div id="picks">${body}</div>${last.found ? "" : formsLine()}${top.some(d => D[d].src === "procedures") ? `<p class="p-call">שואלים איך לפעול מול הלשכה? <button type="button" class="link" data-view="procedures" data-pgo="1">לתשובה לפי הנהלים</button></p>` : ""}</div></div>`;
   const kept0 = $("#lead")?.dataset.q === q ? $("#lead").innerHTML : "";                     // the same question again (the model arrived, a filter was removed): nothing jumps
   box.innerHTML = shell(top.length ? `<div class="typing" aria-hidden="true"><span></span><span></span><span></span></div>` : "");
   $("#lead").dataset.q = q; if (!nFilters()) $("#lead").innerHTML = kept0;
   renderLead(me);
   if (!top.length) return;
   const srcs = await Promise.all(top.map(sentencesOf)); if (me !== run) return;
-  const cov = coverage(), cands = top.flatMap((d, i) => srcs[i].map(s => ({d, s, cov: cov(s) - .03 * i})));
+  const cov = coverage(), cands = top.flatMap((d, i) => srcs[i].map(s => [s, cov(s)]).filter(([, c]) => last.exact || c >= .12).map(([s, c]) => ({d, s, cov: c - .03 * i})));      // near in meaning is not enough for a quote: it has to speak of what was asked
   // every document keeps its three best sentences by words, and the rest compete for the places left
   const uniq = [...new Map(cands.map(c => [c.s, c])).values()].sort((a, b) => b.cov - a.cov), kept = new Map();
   uniq.forEach(c => { const n = kept.get(c.d) || 0; c.first = n < 3; kept.set(c.d, n + 1); });
@@ -381,19 +378,15 @@ async function renderTurn(me) {
     <div class="extract-note">המשפטים מועתקים כלשונם מהמסמכים, בלי ניסוח של מודל שפה. משפט מתוך פסק דין יכול להיות גם טענה של צד, ולכן כדאי לפתוח את המסמך. המספר מפנה לתוצאה ברשימה.</div>` : "";
 }
 
-/* which word forms the morphological search matched, per query word */
+/* what was searched besides the words as typed: their other forms, and close words from lexicon.js. Always said, and can be turned off */
 function formsLine() {
-  const fs = (last.hl?.forms || []).filter(f => !f.term.endsWith("*") && f.term.length >= 3 && tokenize(state.q).length <= 6);
-  if (!fs.length) return "";
-  const morphOn = $("#opt-prefix").checked || $("#opt-suffix").checked || $("#opt-derive").checked;
-  const rows = fs.map(f => {
-    const others = f.forms.filter(([t]) => t !== f.term), self = f.forms.find(([t]) => t === f.term), show = others.slice(0, 8);
-    const chip = ([t, n]) => `<button type="button" class="form" data-q="=${esc(t)}" title="חיפוש הצורה הזאת בלבד">${esc(t)}<small>${nf(n)}</small></button>`;
-    if (f.eq) return `<div><b>"${esc(f.term)}"</b> כצורה אחת בלבד (${docs(self ? self[1] : 0)}). <button type="button" class="link" data-q="${esc(f.term)}">חיפוש עם כל הצורות</button></div>`;
-    if (!others.length) return `<div><b>"${esc(f.term)}"</b>${self ? ` (${docs(self[1])})` : " לא מופיעה במאגר"}.</div>`;
-    return `<div><b>"${esc(f.term)}"</b> ${(self ? [self] : []).concat(show).map(chip).join("")}${others.length > show.length ? `<span class="muted"> ועוד ${others.length - show.length}</span>` : ""}</div>`;
-  });
-  return `<details class="forms-line"><summary>${morphOn ? "חיפשנו גם את הצורות" : "החיפוש המורפולוגי כבוי: נמצאה רק הצורה שנכתבה"}</summary><div>${rows.join("")}<div class="muted small">המספר הוא כמות המסמכים. לחיצה על צורה מחפשת אותה בלבד.</div></div></details>`;
+  const all = last.hl?.forms || [], chip = (t, n) => `<button type="button" class="form" data-q="=${esc(t)}" title="חיפוש הצורה הזאת בלבד">${esc(t)}${n ? `<small>${nf(n)}</small>` : ""}</button>`;
+  const near = [...new Set([...all.flatMap(f => f.syn || []), ...(last.hl?.related || [])])].filter(w => !all.some(f => f.term === w));
+  const syn = near.length ? `<p class="close-line">חיפשנו גם מילים קרובות: ${near.slice(0, 8).map(w => `<b>${esc(w)}</b>`).join(", ")}. <button type="button" class="link" data-nosyn="1">בלי מילים קרובות</button></p>` : !$("#opt-syn").checked && !last.exact ? `<p class="close-line">החיפוש היה בלי מילים קרובות. <button type="button" class="link" data-nosyn="0">להוסיף אותן</button></p>` : "";
+  const fs = all.filter(f => !f.term.endsWith("*") && f.term.length >= 3 && f.forms.length > 1);
+  if (!fs.length || tokenize(state.q).length > 6) return syn;
+  const rows = fs.map(f => `<div><b>${esc(f.term)}</b> ${f.forms.slice(0, 8).map(([t, n]) => chip(t, n)).join("")}${f.forms.length > 8 ? `<span class="muted"> ועוד ${nf(f.forms.length - 8)}</span>` : ""}</div>`);
+  return `${syn}<details class="forms-line"><summary>הצורות שחיפשנו</summary><div>${rows.join("")}<div class="muted small">המספר הוא כמות המסמכים. לחיצה על צורה מחפשת אותה בלבד.</div></div></details>`;
 }
 
 const metaLine = (doc, full) => `<span class="src s-${doc.src}">${esc(doc.src === "verdicts" ? doc.kind : SRC[doc.src].one)}</span>${doc.date ? `<span class="num">${fmtDate(doc.date)}</span>` : doc.src === "reports" && doc.year ? `<span class="num">${doc.year}</span>` : ""}${doc.outcome && doc.outcome !== "לא זוהה" ? `<span class="badge ${outcomeClass(doc.outcome)}">${esc(doc.outcome)}</span>` : ""}${doc.office ? `<span>${esc(doc.office)}</span>` : ""}${doc.decider ? `<span>${esc(doc.decider)}</span>` : ""}${doc.case && ruling(doc) ? `<span>תיק <bdi class="num">${esc(doc.case)}</bdi></span>` : ""}${doc.city && full ? `<span>${esc(doc.city)}</span>` : ""}`;
@@ -483,6 +476,7 @@ function renderQuick() {
   if (!box.childElementCount) box.innerHTML = `<button type="button" data-kind="">הכול</button>` + Object.entries(SRC).map(([k, x]) => `<button type="button" data-kind="${k}">${x.short}<small></small></button>`).join("");
   for (const b of box.children) {
     const k = b.dataset.kind; b.setAttribute("aria-pressed", k ? on.has(k) : !on.size);
+    if (!k) b.textContent = raw?.smart && state.q ? "הקרובים ביותר" : "הכול";            // in a search by meaning every type has its own closest documents, so the types add up to more
     if (k) { b.className = n.get(k) ? "" : "zero"; b.lastElementChild.textContent = nf(n.get(k) || 0); }
   }
 }
@@ -573,8 +567,8 @@ function citation(d) {
 const TAB = {paths: "search", topics: "insights", authority: "insights", about: "insights", quality: "insights"};      // which of the four main tabs a page belongs to
 const TITLES = {search: "שאלו את הטאבו", paths: "מה קרה אצלכם", map: "על המפה", procedures: "נהלים", insights: "מפות ותובנות", topics: "נושאים", authority: "על הרשות", about: "אודות", quality: "איכות הנתונים"};
 function setView(v, push = true, anchor = null) {
-  if (!TITLES[v]) v = "search";
-  const same = state.view === v;
+  if (!Object.hasOwn(TITLES, v)) v = "search";
+  const same = state.view === v; if (!same) $("#better")?.remove();
   state.view = v;
   const tab = TAB[v] || v, here = (b, on, cur) => { b.classList.toggle("on", on); cur ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"); };
   $$(".nav button").forEach(b => here(b, b.dataset.view === tab, b.dataset.view === v || (b.dataset.view === tab && tab === "insights")));
@@ -587,7 +581,7 @@ function setView(v, push = true, anchor = null) {
     if (v === "insights") { drawPerspective(); if (!$("#official").childElementCount) renderOfficial($("#official"), REL, {open: openDoc}).catch(e => console.error(e)); }
     if (v === "map") showMap();
     if (v === "paths") PATHS.show(pathArg).then(p => { if (p) document.title = `${p.title} · שאלו את הטאבו`; }).catch(e => { console.error(e); $("#pa-page").innerHTML = `<p class="notice">העמוד לא נטען. רעננו ונסו שוב.</p>`; });
-    if (v === "procedures") showProcedures(procArgs).catch(e => console.error(e));
+    if (v === "procedures") { const a = procArgs; procArgs = {}; showProcedures(a).catch(e => console.error(e)); }
     if (v === "quality") renderQuality().catch(e => console.error(e));
     if (v === "about") playLogo();
     observeReveal();
@@ -699,15 +693,18 @@ async function renderQuality() {
       <li><b>השמות מופיעים כפי שפורסמו.</b> פסקי הדין פומביים ומתפרסמים ב־gov.il עם שמות הצדדים. גם כאן אפשר לחפש לפיהם.</li>
       <li><b>החקיקה.</b> נוסח נוח לקריאה ולא נוסח רשמי. ייתכן עיכוב בעדכון תיקוני חקיקה.</li>
     </ul>
+    <h3 aria-level="2">איך בודקים את החיפוש</h3>
+    <p>כתבנו 68 חיפושים שלכל אחד ידוע איזה מסמך צריך להימצא: מילים קצרות, שאלות שלמות ותיאורים בלשון יומיומית. 37 שימשו לכיול ו־31 לבדיקה בלבד. בקבוצת הבדיקה המסמך הנכון הופיע ראשון ב־15 חיפושים, לעומת 11 בגרסה הקודמת, ובין עשרת הראשונים ב־20, לעומת 18. כלומר בשליש מהחיפושים הקשים המסמך עדיין לא בעמוד הראשון, וכדאי לנסות ניסוח נוסף.</p>
+    <p>כשמילה שכתבתם לא נמצאת במסמכים, החיפוש מוסיף מילים קרובות, למשל "עובש" ו"רטיבות". הן מופיעות בשורה מעל התוצאות, ואפשר לוותר עליהן בלחיצה.</p>
     <h3 aria-level="2">איך נבנו התשובות בלשונית הנהלים</h3>
     <p>זו הלשונית היחידה באתר שיש בה תשובות מנוסחות. מודל שפה ניסח אותן מראש, והן קבועות: בזמן השאלה האתר רק מחפש אילו שאלות מוכנות דומות לה.</p>
     <ul>
-      <li><b>קריאה.</b> מודל שפה קרא את כל הסעיפים שבתוקף ו־64 הודעות והוראות מאתר הרשות, וכתב 286 שאלות ותשובות. 205 מהן נשענות על כמה סעיפים יחד.</li>
+      <li><b>קריאה.</b> מודל שפה קרא את כל הסעיפים שבתוקף ו־64 הודעות והוראות מאתר הרשות, וכתב 308 שאלות ותשובות. 218 מהן נשענות על כמה סעיפים יחד.</li>
       <li><b>ציטוט.</b> לכל שלב בתשובה צורף ציטוט. תוכנה בדקה שכל ציטוט נמצא מילה במילה בסעיף.</li>
-      <li><b>ניסיון להפריך.</b> קריאה נפרדת של מודל שפה בדקה כל תשובה מול הנהלים. 185 תשובות תוקנו בשלב הזה, בעיקר תנאי או מסמך שחסרו, או ניסוח שאלה שמתאים למקרה אחר. הבדיקה לא נעשתה בידי עובדי הרשות או משפטנים.</li>
+      <li><b>ניסיון להפריך.</b> קריאה נפרדת של מודל שפה בדקה כל תשובה מול הנהלים. 201 תשובות תוקנו בשלב הזה, בעיקר תנאי או מסמך שחסרו, או ניסוח שאלה שמתאים למקרה אחר. הבדיקה לא נעשתה בידי עובדי הרשות או משפטנים.</li>
       <li><b>למה צריך לאשר את השאלה.</b> כתבנו שאלות שדומות מאוד לשאלה מוכנה, אבל פרט מכריע אחד בהן שונה, למשל המוכר נפטר ולא הקונה. החיפוש לא ידע להבדיל ביניהן. לכן תשובה מוצגת רק אחרי שבוחרים את השאלה שלה, או כשמקלידים בדיוק את אחד הניסוחים שלה. ב־25 מתוך 27 שאלות כאלה במבחן סימן האתר מה שונה. בשתיים לא סימן, ולכן חשוב לקרוא את השאלה המוכנה עד סופה.</li>
-      <li><b>מבחן.</b> 110 שאלות נכתבו לפי הנהלים, בלי לראות את התשובות המוכנות. חצי שימשו לכיול, והתוצאות כאן הן של החצי השני. ב־38 מתוך 42 שאלות שיש להן תשובה בנהלים, סעיף נכון הופיע בין שלושת הראשונים. ב־37 מהן הוצעה שאלה מוכנה שהתשובה שלה נשענת על סעיף נכון.</li>
-      <li><b>כשהנהלים שותקים.</b> ב־12 מתוך 13 שאלות מבחן שאין להן תשובה בנהלים, האתר אמר שלא נמצאה הוראה מפורשת או הזהיר שייתכן שאין כזו.</li>
+      <li><b>מבחן.</b> 110 שאלות נכתבו לפי הנהלים, בלי לראות את התשובות המוכנות. חצי שימשו לכיול, והתוצאות כאן הן של החצי השני. ב־40 מתוך 42 שאלות שיש להן תשובה בנהלים, סעיף נכון הופיע בין שלושת הראשונים, לעומת 38 בגרסה הקודמת. ב־39 מהן הוצעה שאלה מוכנה שהתשובה שלה נשענת על סעיף נכון.</li>
+      <li><b>כשהנהלים שותקים.</b> ב־13 שאלות מבחן שאין להן תשובה בנהלים, האתר אמר בכולן שלא נמצאה הוראה מפורשת או הזהיר שייתכן שאין כזו. בבדיקה נוספת של 8 שאלות כאלה הוא עשה זאת ב־6, ולכן כדאי לקרוא תמיד את לשון הסעיף.</li>
     </ul>
     <h3 aria-level="2">איך נבנתה "בדיקת התיק"</h3>
     <p>כשבשאלה יש כמה נסיבות יחד, האתר מזהה את הפעולה ואת הנסיבות ומציג את הכללים שחלים עליהן. הזיהוי נעשה בדפדפן לפי מילים, ואפשר לתקן אותו בלחיצה.</p>
@@ -726,7 +723,7 @@ async function renderQuality() {
     <h3 aria-level="2">איך נבנו העמודים לפי מצב</h3>
     <p>מודל שפה ניסח את ההסברים לפי סעיפי החוק ובחר את הציטוטים. תוכנה בדקה שכל ציטוט נמצא מילה במילה במסמך. בבדיקה של 40 שאלות של אזרחים, קורא אחד, גם הוא מודל שפה, השווה את התשובה החדשה לתשובה של הגרסה הקודמת בלי לדעת מהי איזו: ב־33 שאלות הוא העדיף את החדשה, ב־4 את הקודמת, וב־3 הן היו שקולות. אחרי הבדיקה תוקנו המקרים שבהם התשובה לא התאימה לשאלה. משפטנים לא בדקו את העמודים.</p>
     <h3 aria-level="2">יומן עדכונים</h3>
-    <ul class="small"><li><b>דצמבר 2026, גרסה 11:</b> מתחת לחיפוש יש 14 מצבים נפוצים, כמו נזילה, ירושה או בנייה של שכן, ולכל אחד עמוד עם הוראות החוק, ציטוטים מפסקי דין והצעדים הבאים. גם תשובה לחיפוש נפתחת בתקציר כזה כשהמצב מזוהה. הציטוטים מעדיפים את דברי המפקח על פני טענות הצדדים. התפריט קוצר לארבעה חלקים. תוקנו ספרות שנקראו לא נכון ב־153 מסמכים ורווחים וסימני פיסוק בכ־1,100, והוסרו מספרי זהות נוספים. נוספו שישה פסקי דין והחלטה אחת בערר. 254 פסקי דין שהופיעו רק במספר תיק קיבלו כותרת שמתארת את הסכסוך. נוספו כפתור לדיווח על טעות וספירת שימוש בלי עוגיות.</li><li><b>דצמבר 2026, גרסה 10:</b> הגושים, החלקות והיישובים במפה נלקחים ישירות מהמרכז למיפוי ישראל, וכתובות מ־OpenStreetMap. מפת החום מוצגת מההתחלה, למפה צבעים משלה, החלקות נצבעות לפי פסק הדין, ואפשר לראות את הבניינים בתלת־ממד. מתחת למפה יש קישורים למאגרים רשמיים של משרד המשפטים על מקרקעין.</li><li><b>דצמבר 2026, גרסה 9:</b> במפה אפשר לצבוע את הנקודות לפי תוצאה, לפי שנה או לפי נושא אחד, להציג מפת חום ולבחור רקע כהה או מפורט. ליד המפה מוצג סיכום של האזור שרואים, ומתחתיה מה מייחד כל עיר ובאילו בניינים היו כמה הליכים. מכל חלקה יש קישור ל־GovMap ולהזמנת נסח רישום. לשונית המפה עברה למקום השלישי.</li><li><b>דצמבר 2026, גרסה 8:</b> מפה של פסקי הדין לפי חלקה, וחיפוש לפי גוש וחלקה. סינון מהיר יותר, שמוצא את המסמכים הקרובים ביותר בתוך הסוג שנבחר. בכל ערר מוצגים משפט שאומר על מה הוא ומשפט שמנמק את ההכרעה. אפשר לשמור חיפושים ולחזור אליהם, וכפתור החזרה של הטלפון חוזר לצעד הקודם. חלון המסמך בנייד תופס את כל המסך.</li><li><b>דצמבר 2026, גרסה 7:</b> החיפוש מזהה יחיד, רבים ונסמך גם כשסיומת המילה מתחלפת. למשל, "נזילה" מוצא עכשיו גם מסמכים שכתוב בהם רק "נזילות".</li><li><b>דצמבר 2026, גרסה 6:</b> בעמוד הרשות נוספו הגנת הקניין עם נתוני 2024–2026, סרטון, בעלי תפקידים בכירים ותרשים המבנה הארגוני. לדף האודות נוספו ציורים של קריית המשרד.</li><li><b>דצמבר 2026, גרסה 5:</b> בדיקת תיק בלשונית הנהלים: זיהוי הפעולה והנסיבות, הכללים שחלים עליהן עם ציטוט, וכללים נוספים מאותם סעיפים. העתקה מלאה יותר לעוזר AI. טבלאות בנהלים מוצגות שורה אחר שורה, ותוקנה טבלת החתימה מחדש בהנחיה המשותפת עם רמ"י.</li>
+    <ul class="small"><li><b>דצמבר 2026, גרסה 12:</b> החיפוש מבין גם מילים יומיומיות שלא כתובות במסמכים, ומסדר טוב יותר את התוצאות הראשונות. בנהלים נוספו 22 תשובות, ושאלה של "כמה זמן" או "כמה עולה" כבר לא מקבלת תשובה של כן או לא. ליד שאלה מוצעת כתוב מתי היא מתאימה רק למקרה מסוים. תוקנה התוצאה של 42 פסקי דין והחלטות אחרי קריאה חוזרת. כפתור החזרה שומר את התשובה בנהלים, סעיף נפתח בטלפון על כל המסך, ותוצאות לא מתחלפות תוך כדי קריאה.</li><li><b>דצמבר 2026, גרסה 11:</b> מתחת לחיפוש יש 14 מצבים נפוצים, כמו נזילה, ירושה או בנייה של שכן, ולכל אחד עמוד עם הוראות החוק, ציטוטים מפסקי דין והצעדים הבאים. גם תשובה לחיפוש נפתחת בתקציר כזה כשהמצב מזוהה. הציטוטים מעדיפים את דברי המפקח על פני טענות הצדדים. התפריט קוצר לארבעה חלקים. תוקנו ספרות שנקראו לא נכון ב־153 מסמכים ורווחים וסימני פיסוק בכ־1,100, והוסרו מספרי זהות נוספים. נוספו שישה פסקי דין והחלטה אחת בערר. 254 פסקי דין שהופיעו רק במספר תיק קיבלו כותרת שמתארת את הסכסוך. נוספו כפתור לדיווח על טעות וספירת שימוש בלי עוגיות.</li><li><b>דצמבר 2026, גרסה 10:</b> הגושים, החלקות והיישובים במפה נלקחים ישירות מהמרכז למיפוי ישראל, וכתובות מ־OpenStreetMap. מפת החום מוצגת מההתחלה, למפה צבעים משלה, החלקות נצבעות לפי פסק הדין, ואפשר לראות את הבניינים בתלת־ממד. מתחת למפה יש קישורים למאגרים רשמיים של משרד המשפטים על מקרקעין.</li><li><b>דצמבר 2026, גרסה 9:</b> במפה אפשר לצבוע את הנקודות לפי תוצאה, לפי שנה או לפי נושא אחד, להציג מפת חום ולבחור רקע כהה או מפורט. ליד המפה מוצג סיכום של האזור שרואים, ומתחתיה מה מייחד כל עיר ובאילו בניינים היו כמה הליכים. מכל חלקה יש קישור ל־GovMap ולהזמנת נסח רישום. לשונית המפה עברה למקום השלישי.</li><li><b>דצמבר 2026, גרסה 8:</b> מפה של פסקי הדין לפי חלקה, וחיפוש לפי גוש וחלקה. סינון מהיר יותר, שמוצא את המסמכים הקרובים ביותר בתוך הסוג שנבחר. בכל ערר מוצגים משפט שאומר על מה הוא ומשפט שמנמק את ההכרעה. אפשר לשמור חיפושים ולחזור אליהם, וכפתור החזרה של הטלפון חוזר לצעד הקודם. חלון המסמך בנייד תופס את כל המסך.</li><li><b>דצמבר 2026, גרסה 7:</b> החיפוש מזהה יחיד, רבים ונסמך גם כשסיומת המילה מתחלפת. למשל, "נזילה" מוצא עכשיו גם מסמכים שכתוב בהם רק "נזילות".</li><li><b>דצמבר 2026, גרסה 6:</b> בעמוד הרשות נוספו הגנת הקניין עם נתוני 2024–2026, סרטון, בעלי תפקידים בכירים ותרשים המבנה הארגוני. לדף האודות נוספו ציורים של קריית המשרד.</li><li><b>דצמבר 2026, גרסה 5:</b> בדיקת תיק בלשונית הנהלים: זיהוי הפעולה והנסיבות, הכללים שחלים עליהן עם ציטוט, וכללים נוספים מאותם סעיפים. העתקה מלאה יותר לעוזר AI. טבלאות בנהלים מוצגות שורה אחר שורה, ותוקנה טבלת החתימה מחדש בהנחיה המשותפת עם רמ"י.</li>
       <li><b>דצמבר 2026, גרסה 3:</b> לשונית נהלים: תשובות מצוטטות לשאלות עקרוניות, מפה של הנהלים לפי פעולה, צדדים ומסמכים, הוראות שפורסמו מחוץ לקובץ ונקודות שכדאי להבהיר. תוקנו כותרות של ארבעה סעיפים (1.1.54 ו־4.3.2 עד 4.3.4) שהיו שגויות כאן בגלל מספור כפול או חסר במקור.</li>
       <li><b>דצמבר 2026, גרסה 1:</b> המאגר הראשון: חמישה מקורות, חיפוש לפי מילים ולפי משמעות, קישור בין פסקי דין לסעיפי חוק, שש נקודות מבט ונתוני הרישום הרשמיים.</li></ul>`;
 }
@@ -843,7 +840,7 @@ function searchHash() {
 /* A step the visitor chose (a search, a tab, a document) gets its own place in the browser's history, so "back" returns to the
    step before it. Changes inside a step (a filter, a move of the map) only update the address. */
 let nav = false, docSteps = 0;
-const goTo = (h, push) => window.history[push ? "pushState" : "replaceState"](null, "", h ? "#" + h : location.pathname + location.search);
+const goTo = (h, push) => window.history[push ? "pushState" : "replaceState"](push ? null : window.history.state, "", h ? "#" + h : location.pathname + location.search);
 function writeHash(docId = $("#doc").open && docCur.doc ? docCur.doc.id : null) {
   const p = new URLSearchParams(searchHash());
   if (state.view !== "search") p.set("view", state.view);
@@ -853,9 +850,9 @@ function writeHash(docId = $("#doc").open && docCur.doc ? docCur.doc.id : null) 
   if (state.view === "procedures") { const x = procState(); if (x.pq) p.set("pq", x.pq); if (x.pane !== "map") p.set("pane", x.pane); if (x.s) p.set("s", x.s); }
   if (docId) p.set("doc", docId);
   const h = p.toString(), push = nav; nav = false;
-  if (h === location.hash.slice(1)) return;
+  if (h === location.hash.slice(1)) return false;
   if (push) docSteps = docId ? docSteps + 1 : 0;
-  goTo(h, push);
+  goTo(h, push); return push;
 }
 function readHash() {
   const p = new URLSearchParams(location.hash.slice(1));
@@ -894,7 +891,7 @@ function bind() {
   $("#qform").addEventListener("submit", e => { e.preventDefault(); submit(); });
   $$(".modes button").forEach(b => { b.onclick = () => setMode(b.dataset.mode); b.onkeydown = e => { if (/^Arrow/.test(e.key)) { e.preventDefault(); const o = $$(".modes button").find(x => x !== b); setMode(o.dataset.mode); o.focus(); } }; });
   const morphSync = () => { const on = ["#opt-prefix", "#opt-suffix", "#opt-derive"].some(x => $(x).checked); $("#morph-btn").classList.toggle("on", on); $("#morph-btn").setAttribute("aria-pressed", on); };
-  ["#opt-prefix", "#opt-suffix", "#opt-derive", "#opt-substring", "#opt-fuzzy", "#opt-field", "#opt-sort"].forEach(s => $(s).addEventListener("change", () => { morphSync(); search(); }));
+  ["#opt-prefix", "#opt-suffix", "#opt-derive", "#opt-substring", "#opt-fuzzy", "#opt-syn", "#opt-field", "#opt-sort"].forEach(s => $(s).addEventListener("change", () => { morphSync(); search(); }));
   $("#morph-btn").onclick = () => { const on = $("#morph-btn").getAttribute("aria-pressed") !== "true"; ["#opt-prefix", "#opt-suffix", "#opt-derive", "#opt-substring"].forEach(x => $(x).checked = on); morphSync(); if (state.q) search(); };
   $("#syntax-btn").onclick = () => $("#guide").showModal();
   $("#guide").addEventListener("click", e => {
@@ -919,12 +916,18 @@ function bind() {
   $("#more").onclick = () => { const n = state.shown; state.shown += PAGE; renderList(); $$("#list .item h3 a")[n]?.focus({preventScroll: true}); };
   $("#export").onclick = () => { count("export"); exportCsv(); };
   const tools = $("#mp-opts"); tools.onclick = () => { const on = tools.getAttribute("aria-expanded") !== "true"; tools.setAttribute("aria-expanded", on); $("#mp-tools").classList.toggle("open", on); };
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-better]"), k = e.target.closest(".skip");
+    if (b) { $("#better").remove(); if (b.dataset.better === "1") { search({keepPage: true, calm: true}); toResults(); } }
+    else if (k) { e.preventDefault(); const t = $(k.getAttribute("href")); t.tabIndex = -1; t.focus(); t.scrollIntoView({block: "start"}); }        // the address holds the search, so it is not replaced
+    else if (e.target.closest("#turn,#list,#quick")) touched = state.q;
+  });
   document.addEventListener("click", e => { if (e.target.closest("[data-pask]")) count("answer"); const a = e.target.closest("a[href^='https://www.gov.il']"); if (a) count("source"); });
   $("#dyk-prev").onclick = () => dyk(-1); $("#dyk-next").onclick = () => dyk(1);
   const hold = on => () => { dyk.held = on; clearTimeout(dykTimer); if (!on && !reduce) dykTimer = setTimeout(() => dyk(1), 6000); };
   for (const [e, v] of [["pointerenter", true], ["focusin", true], ["pointerleave", false], ["focusout", false]]) $(".dyk").addEventListener(e, hold(v));
   document.addEventListener("click", e => {
-    const el = e.target.closest("[data-open],[data-add],[data-rm],[data-q],[data-topic],[data-copy],[data-cite],[data-view],[data-ask],[data-dyk],[data-persp],[data-suggest],[data-exactonly],[data-srcf],[data-kind],[data-go],[data-keep],[data-forget],[data-sharesaved],[data-onmap],[data-docmap],[data-tofacts],[data-clear],[data-loadmodel],[data-path],[data-pathall],[data-count]");
+    const el = e.target.closest("[data-open],[data-add],[data-rm],[data-q],[data-topic],[data-copy],[data-cite],[data-view],[data-ask],[data-dyk],[data-persp],[data-suggest],[data-exactonly],[data-nosyn],[data-srcf],[data-kind],[data-go],[data-keep],[data-forget],[data-sharesaved],[data-onmap],[data-docmap],[data-tofacts],[data-clear],[data-loadmodel],[data-path],[data-pathall],[data-count]");
     if (!el || e.metaKey || e.ctrlKey) return;
     const s = el.dataset;
     if (s.count) count(s.count);
@@ -938,6 +941,7 @@ function bind() {
     else if (s.copy) { count("share"); copy(linkTo(s.copy), "הקישור הועתק"); }
     else if (s.cite) copy(citation(byId.get(s.cite)), "הציטוט הועתק");
     else if (s.view) { e.preventDefault(); closeDoc(); if (s.view === "procedures") procArgs = {s: s.psec, pq: s.pgo ? state.q : ""}; setView(s.view, true, s.anchor || null); }
+    else if (s.nosyn) { $("#opt-syn").checked = s.nosyn === "0"; search({calm: true}); }
     else if (s.ask) { $("#q").value = s.ask; setMode("smart", false); submit(); }
     else if (s.go !== undefined) { e.preventDefault(); $("#mine").close(); restore(s.go); }
     else if (s.keep) { const o = store.get(...RECENT).find(x => x.h === s.keep); if (o) { store.set(...SAVED, [o, ...store.get(...SAVED)].slice(0, 50)); renderMine(); $("#mine-title").focus(); toast("החיפוש נשמר"); } }
@@ -976,6 +980,7 @@ function bind() {
   addEventListener("hashchange", () => {
     const was = searchHash(), {view, doc} = readHash(); docSteps = doc ? Math.max(0, docSteps - 1) : 0;
     if (searchHash() !== was) search({calm: true});
+    procArgs.came = true;
     if (view !== state.view || view === "procedures" || view === "paths" || (view === "map" && mapArgs.m && !$("#doc").open)) setView(view, false);
     if (!doc || !byId.has(doc)) closeDoc(); else if (docCur.doc?.id !== doc) openDoc(doc, false);
   });
@@ -1013,17 +1018,21 @@ async function boot() {
   ENG = new Engine(D);
   const ys = [...new Set(D.map(d => d.year).filter(Boolean))].sort(), o = `<option value="">—</option>` + ys.map(y => `<option>${y}</option>`).join("");
   $("#y-from").innerHTML = o; $("#y-to").innerHTML = o;
-  hero(); typewriter(); bind(); initProcedures({REL, SEM, copy, reduce, sync: () => { if (state.view === "procedures") writeHash(); }, setView: v => { if (state.view !== v) { procArgs = {}; setView(v); } }}); dyk(0); renderTopics(); videos();
-  const {view, doc} = readHash();
+  hero(); typewriter(); bind(); initProcedures({REL, SEM, copy, reduce, sync: () => { if (state.view === "procedures") writeHash(); }, step: () => { if (state.view !== "procedures") return false; nav = true; return writeHash(); }, setView: v => { if (state.view === v) return false; procArgs = {}; setView(v); return true; }}); dyk(0); renderTopics(); videos();
+  const typed = $("#q").value, {view, doc} = readHash(), early = window.tabuEarly; window.tabuReady = true;          // asked or pressed before the data was in (release.js)
   setView(view, false);
   renderMine();
   PATHS.home($("#situ-cards")).catch(() => { $("#situ").hidden = true; });
   if (doc) openLinked(doc);
+  if (early?.form === "qform" && typed.trim()) $("#q").value = typed;
   const first = search();
+  if (early?.view) setView(early.view); else if (early?.form === "pform") $("#pform").requestSubmit(); else if (early && state.q) toResults();
+  if (!state.q && typed) $("#q").value = typed;                                    // still typing: the words stay in the box
   if (view === "search" && !doc && (state.q || nFilters())) $(".convo").scrollIntoView({behavior: "instant", block: "start"});      // a shared search opens at its answer
   await first;
 }
 boot().catch(e => {
-  console.error(e);
+  console.error(e); window.tabuReady = true;
+  for (const f of ["#notice", "#p-answer"]) $(f).innerHTML = ""; for (const f of ["#qform", "#pform"]) $(f).addEventListener("submit", x => x.preventDefault());
   $("#list").innerHTML = `<li class="empty">הנתונים לא נטענו. רעננו את העמוד, ואם זה לא עוזר נסו שוב בעוד כמה דקות.</li>`;
 });

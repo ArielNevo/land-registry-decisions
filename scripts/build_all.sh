@@ -27,5 +27,9 @@ node tests/engine.test.mjs
 node tests/paths.test.mjs
 node tests/counter.test.mjs
 node tests/heavy.test.mjs
+node tests/caserules.test.mjs
+node tests/answers.test.mjs   # every wording fits the answer it opens
 if [ -f .cache/proc_near.vec ]; then node tests/proc_near.mjs; fi
+# search quality on fixed questions: tests/embed.py writes their vectors to .cache/exam_vectors.json (see the head of the file)
+if [ -f .cache/exam_vectors.json ]; then node tests/search_exam.mjs .cache/exam_vectors.json; node tests/proc_exam.mjs .cache/exam_vectors.json; fi
 $PY tests/check_site.py

@@ -1,9 +1,9 @@
 /* The procedures tab: a question of principle → a prepared, cited answer and the sections that decide it; a map of the book; new directives; findings. */
-import {heavy} from "./heavy.js?v=11";
-import {count as tally} from "./count.js?v=11";
-import {Engine} from "./engine.js?v=11";
-import {ProcSearch, Vectors, bestLine, differ} from "./procsearch.js?v=11";
-import {CaseRules} from "./caserules.js?v=11";
+import {heavy} from "./heavy.js?v=12";
+import {count as tally} from "./count.js?v=12";
+import {Engine} from "./engine.js?v=12";
+import {ProcSearch, Vectors, bestLine, differ, assumes} from "./procsearch.js?v=12";
+import {CaseRules} from "./caserules.js?v=12";
 
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c]));
@@ -27,12 +27,14 @@ const st = {q: "", s: null, pane: "map", f: {act: null, who: null, doc: null}, u
 const unit = id => S.U[S.ix.get(id)];
 const name = u => u.n ? `סעיף ${u.n}` : `הוראה מ־${fmt(u.dt)}`;
 
-/** c: {REL, SEM, copy, reduce, sync, setView} from main.js */
+/** c: {REL, SEM, copy, reduce, sync, step, setView} from main.js. step() gives a question or a section its own place in the browser's history */
+let secSteps = 0, closing = false;                                         // how many sections were opened one from another, kept in the history entry itself: closing goes back over them
+const shut = () => { secSteps = 0; $("#pdoc").close(); };                  // closed because the visitor goes on to something else
 export function initProcedures(c) {
   C = c;
   const ta = $("#pq"), grow = () => { ta.style.height = "auto"; ta.style.height = Math.min(200, ta.scrollHeight) + "px"; };
   ta.addEventListener("input", grow);
-  ta.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(ta.value); } });
+  ta.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); back = ""; ask(ta.value); } });
   $("#pform").addEventListener("submit", e => { e.preventDefault(); back = ""; ask(ta.value); });
   $$("#p-tabs button").forEach((b, i, all) => {
     b.onclick = () => { st.pane = b.dataset.pane; pane(); C.sync(); };
@@ -41,8 +43,8 @@ export function initProcedures(c) {
   document.addEventListener("click", e => {
     const el = e.target.closest("[data-pask],[data-sec],[data-pf],[data-pup],[data-pact],[data-cop],[data-ccase]"); if (!el || e.metaKey || e.ctrlKey) return;
     const d = el.dataset;
-    if (d.pask) { e.preventDefault(); $("#pdoc").close(); C.setView("procedures"); back = el.classList.contains("p-mine") && last && !last.r.sure ? last.r.q : ""; ta.value = d.pask; grow(); ask(d.pask); }
-    else if (d.sec) { e.preventDefault(); openSection(d.sec, d.quote); }
+    if (d.pask) { e.preventDefault(); shut(); const moved = C.setView("procedures"); back = el.classList.contains("p-mine") && last && !last.r.sure ? last.r.q : ""; ta.value = d.pask; grow(); ask(d.pask, moved ? "same" : true); }
+    else if (d.sec) { e.preventDefault(); openSection(d.sec, d.quote, true); }
     else if (d.pf) pick(d.pf, d.v);
     else if (d.pup) { st.up = d.pup; renderUpdates(); $(`#p-pane [data-pup="${d.pup}"]`)?.focus({preventScroll: true}); }
     else if (d.pact) act(d.pact);
@@ -51,12 +53,12 @@ export function initProcedures(c) {
   });
   const dlg = $("#pdoc");
   dlg.addEventListener("click", e => { if (e.target === dlg || e.target.closest("[data-pclose]")) dlg.close(); });
-  dlg.addEventListener("close", () => { st.s = null; C.sync(); });
+  dlg.addEventListener("close", () => { const n = secSteps; secSteps = 0; st.s = null; if (n) { closing = true; window.history.go(-n); } else C.sync(); });
 }
 function pick(k, v) {
   if ($("#pdoc").open) {                                  // a tag inside a section opens the map on that tag
     st.f = {act: null, who: null, doc: null, [k]: v};
-    $("#pdoc").close(); st.pane = "map"; pane(); $("#p-tabs").scrollIntoView({block: "start"});
+    shut(); st.pane = "map"; pane(); $("#p-tabs").scrollIntoView({block: "start"});
     return;
   }
   st.f[k] = st.f[k] === v ? null : v;
@@ -64,12 +66,17 @@ function pick(k, v) {
   $(`#p-pane [data-pf="${k}"][data-v="${CSS.escape(v)}"]`)?.focus({preventScroll: true});
 }
 export const procState = () => ({pq: st.q, s: st.s, pane: st.pane});
-export async function showProcedures({pq = "", s = null, pane: pn = null} = {}) {
-  if (["map", "updates", "findings"].includes(pn)) st.pane = pn;
+export async function showProcedures({pq = "", s = null, pane: pn = null, came = false} = {}) {
+  const left = closing; closing = false;
+  if (["map", "updates", "findings"].includes(pn)) st.pane = pn; else if (came) st.pane = "map";
+  if (came && !pq && st.q) { run++; st.q = ""; last = null; back = ""; $("#pq").value = ""; $("#p-answer").innerHTML = ""; }      // "back" to before the question
   try { await load(); } catch (e) { console.error(e); $("#p-pane").innerHTML = `<p class="notice">הנתונים של הנהלים לא נטענו. רעננו את העמוד ונסו שוב.</p>`; return; }
   pane();
-  if (pq && pq !== st.q) { $("#pq").value = pq; const p = ask(pq, false); C.sync(); await p; }   // the question stays in the address, so that a reload keeps it
-  if (s && S.ix.has(s)) openSection(s); else if ($("#pdoc").open) $("#pdoc").close();
+  if (pq && pq !== st.q) { $("#pq").value = pq; ask(pq, false); C.sync(); }   // the question stays in the address, so that a reload keeps it
+  if (left) s = null;
+  secSteps = window.history.state?.sec || 0;
+  if (s && S.ix.has(s)) { if (st.s !== s || !$("#pdoc").open) openSection(s); } else if ($("#pdoc").open) shut();
+  if (left) C.sync();                                                      // the section came with a link: closing it returns to the page, not to the section
 }
 
 const get = (f, how) => fetch(`data/${f}?${C.REL}`).then(r => { if (!r.ok) throw new Error(f + " " + r.status); return r[how](); });
@@ -108,7 +115,7 @@ async function ask(q, push = true) {
   q = q.trim().slice(0, 600); if (!q) { $("#pq").focus(); return; }
   const me = ++run, box = $("#p-answer");
   if (st.counted !== q) { st.counted = q; tally("proc"); }                 // that a question was asked, never what it says
-  st.q = q; if (push) C.sync();
+  st.q = q; if (push === "same") C.sync(); else if (push) C.step();
   box.innerHTML = `<div class="turn"><div class="bubble-user"><div>${esc(q)}</div></div><div class="answer"><div class="answer-head"><span class="orb" aria-hidden="true">✦</span><b id="p-wait">מחפשים בנהלים…</b></div><div class="typing" aria-hidden="true"><span></span><span></span><span></span></div></div></div>`;
   box.scrollIntoView({behavior: C.reduce ? "auto" : "smooth", block: "start"});
   try {
@@ -129,13 +136,13 @@ const step = p => `<li><p>${esc(p.t)}</p>${p.c?.length ? `<details class="q"><su
 const citedBy = x => new Set([...x.a, ...x.v].flatMap(p => p.c.map(c => c.u)));
 
 /** "כן." answers the prepared wording; a visitor who asked it the other way round would read the opposite. The sentence after it stands on its own */
-const bottom = (x, q) => q.trim() === x.q ? x.s : x.s.replace(/^(?:כן|לא)\.\s+(?=\S)/, "");
+const bottom = (x, q) => q.trim() === x.q ? x.s : x.s.replace(/^(?:כן|לא)(?:\.\s+(?=\S)|,\s+(?!אם|ייתכן|אבל|בתנא|רק|כל עוד|כש|בהגשה|בחלוקה))/, "");
 function prepared(x, q) {
   const used = citedBy(x);
   const fresh = [...new Set([...used].flatMap(u => unit(u)?.x || []))].filter(i => !used.has(i) && unit(i).fo === "בתוקף" && unit(i).ib !== "כן").slice(0, 4);
   return `<p class="p-short">${esc(bottom(x, q))}</p><ol class="p-steps">${x.a.map(step).join("")}</ol>`
     + (x.v.length ? `<div class="p-open"><h3>מה הנהלים משאירים פתוח</h3><ul>${x.v.map(step).join("")}</ul></div>` : "")
-    + (fresh.length ? `<div class="p-new"><h3>הוראות חדשות שנוגעות לסעיפים האלה</h3><ul>${fresh.map(i => `<li><button type="button" class="link" data-sec="${i}">${esc(unit(i).t)}</button> <span class="muted small">${fmt(unit(i).dt)}</span></li>`).join("")}</ul></div>` : "");
+    + (fresh.length ? `<div class="p-new"><h3>הוראות חדשות שנוגעות לסעיפים האלה</h3><p class="small muted">פורסמו אחרי הנוהל או לצידו, ועשויות לשנות אותו. כדאי לפתוח אותן לפני שפועלים.</p><ul>${fresh.map(i => `<li><button type="button" class="link" data-sec="${i}">${esc(unit(i).t)}</button> <span class="muted small">${fmt(unit(i).dt)}</span></li>`).join("")}</ul></div>` : "");
 }
 
 function secItem(u, {line = "", tags = [], why = ""} = {}) {
@@ -150,8 +157,8 @@ function secItem(u, {line = "", tags = [], why = ""} = {}) {
 
 /** a prepared question the visitor may have meant. Its bottom line is not shown here: with one fact changed it would be the wrong answer */
 function offer(x, q) {
-  const d = differ(q, x.q), w = l => l.map(x => `<mark>${esc(x)}</mark>`).join(" … ");
-  return `<li><p>${esc(x.q)}</p>${d ? `<p class="p-diff"><b>שימו לב להבדל.</b> ${d.mine.length ? `אצלכם: ${w(d.mine)}` : ""}${d.mine.length && d.theirs.length ? " · " : ""}${d.theirs.length ? `כאן: ${w(d.theirs)}` : ""}</p>` : ""}
+  const d = differ(q, x.q), only = d ? [] : assumes(q, x), w = l => l.map(x => `<mark>${esc(x)}</mark>`).join(" … ");
+  return `<li><p>${esc(x.q)}</p>${d ? `<p class="p-diff"><b>שימו לב להבדל.</b> ${d.mine.length ? `אצלכם: ${w(d.mine)}` : ""}${d.mine.length && d.theirs.length ? " · " : ""}${d.theirs.length ? `כאן: ${w(d.theirs)}` : ""}</p>` : only.length ? `<p class="p-diff">מתאים רק אם מדובר ב${only.length > 1 ? "כל אלה: " : ""}${only.map(o => `<mark>${esc(o)}</mark>`).join(", ")}</p>` : ""}
     <button type="button" class="p-mine" data-pask="${esc(x.q)}">זה המקרה שלי, לתשובה<span class="sr">: ${esc(x.q)}</span></button></li>`;
 }
 
@@ -263,7 +270,7 @@ function act(what) {
 }
 
 /* ================= a section ================= */
-async function openSection(id, quote = "") {
+async function openSection(id, quote = "", push = false) {
   await load(); const u = unit(id); if (!u) return;
   const dlg = $("#pdoc"); st.s = id;
   const li = (i, extra = "") => { const x = unit(i); return x ? `<li><button type="button" class="link" data-sec="${i}">${flat(x)} ${esc(x.t)}</button>${extra}</li>` : ""; };
@@ -280,7 +287,7 @@ async function openSection(id, quote = "") {
     + (links.length ? `<h3>טפסים וקישורים</h3><ul class="p-rel">${links.map(([x, h, bad]) => `<li>${bad ? `${esc(x)} <span class="badge o-bad">הקישור ב־gov.il לא נפתח</span>` : `<a href="${esc(h)}" target="_blank" rel="noopener">${esc(x)}</a>`}</li>`).join("")}</ul>` : "")
     + ["act", "who", "doc"].filter(k => u[k].length).map(k => `<div class="taggroup"><b>${FACET[k]}</b><div class="chips">${u[k].map(v => `<button type="button" class="chip" data-pf="${k}" data-v="${esc(v)}">${esc(v)}</button>`).join("")}</div></div>`).join("");
   if (!dlg.open) dlg.showModal();
-  $("#pdoc-main").scrollTop = 0; $(".doc-body", dlg).scrollTop = 0; C.sync();
+  $("#pdoc-main").scrollTop = 0; $(".doc-body", dlg).scrollTop = 0; $(".doc-in", dlg).scrollTop = 0; if (!push) C.sync(); else if (C.step()) window.history.replaceState({sec: ++secSteps}, "");
   const t = (await texts().catch(() => ({})))[id]; if (st.s !== id) return;
   $("#pdoc-text").innerHTML = t ? mark(t, quote) : `<p class="muted">אין טקסט בסעיף הזה.</p>`;
   if (quote) $("#pdoc-text mark")?.scrollIntoView({block: "center"});

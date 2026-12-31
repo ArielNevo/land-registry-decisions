@@ -1,7 +1,7 @@
 /* The large files of the search (language model, index, vectors): kept in the browser by their content, so a new release
    downloads again only what really changed. GitHub Pages alone would send all of them again after every release.
    The store is shared by all the sites on this host, so only this site's own entries are ever touched. */
-import {HASH} from "./hashes.js?v=11";
+import {HASH} from "./hashes.js?v=12";
 const STORE = "tabu-files", ROOT = new URL("../", import.meta.url).href;
 const open = async () => { try { return await caches.open(STORE); } catch { return null; } };          // a private window may refuse
 

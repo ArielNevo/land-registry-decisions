@@ -18,9 +18,10 @@ BOILER = re.compile("|".join([
 CONTACT_LINE = re.compile(r"(?:טל(?:פון)?['׳]?\s*[:.]|טלפקס|פקס(?:ימיליה)?['׳]?\s*[:.]?|דוא[\"״]?ל\s*[:.]|דואר אלקטרוני|נייד\s*[:.]|e-?mail)", re.I)
 PHONE = re.compile(r"(?<!\d)0(?:5\d|7\d|[23489])[-\s]?\d{3}[-\s]?\d{4}(?!\d)")
 EMAIL = re.compile(r"[\w.+-]+\s?@\s?[\w.-]+", re.A)
-IDNUM = re.compile(r"((?:ת\s?\.?\s?ז\s?\.?|(?<![A-Za-z])[XYZ](?=\s\d{7,9}(?!\d))|תעודת זהות|ת[\"״]ז|(?:ה)?מספר (?:ה)?זהות|זהות)\s*(?:מס['׳.]?|מספר)?\s*:?\s*)\d[\d\-]{6,9}")
+IDNUM = re.compile(r"((?:ת\s?\.?\s?ז\s?\.?|ת\.\.|(?<![A-Za-z])[XYZ](?=\s\d{7,9}(?!\d))|תעודת זהות|ת[\"״]ז|(?:ה)?מספר (?:ה)?זהות|זהות)\s*(?:מס['׳.]?|מספר)?\s*:?\s*)\d[\d\-]{6,9}")
 
 
+PASSPORT = re.compile(r"(דרכון[^\d\n]{0,25}?)[A-Z]{0,2}\d[\d\-]{5,10}(?!\d)(?:[A-Z]{1,2}(?![A-Za-z]))?")
 ID_LATER = re.compile(r"((?:מספר (?:ה)?זהות|תעודת (?:ה)?זהות|ת\s?\.\s?ז\s?\.?|ת\"ז)[^\d\n]{0,60})(\d{8,9})(?!\d)")     # "מספר הזהות אשר נרשם … 012345678"
 
 
@@ -71,6 +72,7 @@ def fix_numbering(text):
 
 
 def scrub(text):
+    text = PASSPORT.sub(lambda m: m[1] + "[הוסר]", text)
     text = IDNUM.sub(lambda m: m.group(1) + "[הוסר]", text)
     text = ID_LATER.sub(lambda m: m[1] + "[הוסר]" if valid_id(m[2]) and not re.search("ע\"ר|ח\"פ|עמות|חברה", m[1]) else m[0], text)
     text = PHONE.sub("[הוסר]", text)

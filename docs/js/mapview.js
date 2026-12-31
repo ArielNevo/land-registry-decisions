@@ -1,9 +1,9 @@
 /* The rulings on a map: each ruling at the parcel it dealt with. Places, parcel outlines and the block index are files of this site
    (scripts/05e_map.py, from the Survey of Israel). Only the background map comes from another server, OpenFreeMap, and only after
    this tab opens. */
-import {count} from "./count.js?v=11";
-import {OUT_COLOR, OUTCOMES} from "./charts.js?v=11";
-import {parseParcel} from "./parcel.js?v=11";
+import {count} from "./count.js?v=12";
+import {OUT_COLOR, OUTCOMES} from "./charts.js?v=12";
+import {parseParcel} from "./parcel.js?v=12";
 
 const $ = (s, el = document) => el.querySelector(s);
 const ISRAEL = [[34.2, 29.45], [35.9, 33.35]], EMPTY = {type: "FeatureCollection", features: []};
@@ -90,8 +90,9 @@ export function createMap(c) {          // c: {REL, D, byId, esc, nf, fmtDate, o
     const [st] = await Promise.all([style(), window.maplibregl ? 0 : script(V + "maplibre-gl.js")]), ml = window.maplibregl;
     if (ml.getRTLTextPluginStatus() === "unavailable") ml.setRTLTextPlugin(V + "mapbox-gl-rtl-text.js", true);
     map = new ml.Map({container: "mp", style: st, ...(start ? {center: start.slice(1), zoom: start[0]} : {bounds: ISRAEL, fitBoundsOptions: {padding: 10}}),
-      minZoom: 6, maxZoom: 18.5, maxBounds: [[32.6, 28.6], [37.6, 34.2]], dragRotate: false, pitchWithRotate: false, attributionControl: false, fadeDuration: c.reduce ? 0 : 200,
-      locale: {"NavigationControl.ZoomIn": "התקרבות", "NavigationControl.ZoomOut": "התרחקות", "AttributionControl.ToggleAttribution": "מקורות המפה", "Map.Title": "מפת פסקי הדין"}});
+      minZoom: 6, maxZoom: 18.5, maxBounds: [[32.6, 28.6], [37.6, 34.2]], dragRotate: false, pitchWithRotate: false, cooperativeGestures: matchMedia("(pointer: coarse)").matches,      // one finger scrolls the page, two move the map
+      attributionControl: false, fadeDuration: c.reduce ? 0 : 200,
+      locale: {"NavigationControl.ZoomIn": "התקרבות", "NavigationControl.ZoomOut": "התרחקות", "AttributionControl.ToggleAttribution": "מקורות המפה", "Map.Title": "מפת פסקי הדין", "CooperativeGesturesHandler.MobileHelpText": "להזזת המפה משתמשים בשתי אצבעות", "CooperativeGesturesHandler.WindowsHelpText": "להגדלה: Ctrl וגלגלת", "CooperativeGesturesHandler.MacHelpText": "להגדלה: ⌘ וגלגלת"}});
     map.touchZoomRotate.disableRotation();
     map.addControl(new ml.NavigationControl({showCompass: false}), "top-left");
     map.addControl(new ml.AttributionControl({compact: innerWidth < 700, customAttribution: 'גושים וחלקות: <a href="https://www.govmap.gov.il" target="_blank" rel="noopener">המרכז למיפוי ישראל</a>'}), "bottom-left");
@@ -334,7 +335,7 @@ export function createMap(c) {          // c: {REL, D, byId, esc, nf, fmtDate, o
       say(`${x.h ? `אין במאגר פסק דין על חלקה ${x.h} בגוש ${x.g}. ` : ""}${n ? `בגוש ${x.g} ${n === 1 ? "יש פסק דין אחד" : `יש ${nf(n)} פסקי דין`}.` : `אין במאגר פסקי דין בגוש ${x.g}.`}${blocks.loc[b[5]] ? ` הגוש נמצא באזור ${blocks.loc[b[5]]}.` : ""}`);
       return;
     }
-    const norm = s => String(s || "").replace(/[-־–"'׳״]/g, " ").replace(/\s+/g, " ").trim(), n = norm(q), words = n.split(" ");
+    const norm = s => String(s || "").replace(/[-־–"'׳״.,;:()\/]/g, " ").replace(/\s+/g, " ").trim(), n = norm(q), words = n.split(" ");
     const find = () => {
       const all = [...sites.values()], city = all.filter(s => s.ids.some(id => norm(c.byId.get(id).city) === n));
       return city.length ? city : all.filter(s => s.ids.some(id => { const t = " " + norm((P.pts[id][5] || "") + " " + c.byId.get(id).city) + " "; return words.every(w => t.includes(" " + w)); }));

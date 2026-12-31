@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self' blob: data: https://tiles.openfreemap.org https://tabu-counter.ai-storytelling.workers.dev/n; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script src="js/release.js?v=11"></script>
+<script src="js/release.js?v=12"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>שאלו את הטאבו · פסקי דין, עררים, נהלים וחוקי מקרקעין</title>
 <meta name="description" content="מאגר פתוח של פסקי הדין של המפקחים על רישום מקרקעין, החלטות בעררים, נהלי הרישום וחוקי המקרקעין. חיפוש בשפה חופשית שרץ בדפדפן, סינון, מפות ותובנות. פרויקט של יחידת ה־CDO במשרד המשפטים.">
@@ -21,10 +21,11 @@
 <link rel="icon" href="media/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/frank-hebrew.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
+<a class="skip" href="#list" data-skiplist="1">דילוג לתוצאות</a>
 
 <header class="top">
   <div class="wrap top-in">
@@ -121,7 +122,7 @@
       <div id="quick" class="quick" role="group" aria-label="סוג המסמך"></div>
       <div id="active" class="active"></div>
       <div id="notice"></div>
-      <ol id="list" class="list"></ol>
+      <ol id="list" class="list" tabindex="-1"></ol>
       <button id="more" class="btn" type="button" hidden>עוד תוצאות</button>
     </section>
 
@@ -558,6 +559,7 @@
         <label><input type="checkbox" id="opt-suffix" checked> נטיות (דירה, דירות, דירתו)</label>
         <label><input type="checkbox" id="opt-derive" checked> נגזרות (רישום, רישומית)</label>
         <label><input type="checkbox" id="opt-substring" checked> גם בתוך מילים ארוכות</label>
+        <label><input type="checkbox" id="opt-syn" checked> מילים קרובות (עובש, רטיבות)</label>
         <label><input type="checkbox" id="opt-fuzzy"> סבילות לשגיאות הקלדה</label>
         <label>חיפוש ב<select id="opt-field"><option value="all">כל הטקסט</option><option value="title">כותרת בלבד</option><option value="head">כותרת ותקציר</option></select></label>
       </div></fieldset>
@@ -689,6 +691,6 @@
     </div>
   </div>
 </footer>
-<script type="module" src="js/main.js?v=11"></script>
+<script type="module" src="js/main.js?v=12"></script>
 </body>
 </html>

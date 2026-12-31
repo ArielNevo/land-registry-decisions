@@ -272,10 +272,6 @@
   <data key="d0">community</data>
   <data key="d1">תמ"א 38 וחיזוק מבנים</data>
 </node>
-<node id="outcome:לא זוהה">
-  <data key="d0">outcome</data>
-  <data key="d1">לא זוהה</data>
-</node>
 <node id="doc:a-153-2025">
   <data key="d0">appeal</data>
   <data key="d1">עיון</data>
@@ -443,6 +439,10 @@
   <data key="d1">רישום עסקה במקרקעי יעוד</data>
   <data key="d2">2026-07-20</data>
   <data key="d3">2026</data>
+</node>
+<node id="outcome:לא זוהה">
+  <data key="d0">outcome</data>
+  <data key="d1">לא זוהה</data>
 </node>
 <node id="doc:a-179-2025">
   <data key="d0">appeal</data>
@@ -26418,6 +26418,9 @@
 <edge source="outcome:התקבלה" target="doc:v-7-116-2025">
   <data key="d4">outcome</data>
 </edge>
+<edge source="outcome:התקבלה" target="doc:v-6-718-2024">
+  <data key="d4">outcome</data>
+</edge>
 <edge source="outcome:התקבלה" target="doc:v-6-142-2024">
   <data key="d4">outcome</data>
 </edge>
@@ -26431,9 +26434,6 @@
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:התקבלה" target="doc:v-8-345-2024">
-  <data key="d4">outcome</data>
-</edge>
-<edge source="outcome:התקבלה" target="doc:a-28-2026">
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:התקבלה" target="doc:v-7-97-2022">
@@ -26470,9 +26470,6 @@
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:התקבלה" target="doc:v-6-198-2020-3">
-  <data key="d4">outcome</data>
-</edge>
-<edge source="outcome:התקבלה" target="doc:v-8-129-2024">
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:התקבלה" target="doc:v-12-125-2024">
@@ -26583,9 +26580,6 @@
 <edge source="outcome:התקבלה" target="doc:v-8-245-2024">
   <data key="d4">outcome</data>
 </edge>
-<edge source="outcome:התקבלה" target="doc:v-9-4-2025">
-  <data key="d4">outcome</data>
-</edge>
 <edge source="outcome:התקבלה" target="doc:v-7-263-2024">
   <data key="d4">outcome</data>
 </edge>
@@ -26635,6 +26629,9 @@
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:התקבלה" target="doc:v-4-484-2022">
+  <data key="d4">outcome</data>
+</edge>
+<edge source="outcome:התקבלה" target="doc:v-5-840-2023">
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:התקבלה" target="doc:v-4-14-2022-2">
@@ -26787,6 +26784,9 @@
 <edge source="outcome:התקבלה" target="doc:v-7-3-2020">
   <data key="d4">outcome</data>
 </edge>
+<edge source="outcome:התקבלה" target="doc:v-6-569-2021">
+  <data key="d4">outcome</data>
+</edge>
 <edge source="outcome:התקבלה" target="doc:v-8-147-2022">
   <data key="d4">outcome</data>
 </edge>
@@ -26820,9 +26820,6 @@
 <edge source="outcome:התקבלה" target="doc:v-7-194-2020">
   <data key="d4">outcome</data>
 </edge>
-<edge source="outcome:התקבלה" target="doc:v-8-315-2021">
-  <data key="d4">outcome</data>
-</edge>
 <edge source="outcome:התקבלה" target="doc:v-4-412-2018">
   <data key="d4">outcome</data>
 </edge>
@@ -26853,9 +26850,6 @@
 <edge source="outcome:התקבלה" target="doc:v-01-325-2019">
   <data key="d4">outcome</data>
 </edge>
-<edge source="outcome:התקבלה" target="doc:v-6-235-2023">
-  <data key="d4">outcome</data>
-</edge>
 <edge source="outcome:התקבלה" target="doc:v-01-418-2018">
   <data key="d4">outcome</data>
 </edge>
@@ -26863,9 +26857,6 @@
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:התקבלה" target="doc:v-03-03-2021">
-  <data key="d4">outcome</data>
-</edge>
-<edge source="outcome:התקבלה" target="doc:v-05-1055-2020">
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:התקבלה" target="doc:v-01-286-2021">
@@ -26941,9 +26932,6 @@
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:התקבלה" target="doc:v-6-578-2022">
-  <data key="d4">outcome</data>
-</edge>
-<edge source="outcome:התקבלה" target="doc:v-8-19-2022-2">
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:התקבלה" target="doc:v-7-220-2019">
@@ -27058,9 +27046,6 @@
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:התקבלה" target="doc:v-3-169-2020">
-  <data key="d4">outcome</data>
-</edge>
-<edge source="outcome:התקבלה" target="doc:v-08-71-2021">
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:התקבלה" target="doc:v-6-355-2021-2">
@@ -27307,9 +27292,6 @@
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:התקבלה" target="doc:v-08-341-2020">
-  <data key="d4">outcome</data>
-</edge>
-<edge source="outcome:התקבלה" target="doc:v-05-1195-2021">
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:התקבלה" target="doc:v-6-620-2018">
@@ -27576,9 +27558,6 @@
 <edge source="outcome:התקבלה" target="doc:v-6-445-2020">
   <data key="d4">outcome</data>
 </edge>
-<edge source="outcome:התקבלה" target="doc:v-6-294-2019">
-  <data key="d4">outcome</data>
-</edge>
 <edge source="outcome:התקבלה" target="doc:v-13-36-2019">
   <data key="d4">outcome</data>
 </edge>
@@ -27747,9 +27726,6 @@
 <edge source="outcome:התקבלה" target="doc:v-6-287-2019">
   <data key="d4">outcome</data>
 </edge>
-<edge source="outcome:התקבלה" target="doc:v-13-743-2016">
-  <data key="d4">outcome</data>
-</edge>
 <edge source="outcome:התקבלה" target="doc:v-2-64-2018">
   <data key="d4">outcome</data>
 </edge>
@@ -27777,13 +27753,13 @@
 <edge source="outcome:התקבלה" target="doc:a-86-2019">
   <data key="d4">outcome</data>
 </edge>
-<edge source="outcome:התקבלה" target="doc:v-3-132-2017">
-  <data key="d4">outcome</data>
-</edge>
 <edge source="outcome:התקבלה" target="doc:v-6-268-2018">
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:התקבלה" target="doc:v-6-305-2018">
+  <data key="d4">outcome</data>
+</edge>
+<edge source="outcome:התקבלה" target="doc:v-5-379-2017">
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:התקבלה" target="doc:v-6-417-2016-2">
@@ -27817,6 +27793,9 @@
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:התקבלה" target="doc:a-258_2017">
+  <data key="d4">outcome</data>
+</edge>
+<edge source="outcome:התקבלה" target="doc:v-3-477-2016">
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:התקבלה" target="doc:v-5-993-2017">
@@ -28188,10 +28167,10 @@
 <edge source="outcome:התקבלה" target="doc:v-5-573-2011-2">
   <data key="d4">outcome</data>
 </edge>
-<edge source="outcome:התקבלה" target="doc:v-5-654-2012">
+<edge source="outcome:התקבלה" target="doc:v-8-218-2012">
   <data key="d4">outcome</data>
 </edge>
-<edge source="outcome:התקבלה" target="doc:v-8-218-2012">
+<edge source="outcome:התקבלה" target="doc:v-7-58-2008">
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:התקבלה" target="doc:v-7-187-2012">
@@ -28201,6 +28180,9 @@
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:התקבלה" target="doc:v-7-149-2011">
+  <data key="d4">outcome</data>
+</edge>
+<edge source="outcome:התקבלה" target="doc:v-7-147-2009">
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:התקבלה" target="doc:v-3-107-2011">
@@ -28279,6 +28261,9 @@
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:התקבלה" target="doc:v-3-29-2011">
+  <data key="d4">outcome</data>
+</edge>
+<edge source="outcome:התקבלה" target="doc:v-1-39-2011">
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:התקבלה" target="doc:v-8-274-2010">
@@ -28390,6 +28375,9 @@
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:התקבלה" target="doc:v-1-63-2010">
+  <data key="d4">outcome</data>
+</edge>
+<edge source="outcome:התקבלה" target="doc:v-7-11-2010">
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:התקבלה" target="doc:v-5-261-2010">
@@ -42718,6 +42706,9 @@
 <edge source="outcome:החלטת ביניים" target="doc:v-5-18-2012">
   <data key="d4">outcome</data>
 </edge>
+<edge source="outcome:החלטת ביניים" target="doc:v-7-135-2011">
+  <data key="d4">outcome</data>
+</edge>
 <edge source="outcome:החלטת ביניים" target="doc:v-5-285-2010-2">
   <data key="d4">outcome</data>
 </edge>
@@ -46138,6 +46129,9 @@
 <edge source="outcome:נדחתה" target="doc:a-151-2026">
   <data key="d4">outcome</data>
 </edge>
+<edge source="outcome:נדחתה" target="doc:v-4-496-2023">
+  <data key="d4">outcome</data>
+</edge>
 <edge source="outcome:נדחתה" target="doc:a-153-2025">
   <data key="d4">outcome</data>
 </edge>
@@ -46345,6 +46339,9 @@
 <edge source="outcome:נדחתה" target="doc:a-257-2024">
   <data key="d4">outcome</data>
 </edge>
+<edge source="outcome:נדחתה" target="doc:v-5-1704-2022">
+  <data key="d4">outcome</data>
+</edge>
 <edge source="outcome:נדחתה" target="doc:v-01-147-2024">
   <data key="d4">outcome</data>
 </edge>
@@ -46444,6 +46441,9 @@
 <edge source="outcome:נדחתה" target="doc:a-313-2023">
   <data key="d4">outcome</data>
 </edge>
+<edge source="outcome:נדחתה" target="doc:v-8-30-2023">
+  <data key="d4">outcome</data>
+</edge>
 <edge source="outcome:נדחתה" target="doc:a-415-2023">
   <data key="d4">outcome</data>
 </edge>
@@ -46457,6 +46457,9 @@
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:נדחתה" target="doc:a-285-2022">
+  <data key="d4">outcome</data>
+</edge>
+<edge source="outcome:נדחתה" target="doc:v-08-20-2024">
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:נדחתה" target="doc:v-03-224-2021">
@@ -46498,6 +46501,9 @@
 <edge source="outcome:נדחתה" target="doc:v-01-355-2021">
   <data key="d4">outcome</data>
 </edge>
+<edge source="outcome:נדחתה" target="doc:v-8-315-2021">
+  <data key="d4">outcome</data>
+</edge>
 <edge source="outcome:נדחתה" target="doc:a-417-2022">
   <data key="d4">outcome</data>
 </edge>
@@ -46523,9 +46529,6 @@
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:נדחתה" target="doc:a-434-2022">
-  <data key="d4">outcome</data>
-</edge>
-<edge source="outcome:נדחתה" target="doc:v-7-28-2019">
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:נדחתה" target="doc:v-3-50-2021">
@@ -46601,6 +46604,9 @@
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:נדחתה" target="doc:a-424-2022">
+  <data key="d4">outcome</data>
+</edge>
+<edge source="outcome:נדחתה" target="doc:v-13-4-2021">
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:נדחתה" target="doc:v-01-363-2019">
@@ -47131,6 +47137,9 @@
 <edge source="outcome:נדחתה" target="doc:v-13-743-2016-2">
   <data key="d4">outcome</data>
 </edge>
+<edge source="outcome:נדחתה" target="doc:v-13-441-2019">
+  <data key="d4">outcome</data>
+</edge>
 <edge source="outcome:נדחתה" target="doc:v-7-95-2018">
   <data key="d4">outcome</data>
 </edge>
@@ -47314,6 +47323,9 @@
 <edge source="outcome:נדחתה" target="doc:v-7-85-2014">
   <data key="d4">outcome</data>
 </edge>
+<edge source="outcome:נדחתה" target="doc:v-1-390-2014">
+  <data key="d4">outcome</data>
+</edge>
 <edge source="outcome:נדחתה" target="doc:v-1-70-2015">
   <data key="d4">outcome</data>
 </edge>
@@ -47425,6 +47437,9 @@
 <edge source="outcome:נדחתה" target="doc:v-8-128-2012">
   <data key="d4">outcome</data>
 </edge>
+<edge source="outcome:נדחתה" target="doc:v-6-24-2012">
+  <data key="d4">outcome</data>
+</edge>
 <edge source="outcome:נדחתה" target="doc:v-6-110-2012">
   <data key="d4">outcome</data>
 </edge>
@@ -47495,6 +47510,9 @@
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:נדחתה" target="doc:v-1-132-2011">
+  <data key="d4">outcome</data>
+</edge>
+<edge source="outcome:נדחתה" target="doc:v-5-56-2010-2">
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:נדחתה" target="doc:v-8-249-2002">
@@ -53887,6 +53905,9 @@
 <edge source="outcome:התקבלה בחלקה" target="doc:v-6-119-2022">
   <data key="d4">outcome</data>
 </edge>
+<edge source="outcome:התקבלה בחלקה" target="doc:v-8-27-2025">
+  <data key="d4">outcome</data>
+</edge>
 <edge source="outcome:התקבלה בחלקה" target="doc:v-4-110-2025">
   <data key="d4">outcome</data>
 </edge>
@@ -53900,6 +53921,9 @@
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:התקבלה בחלקה" target="doc:v-7-235-2024">
+  <data key="d4">outcome</data>
+</edge>
+<edge source="outcome:התקבלה בחלקה" target="doc:v-8-129-2024">
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:התקבלה בחלקה" target="doc:v-6-721-2024">
@@ -53959,6 +53983,9 @@
 <edge source="outcome:התקבלה בחלקה" target="doc:v-7-169-2021">
   <data key="d4">outcome</data>
 </edge>
+<edge source="outcome:התקבלה בחלקה" target="doc:v-4-357-2022">
+  <data key="d4">outcome</data>
+</edge>
 <edge source="outcome:התקבלה בחלקה" target="doc:v-01-318-2022">
   <data key="d4">outcome</data>
 </edge>
@@ -53972,6 +53999,9 @@
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:התקבלה בחלקה" target="doc:v-03-64-2023">
+  <data key="d4">outcome</data>
+</edge>
+<edge source="outcome:התקבלה בחלקה" target="doc:v-6-712-2022">
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:התקבלה בחלקה" target="doc:v-7-106-2022">
@@ -53989,6 +54019,9 @@
 <edge source="outcome:התקבלה בחלקה" target="doc:v-01-93-2022">
   <data key="d4">outcome</data>
 </edge>
+<edge source="outcome:התקבלה בחלקה" target="doc:v-8-222-2023">
+  <data key="d4">outcome</data>
+</edge>
 <edge source="outcome:התקבלה בחלקה" target="doc:v-8-573-2021">
   <data key="d4">outcome</data>
 </edge>
@@ -54004,13 +54037,25 @@
 <edge source="outcome:התקבלה בחלקה" target="doc:v-6-218-2020">
   <data key="d4">outcome</data>
 </edge>
+<edge source="outcome:התקבלה בחלקה" target="doc:v-8-305-2021">
+  <data key="d4">outcome</data>
+</edge>
 <edge source="outcome:התקבלה בחלקה" target="doc:v-8-626-2020">
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:התקבלה בחלקה" target="doc:v-3-118-2022">
   <data key="d4">outcome</data>
 </edge>
+<edge source="outcome:התקבלה בחלקה" target="doc:v-8-216-2020">
+  <data key="d4">outcome</data>
+</edge>
+<edge source="outcome:התקבלה בחלקה" target="doc:v-05-1055-2020">
+  <data key="d4">outcome</data>
+</edge>
 <edge source="outcome:התקבלה בחלקה" target="doc:v-6-49-2021">
+  <data key="d4">outcome</data>
+</edge>
+<edge source="outcome:התקבלה בחלקה" target="doc:v-7-28-2019">
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:התקבלה בחלקה" target="doc:v-01-04-2022">
@@ -54064,6 +54109,9 @@
 <edge source="outcome:התקבלה בחלקה" target="doc:v-3-313-2021">
   <data key="d4">outcome</data>
 </edge>
+<edge source="outcome:התקבלה בחלקה" target="doc:v-8-19-2022-2">
+  <data key="d4">outcome</data>
+</edge>
 <edge source="outcome:התקבלה בחלקה" target="doc:v-3-95-2021">
   <data key="d4">outcome</data>
 </edge>
@@ -54073,10 +54121,16 @@
 <edge source="outcome:התקבלה בחלקה" target="doc:v-8-398-2021">
   <data key="d4">outcome</data>
 </edge>
+<edge source="outcome:התקבלה בחלקה" target="doc:v-8-548-2021">
+  <data key="d4">outcome</data>
+</edge>
 <edge source="outcome:התקבלה בחלקה" target="doc:v-7-190-2019">
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:התקבלה בחלקה" target="doc:v-7-80-2021">
+  <data key="d4">outcome</data>
+</edge>
+<edge source="outcome:התקבלה בחלקה" target="doc:v-08-71-2021">
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:התקבלה בחלקה" target="doc:v-02-50-2019">
@@ -54148,6 +54202,12 @@
 <edge source="outcome:התקבלה בחלקה" target="doc:v-4-512-2019">
   <data key="d4">outcome</data>
 </edge>
+<edge source="outcome:התקבלה בחלקה" target="doc:v-6-634-2019">
+  <data key="d4">outcome</data>
+</edge>
+<edge source="outcome:התקבלה בחלקה" target="doc:v-05-1195-2021">
+  <data key="d4">outcome</data>
+</edge>
 <edge source="outcome:התקבלה בחלקה" target="doc:v-5-768-2020">
   <data key="d4">outcome</data>
 </edge>
@@ -54208,6 +54268,9 @@
 <edge source="outcome:התקבלה בחלקה" target="doc:v-3-303-2018">
   <data key="d4">outcome</data>
 </edge>
+<edge source="outcome:התקבלה בחלקה" target="doc:v-8-398-2015">
+  <data key="d4">outcome</data>
+</edge>
 <edge source="outcome:התקבלה בחלקה" target="doc:v-2-60-2015">
   <data key="d4">outcome</data>
 </edge>
@@ -54256,6 +54319,9 @@
 <edge source="outcome:התקבלה בחלקה" target="doc:v-6-253-2018">
   <data key="d4">outcome</data>
 </edge>
+<edge source="outcome:התקבלה בחלקה" target="doc:v-13-743-2016">
+  <data key="d4">outcome</data>
+</edge>
 <edge source="outcome:התקבלה בחלקה" target="doc:v-1-359-2016">
   <data key="d4">outcome</data>
 </edge>
@@ -54263,6 +54329,9 @@
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:התקבלה בחלקה" target="doc:v-7-155-2017">
+  <data key="d4">outcome</data>
+</edge>
+<edge source="outcome:התקבלה בחלקה" target="doc:v-3-132-2017">
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:התקבלה בחלקה" target="doc:v-7-174-2019">
@@ -54503,6 +54572,9 @@
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:התקבלה בחלקה" target="doc:v-4-134-2011">
+  <data key="d4">outcome</data>
+</edge>
+<edge source="outcome:התקבלה בחלקה" target="doc:v-5-654-2012">
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:התקבלה בחלקה" target="doc:v-5-372-2012">
@@ -59428,6 +59500,9 @@
 <edge source="outcome:נמחקה או סולקה" target="doc:v-8-59-2025">
   <data key="d4">outcome</data>
 </edge>
+<edge source="outcome:נמחקה או סולקה" target="doc:v-9-4-2025">
+  <data key="d4">outcome</data>
+</edge>
 <edge source="outcome:נמחקה או סולקה" target="doc:v-2-112-2024">
   <data key="d4">outcome</data>
 </edge>
@@ -59510,6 +59585,9 @@
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:נמחקה או סולקה" target="doc:v-4-285-2023">
+  <data key="d4">outcome</data>
+</edge>
+<edge source="outcome:נמחקה או סולקה" target="doc:v-6-235-2023">
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:נמחקה או סולקה" target="doc:v-12-105-2022">
@@ -59633,6 +59711,9 @@
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:נמחקה או סולקה" target="doc:v-6-676-2020">
+  <data key="d4">outcome</data>
+</edge>
+<edge source="outcome:נמחקה או סולקה" target="doc:v-6-294-2019">
   <data key="d4">outcome</data>
 </edge>
 <edge source="outcome:נמחקה או סולקה" target="doc:v-13-111-2020">
@@ -61367,9 +61448,6 @@
 <edge source="doc:v-4-496-2023" target="community:5">
   <data key="d4">in_topic</data>
 </edge>
-<edge source="doc:v-4-496-2023" target="outcome:לא זוהה">
-  <data key="d4">outcome</data>
-</edge>
 <edge source="doc:v-4-496-2023" target="doc:v-5-1337-2022">
   <data key="d4">similar_to</data>
   <data key="d5">0.9709</data>
@@ -61895,117 +61973,6 @@
 </edge>
 <edge source="community:5" target="doc:v-6-107-2008">
   <data key="d4">in_topic</data>
-</edge>
-<edge source="outcome:לא זוהה" target="doc:v-6-718-2024">
-  <data key="d4">outcome</data>
-</edge>
-<edge source="outcome:לא זוהה" target="doc:v-8-27-2025">
-  <data key="d4">outcome</data>
-</edge>
-<edge source="outcome:לא זוהה" target="doc:v-5-1704-2022">
-  <data key="d4">outcome</data>
-</edge>
-<edge source="outcome:לא זוהה" target="doc:v-5-840-2023">
-  <data key="d4">outcome</data>
-</edge>
-<edge source="outcome:לא זוהה" target="doc:v-4-357-2022">
-  <data key="d4">outcome</data>
-</edge>
-<edge source="outcome:לא זוהה" target="doc:v-6-712-2022">
-  <data key="d4">outcome</data>
-</edge>
-<edge source="outcome:לא זוהה" target="doc:v-8-30-2023">
-  <data key="d4">outcome</data>
-</edge>
-<edge source="outcome:לא זוהה" target="doc:v-8-222-2023">
-  <data key="d4">outcome</data>
-</edge>
-<edge source="outcome:לא זוהה" target="doc:v-22-2222-2024">
-  <data key="d4">outcome</data>
-</edge>
-<edge source="outcome:לא זוהה" target="doc:v-08-20-2024">
-  <data key="d4">outcome</data>
-</edge>
-<edge source="outcome:לא זוהה" target="doc:v-6-569-2021">
-  <data key="d4">outcome</data>
-</edge>
-<edge source="outcome:לא זוהה" target="doc:v-8-305-2021">
-  <data key="d4">outcome</data>
-</edge>
-<edge source="outcome:לא זוהה" target="doc:v-8-216-2020">
-  <data key="d4">outcome</data>
-</edge>
-<edge source="outcome:לא זוהה" target="doc:v-13-4-2021">
-  <data key="d4">outcome</data>
-</edge>
-<edge source="outcome:לא זוהה" target="doc:v-8-548-2021">
-  <data key="d4">outcome</data>
-</edge>
-<edge source="outcome:לא זוהה" target="doc:v-4-273-2020">
-  <data key="d4">outcome</data>
-</edge>
-<edge source="outcome:לא זוהה" target="doc:v-6-634-2019">
-  <data key="d4">outcome</data>
-</edge>
-<edge source="outcome:לא זוהה" target="doc:v-6-237-2019">
-  <data key="d4">outcome</data>
-</edge>
-<edge source="outcome:לא זוהה" target="doc:v-8-398-2015">
-  <data key="d4">outcome</data>
-</edge>
-<edge source="outcome:לא זוהה" target="doc:v-13-441-2019">
-  <data key="d4">outcome</data>
-</edge>
-<edge source="outcome:לא זוהה" target="doc:v-5-379-2017">
-  <data key="d4">outcome</data>
-</edge>
-<edge source="outcome:לא זוהה" target="doc:a-102_2018">
-  <data key="d4">outcome</data>
-</edge>
-<edge source="outcome:לא זוהה" target="doc:v-3-477-2016">
-  <data key="d4">outcome</data>
-</edge>
-<edge source="outcome:לא זוהה" target="doc:v-1-390-2014">
-  <data key="d4">outcome</data>
-</edge>
-<edge source="outcome:לא זוהה" target="doc:v-8-223-2013">
-  <data key="d4">outcome</data>
-</edge>
-<edge source="outcome:לא זוהה" target="doc:v-5-239-2014">
-  <data key="d4">outcome</data>
-</edge>
-<edge source="outcome:לא זוהה" target="doc:v-8-262-2010-2">
-  <data key="d4">outcome</data>
-</edge>
-<edge source="outcome:לא זוהה" target="doc:v-6-24-2012">
-  <data key="d4">outcome</data>
-</edge>
-<edge source="outcome:לא זוהה" target="doc:v-7-58-2008">
-  <data key="d4">outcome</data>
-</edge>
-<edge source="outcome:לא זוהה" target="doc:v-7-147-2009">
-  <data key="d4">outcome</data>
-</edge>
-<edge source="outcome:לא זוהה" target="doc:v-7-135-2011">
-  <data key="d4">outcome</data>
-</edge>
-<edge source="outcome:לא זוהה" target="doc:v-1-39-2011">
-  <data key="d4">outcome</data>
-</edge>
-<edge source="outcome:לא זוהה" target="doc:v-5-56-2010-2">
-  <data key="d4">outcome</data>
-</edge>
-<edge source="outcome:לא זוהה" target="doc:v-7-118-2010">
-  <data key="d4">outcome</data>
-</edge>
-<edge source="outcome:לא זוהה" target="doc:v-7-11-2010">
-  <data key="d4">outcome</data>
-</edge>
-<edge source="outcome:לא זוהה" target="doc:v-5-92-2010">
-  <data key="d4">outcome</data>
-</edge>
-<edge source="outcome:לא זוהה" target="doc:v-6-188-2008">
-  <data key="d4">outcome</data>
 </edge>
 <edge source="doc:a-153-2025" target="decider:ברק מימון">
   <data key="d4">decided_by</data>
@@ -67566,6 +67533,9 @@
   <data key="d4">cites_section</data>
   <data key="d6">1</data>
 </edge>
+<edge source="doc:a-28-2026" target="outcome:לא זוהה">
+  <data key="d4">outcome</data>
+</edge>
 <edge source="doc:a-28-2026" target="doc:a-400-2023">
   <data key="d4">similar_to</data>
   <data key="d5">0.9414</data>
@@ -67597,6 +67567,36 @@
 <edge source="doc:a-28-2026" target="doc:l-01-149">
   <data key="d4">cites_section</data>
   <data key="d6">1</data>
+</edge>
+<edge source="outcome:לא זוהה" target="doc:v-22-2222-2024">
+  <data key="d4">outcome</data>
+</edge>
+<edge source="outcome:לא זוהה" target="doc:v-4-273-2020">
+  <data key="d4">outcome</data>
+</edge>
+<edge source="outcome:לא זוהה" target="doc:v-6-237-2019">
+  <data key="d4">outcome</data>
+</edge>
+<edge source="outcome:לא זוהה" target="doc:a-102_2018">
+  <data key="d4">outcome</data>
+</edge>
+<edge source="outcome:לא זוהה" target="doc:v-8-223-2013">
+  <data key="d4">outcome</data>
+</edge>
+<edge source="outcome:לא זוהה" target="doc:v-5-239-2014">
+  <data key="d4">outcome</data>
+</edge>
+<edge source="outcome:לא זוהה" target="doc:v-8-262-2010-2">
+  <data key="d4">outcome</data>
+</edge>
+<edge source="outcome:לא זוהה" target="doc:v-7-118-2010">
+  <data key="d4">outcome</data>
+</edge>
+<edge source="outcome:לא זוהה" target="doc:v-5-92-2010">
+  <data key="d4">outcome</data>
+</edge>
+<edge source="outcome:לא זוהה" target="doc:v-6-188-2008">
+  <data key="d4">outcome</data>
 </edge>
 <edge source="doc:a-179-2025" target="doc:a-140-2021">
   <data key="d4">similar_to</data>
@@ -71435,7 +71435,7 @@
 </edge>
 <edge source="doc:v-5-1728-2022" target="doc:v-06-216-2021">
   <data key="d4">similar_to</data>
-  <data key="d5">0.9756</data>
+  <data key="d5">0.9757</data>
 </edge>
 <edge source="doc:v-5-1728-2022" target="doc:v-6-356-2020">
   <data key="d4">similar_to</data>
@@ -92321,9 +92321,9 @@
   <data key="d4">similar_to</data>
   <data key="d5">0.9124</data>
 </edge>
-<edge source="doc:v-22-2222-2024" target="doc:v-1-121-2019">
+<edge source="doc:v-22-2222-2024" target="doc:v-6-554-2019">
   <data key="d4">similar_to</data>
-  <data key="d5">0.9122</data>
+  <data key="d5">0.912</data>
 </edge>
 <edge source="doc:v-22-2222-2024" target="doc:v-33-44-2010">
   <data key="d4">similar_to</data>
@@ -95979,7 +95979,7 @@
 </edge>
 <edge source="doc:v-03-03-2021" target="doc:v-6-163-2011">
   <data key="d4">similar_to</data>
-  <data key="d5">0.9741</data>
+  <data key="d5">0.9742</data>
 </edge>
 <edge source="doc:v-03-03-2021" target="doc:v-1-231-2012">
   <data key="d4">similar_to</data>
@@ -97283,7 +97283,7 @@
 </edge>
 <edge source="doc:v-5-752-2022" target="doc:v-5-468-2020">
   <data key="d4">similar_to</data>
-  <data key="d5">0.9899</data>
+  <data key="d5">0.99</data>
 </edge>
 <edge source="doc:v-5-752-2022" target="doc:v-5-800-2021">
   <data key="d4">similar_to</data>
@@ -97307,11 +97307,11 @@
 </edge>
 <edge source="doc:v-5-752-2022" target="doc:v-5-923-2022">
   <data key="d4">similar_to</data>
-  <data key="d5">0.982</data>
+  <data key="d5">0.9821</data>
 </edge>
 <edge source="doc:v-5-752-2022" target="doc:v-5-332-2021">
   <data key="d4">similar_to</data>
-  <data key="d5">0.9864</data>
+  <data key="d5">0.9865</data>
 </edge>
 <edge source="doc:v-5-752-2022" target="doc:l-01-203">
   <data key="d4">cites_section</data>
@@ -97460,10 +97460,6 @@
 <edge source="doc:v-4-387-2022" target="doc:v-9-62-2020-2">
   <data key="d4">similar_to</data>
   <data key="d5">0.9794</data>
-</edge>
-<edge source="doc:v-4-387-2022" target="doc:v-3-482-2017">
-  <data key="d4">similar_to</data>
-  <data key="d5">0.9832</data>
 </edge>
 <edge source="doc:v-4-387-2022" target="doc:v-08-412-2020">
   <data key="d4">similar_to</data>
@@ -100659,7 +100655,7 @@
 </edge>
 <edge source="doc:v-13-4-2021" target="doc:v-1-121-2019">
   <data key="d4">similar_to</data>
-  <data key="d5">0.9701</data>
+  <data key="d5">0.9702</data>
 </edge>
 <edge source="doc:v-13-4-2021" target="doc:v-9-61-2022">
   <data key="d4">similar_to</data>
@@ -102516,6 +102512,10 @@
 <edge source="doc:v-3-482-2017" target="doc:v-6-454-2020">
   <data key="d4">similar_to</data>
   <data key="d5">0.9834</data>
+</edge>
+<edge source="doc:v-3-482-2017" target="doc:v-8-104-2021">
+  <data key="d4">similar_to</data>
+  <data key="d5">0.9832</data>
 </edge>
 <edge source="doc:v-3-482-2017" target="doc:v-08-328-2020">
   <data key="d4">similar_to</data>
@@ -117575,7 +117575,7 @@
 </edge>
 <edge source="doc:a-44-2020" target="doc:v-1-121-2019">
   <data key="d4">similar_to</data>
-  <data key="d5">0.9487</data>
+  <data key="d5">0.9485</data>
 </edge>
 <edge source="doc:a-44-2020" target="doc:l-01-149">
   <data key="d4">cites_section</data>
@@ -119819,7 +119819,7 @@
 </edge>
 <edge source="doc:v-6-454-2020" target="doc:v-4-35-2014">
   <data key="d4">similar_to</data>
-  <data key="d5">0.9726</data>
+  <data key="d5">0.9727</data>
 </edge>
 <edge source="doc:v-6-454-2020" target="doc:l-01-203">
   <data key="d4">cites_section</data>
@@ -119967,7 +119967,7 @@
 </edge>
 <edge source="doc:v-3-51-2019" target="doc:v-1-121-2019">
   <data key="d4">similar_to</data>
-  <data key="d5">0.9826</data>
+  <data key="d5">0.9827</data>
 </edge>
 <edge source="doc:v-3-51-2019" target="doc:v-1-340-2018">
   <data key="d4">similar_to</data>
@@ -124201,7 +124201,7 @@
 </edge>
 <edge source="doc:v-1-121-2019" target="doc:v-5-143-2014-2">
   <data key="d4">similar_to</data>
-  <data key="d5">0.9835</data>
+  <data key="d5">0.9834</data>
 </edge>
 <edge source="doc:v-1-121-2019" target="doc:v-1-340-2018">
   <data key="d4">similar_to</data>
@@ -124209,7 +124209,7 @@
 </edge>
 <edge source="doc:v-1-121-2019" target="doc:v-1-397-2017">
   <data key="d4">similar_to</data>
-  <data key="d5">0.9819</data>
+  <data key="d5">0.9818</data>
 </edge>
 <edge source="doc:v-1-121-2019" target="doc:v-1-734-2014">
   <data key="d4">similar_to</data>
@@ -124225,15 +124225,15 @@
 </edge>
 <edge source="doc:v-1-121-2019" target="doc:v-5-530-2013">
   <data key="d4">similar_to</data>
-  <data key="d5">0.9777</data>
+  <data key="d5">0.978</data>
 </edge>
 <edge source="doc:v-1-121-2019" target="doc:v-5-514-2013">
   <data key="d4">similar_to</data>
-  <data key="d5">0.9744</data>
+  <data key="d5">0.9745</data>
 </edge>
 <edge source="doc:v-1-121-2019" target="doc:v-5-125-2011">
   <data key="d4">similar_to</data>
-  <data key="d5">0.9758</data>
+  <data key="d5">0.9759</data>
 </edge>
 <edge source="doc:v-1-121-2019" target="doc:l-00-5">
   <data key="d4">cites_section</data>
@@ -143938,7 +143938,7 @@
 </edge>
 <edge source="doc:v-5-242-2011" target="doc:v-5-175-2011">
   <data key="d4">similar_to</data>
-  <data key="d5">0.9859</data>
+  <data key="d5">0.986</data>
 </edge>
 <edge source="doc:v-5-242-2011" target="doc:v-5-199-2010">
   <data key="d4">similar_to</data>

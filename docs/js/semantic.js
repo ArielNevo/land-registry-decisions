@@ -1,7 +1,7 @@
 /* Semantic search in the browser: a trimmed, int8 multilingual-e5-small stored in this repo (docs/models),
    run with transformers.js and onnxruntime-web (WASM), both served from this site (docs/vendor). No server, no API key. */
-import {heavy} from "./heavy.js?v=11";
-const REL = "v=11";   // bump on each release (also in index.html and the import URLs)
+import {heavy} from "./heavy.js?v=12";
+const REL = "v=12";   // bump on each release (also in index.html and the import URLs)
 const LIB = new URL("../vendor/transformers/", import.meta.url).href;
 const MODEL = "e5-small-he", DIM = 384;
 

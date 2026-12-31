@@ -1,6 +1,6 @@
 /* The language model runs here, in its own thread, so the page stays responsive while it thinks. Nothing leaves the browser. */
-import {heavy, forgetOld} from "./heavy.js?v=11";
-import {SIZE} from "./hashes.js?v=11";
+import {heavy, forgetOld} from "./heavy.js?v=12";
+import {SIZE} from "./hashes.js?v=12";
 let ext = null;
 async function load({lib, models, model}) {
   const WASM = "vendor/transformers/ort-wasm-simd-threaded.jsep.wasm", big = [WASM, `models/${model}/onnx/model_quantized.onnx`, `models/${model}/tokenizer.json`];

@@ -3,7 +3,7 @@
       an answer is shown only when the visitor picks its question, or typed one of its wordings.
    2. Independently, sections are ranked by words (BM25, all inflections) and by meaning (vectors of their text and of their plain-language gist).
    3. A question about several things is split: every part, and every party / action / document it names, must be covered by some section. */
-import {tokenize} from "./engine.js?v=11";
+import {tokenize} from "./engine.js?v=12";
 
 const DIM = 384;
 const rx = s => new RegExp(`(?:^|[^א-ת])(?:[והבלמשכ]{0,3})(?:${s})`);
@@ -78,6 +78,10 @@ export const SIDES = [
 ];
 export const sides = q => SIDES.map(([a, b]) => { const t = " " + q + " ", x = a.test(t), y = b.test(t); return x && !y ? 1 : y && !x ? 2 : 0; });
 
+/** a question that asks for a number is answered by a number: "how long is it valid" is not "may I still use it", however close the words */
+const ASKS = [/כמה (?:זמן|ימים|שנים|חודשים|שבועות)|(?:^|[^א-ת])(?:ומתי|מתי|עד מתי|ממתי)(?![א-ת])/, /כמה (?:זה )?(?:עולה|גובים|משלמים|לשלם|צריך לשלם|האגרה)|מה (?:גובה )?האגרה/];
+export const asked = q => ASKS.map(re => re.test(q));
+
 /** the parts of a compound question; one part when it is simple */
 export function clauses(q) {
   const parts = String(q).split(/[?.;!,\n]+|\s(?:וגם|אבל|אולם|וכן|ובנוסף|בנוסף|ואם|כאשר|כש(?=[א-ת]{3})|ו(?=(?:מה|איך|האם|מי|כמה|צריך|אפשר|איזה|אילו|יש)\s))/).map(s => (s || "").trim()).filter(s => tokenize(s).length >= 3);
@@ -146,8 +150,8 @@ export class ProcSearch {
 
   /** sections for one piece of text. seen collects the strongest similarity to a question that a section answers, and to its text */
   rank(q, qv, seen) {
-    const sc = new Map(), add = (i, s) => sc.set(i, (sc.get(i) || 0) + s), opt = {prefix: true, suffix: true, derive: true};
-    ranks(this.E.runLoose(q, opt).scores).slice(0, 80).forEach(([i], r) => add(i, 1 / (20 + r)));
+    const sc = new Map(), add = (i, s) => sc.set(i, (sc.get(i) || 0) + s), opt = {prefix: true, suffix: true, derive: true, syn: true};
+    ranks(this.E.runLoose(q, opt).scores).slice(0, 80).forEach(([i], r) => add(i, (qv ? 2 : 1) / (10 + r)));
     if (qv) {
       const v = this.vec.search(qv), hi = m => ranks(m)[0] || [-1, 0], [top, a] = hi(v.asks);
       if (a > seen.asks) { seen.asks = a; } seen.top ??= [top, a]; seen.text = Math.max(seen.text, hi(v.text)[1], hi(v.gist)[1]);
@@ -168,6 +172,8 @@ export class ProcSearch {
     const own = this.qwords.get(plain(q)), sure = own !== undefined;
     const side = sides(q); this.qside ??= this.QA.map(x => [x.q, ...(x.alts || [])].map(sides));
     const turned = i => side.some((v, k) => v && this.qside[i].every(w => w[k] && w[k] !== v));
+    this.qask ??= this.QA.map(x => { const w = [x.q, ...(x.alts || [])].map(asked); return ASKS.map((_, k) => w.some(y => y[k])); });
+    const number = asked(q), off = i => number.some((v, k) => v && !this.qask[i][k]);          // it asks how long or how much, and no wording of the prepared question does
     this.qtag ??= this.QA.map(x => new Set(detect([x.q, ...(x.alts || [])].join(" ")).map(key)));
     // a party that every wording of the prepared question names (a minor, a company) is decisive: a general question is not the same as its special case
     const every = k => this.QA.map(x => { const W = [x.q, ...(x.alts || [])].map(w => new Set(detect(w).filter(t => t.k === k).map(key))); return [...W[0]].filter(v => W.every(w => w.has(v))); });
@@ -179,7 +185,7 @@ export class ProcSearch {
     const all = this.QA.map((x, i) => {
       // a prepared question about another act (a lease, when a mortgage was asked about) is another question, however close its words are
       const other = this.qact[i].some(k => !T.has(k)) || tags.some(t => t.k === "act" && !this.qtag[i].has(key(t)));
-      return {i, score: (sure && i === own ? 9 : 0) + (sim ? (sim.get(i) ?? 0) + L.mix * ov[i] : ov[i]) + L.rests * rests(i) - (other ? L.other : 0) - (turned(i) || narrower(i) ? L.turned : 0)};
+      return {i, score: (sure && i === own ? 9 : 0) + (sim ? (sim.get(i) ?? 0) + L.mix * ov[i] : ov[i]) + L.rests * rests(i) - (other ? L.other : 0) - (turned(i) || narrower(i) || off(i) ? L.turned : 0)};
     }).sort((a, b) => b.score - a.score);
     const prepared = all.slice(0, sure ? 5 : 4).filter(p => p.score >= L.near), best = prepared[0];
     /* sections */
@@ -203,7 +209,7 @@ export class ProcSearch {
     const text = sure ? [this.QA[best.i].q, ...(this.QA[best.i].alts || []), this.QA[best.i].s, ...this.QA[best.i].a.map(x => x.t)].join(" ") : "", dt = new Set(detect(text).map(key));
     const missing = sure ? tags.filter(t => !dt.has(key(t)) && ![...ans].some(u => this.U[this.ix.get(u)]?.[t.k].includes(t.v))).map(t => t.v) : [];
     return {q, parts, tags, prepared, sure, picks, missing, related: this.related(picks.slice(0, 5).map(p => p.i), picks), semantic: !!vs, level: sure ? "prepared" : !order.length || vs && seen.asks < L.none && seen.text < L.text && !prepared.some(p => ov[p.i] >= .2) ? "weak" : "sections",
-      doubt: !sure && !!vs && seen.asks < L.doubt && !(best?.score >= L.clear)};
+      doubt: !sure && !!vs && (seen.asks < L.doubt && !(best?.score >= L.clear) || number.some(Boolean) && prepared.every(p => off(p.i)))};
   }
 
   /** sections that the chosen ones point to, or that point to them, and were not chosen themselves */
@@ -230,6 +236,12 @@ export function differ(mine, theirs) {
   const x = runs(a, B), y = runs(b, A);
   return x.length || y.length ? {mine: x, theirs: y} : null;
 }
+
+/** who and what a prepared question takes for granted and the visitor never mentioned: said beside it, so that nobody takes the bank's answer for a private loan */
+const GIVEN = [["בנק", /בנק/], ["קטין או חסוי", /קטי|חסוי/, /קטי|חסוי|ילד|אפוטרופ|(?:בן|בת) \d/], ["חברה", /חבר(?:ה|ות|ת)(?![א-ת])|תאגיד|בע"מ/], ["מי שנפטר", /נפטר|מנוח|ירוש|יורש|צווא|עיזבון|עזבון|(?:^|\s)(?:ש?מת|מתה|סבא|סבתא)(?![א-ת])/],
+  ["משכנתה", /משכנת|משכנ|הלווא/], ["עיקול", /עיקול|מעוקל/], ["חתימה בחו\"ל", /חו"ל|חוץ לארץ|זר(?![א-ת])|זרה|נוטריון|קונסול|שגריר/], ["פסק דין", /פסק[- ](?:ה)?דין/, /פסק|משפט|שופט|(?:^|\s)[בהל]?צו(?![א-ת])|רבני/], ["ייפוי כוח", /יי?פוי|מיופ/],
+  ["חכירה", /חכיר|חוכר|חכור|רמ"י|מינהל/], ["העברה ללא תמורה", /מתנה|תמורה/], ["כונס נכסים או נאמן", /כונס|הוצאה לפועל|פשיטת|פירוק|נאמן/], ["הפקעה", /הפקע|מופקע/], ["הערת אזהרה", /הערת אזהרה/, /הער[הת]/], ["אגודה או עמותה", /אגוד|עמות|קיבוץ|מושב/]];
+export const assumes = (mine, x) => GIVEN.filter(([, theirs, said = theirs]) => theirs.test(x.q) && !said.test(mine)).map(g => g[0]).slice(0, 3);
 
 /** light stemming for matching questions with questions: prefixes off, common endings off */
 export function stem(t) {

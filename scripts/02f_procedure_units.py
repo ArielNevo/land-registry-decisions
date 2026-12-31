@@ -91,6 +91,12 @@ def book():
     return units
 
 
+def issued(r):
+    """The page of an update keeps the day it was first opened. When its address names the day of the last change (…28102026), that day is the date."""
+    m, u = re.search(r"(\d{2})-?(\d{2})-?(20\d{2})$", r["id"]), r.get("updated") or ""
+    return u if m and u[:10] == f"{m[3]}-{m[2]}-{m[1]}" else r["date"]
+
+
 def updates(nums):
     out = []
     for r in json.load(open(os.path.join(ROOT, "data", "sources", "news.json"), encoding="utf-8")):
@@ -118,7 +124,7 @@ def updates(nums):
         for m in REF.finditer(text):
             if CUE.search(text[:m.start()]) and m.group(1) in nums and m.group(1).count(".") >= 2 and m.group(1) not in refs:
                 refs.append(m.group(1))
-        out.append({"id": r["id"], "num": None, "title": r["title"], "path": [], "text": text, "status": "update", "src": "update", "date": r["date"], "updated": r["updated"],
+        out.append({"id": r["id"], "num": None, "title": r["title"], "path": [], "text": text, "status": "update", "src": "update", "date": issued(r), "updated": r["updated"],
                     "url": r["url"], "links": [[f["name"], f["url"]] for f in r["files"] if f["ok"]], "refs": refs, "bad_refs": []})
     return out
 
